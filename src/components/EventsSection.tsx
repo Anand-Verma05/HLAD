@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { Calendar, MapPin, Clock, ArrowRight } from "lucide-react";
 import { useRef } from "react";
-import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { ImageWithFallback } from "./shared/ImageWithFallback";
 
 const events = [
   {

@@ -1,6 +1,12 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Link your theme variables to the Next.js variables */
+  --font-hindi-serif: var(--font-rozha);
+  --font-hindi-devanagari: var(--font-tiro);
+  --font-display: var(--font-playfair);
+  --font-body: var(--font-lora);
+  
   --font-size: 16px;
   
   /* HLAD Color Palette */
@@ -87,6 +93,11 @@
 }
 
 @theme inline {
+  --font-hindi-serif: var(--font-hindi-serif);
+  --font-hindi-devanagari: var(--font-hindi-devanagari);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { BookOpen, Users, Sparkles, Heart } from "lucide-react";
-import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { ImageWithFallback } from "./shared/ImageWithFallback";
 
 export function AboutSection() {
   return (

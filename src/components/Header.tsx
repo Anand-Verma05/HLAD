@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Menu, X, ChevronDown } from "lucide-react";
+// Import the ThemeToggle component
+import { ThemeToggle } from "@/src/components/ThemeToggle"; 
 
 const navLinks = [
   { id: 1, label: "Home", labelHindi: "मुख्य", href: "#hero" },
@@ -117,6 +119,9 @@ export function Header() {
 
             {/* CTA Button & Mobile Menu Toggle */}
             <div className="flex items-center gap-4">
+              {/* Added the ThemeToggle here */}
+              <ThemeToggle /> 
+
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}

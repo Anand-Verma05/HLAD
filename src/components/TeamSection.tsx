@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { Users, MessageCircleMore, BriefcaseBusiness, Mail } from "lucide-react";
-import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { ImageWithFallback } from "./shared/ImageWithFallback";
 
 const team = [
   {
