@@ -65,12 +65,12 @@ const team = [
 
 export function TeamSection() {
   return (
-    <section id="team" className="py-24 px-6 md:px-12 bg-white relative overflow-hidden">
+    <section id="team" className="py-24 px-6 md:px-12 bg-background relative overflow-hidden">
       {/* Decorative lotus patterns */}
-      <div className="absolute top-10 right-10 text-[#FF9933]/5 text-9xl">
+      <div className="absolute top-10 right-10 text-primary/5 text-9xl">
         ❀
       </div>
-      <div className="absolute bottom-10 left-10 text-[#FF9933]/5 text-9xl">
+      <div className="absolute bottom-10 left-10 text-primary/5 text-9xl">
         ❀
       </div>
 
@@ -83,22 +83,16 @@ export function TeamSection() {
           className="text-center mb-16"
         >
           <div className="inline-block mb-4">
-            <div className="flex items-center gap-2 text-[#FF9933]">
-              <div className="w-8 h-px bg-[#FF9933]"></div>
+            <div className="flex items-center gap-2 text-primary">
+              <div className="w-8 h-px bg-primary"></div>
               <Users className="w-6 h-6" />
-              <div className="w-8 h-px bg-[#FF9933]"></div>
+              <div className="w-8 h-px bg-primary"></div>
             </div>
           </div>
-          <h2 
-            className="text-4xl md:text-5xl text-[#2F2F2F] mb-4"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
+          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
             Meet Our Team
           </h2>
-          <p 
-            className="text-lg text-[#6B6B6B] max-w-2xl mx-auto"
-            style={{ fontFamily: "'Lora', serif" }}
-          >
+          <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
             Dedicated individuals preserving and promoting Hindi literature
           </p>
         </motion.div>
@@ -116,9 +110,9 @@ export function TeamSection() {
               <div className="relative">
                 {/* Circular profile frame with decorative border */}
                 <div className="relative mb-6">
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#FF9933] to-[#E88520] rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 scale-110"></div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary to-saffron-dark rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 scale-110"></div>
                   <div className="relative w-48 h-48 mx-auto">
-                    <div className="absolute inset-0 border-4 border-[#FF9933] rounded-full transform rotate-0 group-hover:rotate-12 transition-transform duration-500"></div>
+                    <div className="absolute inset-0 border-4 border-primary rounded-full transform rotate-0 group-hover:rotate-12 transition-transform duration-500"></div>
                     <div className="absolute inset-2 rounded-full overflow-hidden shadow-xl">
                       <ImageWithFallback
                         src={member.image}
@@ -131,36 +125,21 @@ export function TeamSection() {
 
                 {/* Member info */}
                 <div className="text-center space-y-2">
-                  <h3 
-                    className="text-xl text-[#2F2F2F]"
-                    style={{ fontFamily: "'Playfair Display', serif" }}
-                  >
+                  <h3 className="text-xl font-display text-foreground">
                     {member.name}
                   </h3>
-                  <p 
-                    className="text-lg text-[#FF9933]"
-                    style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                  >
+                  <p className="text-lg font-hindi-devanagari text-primary">
                     {member.nameHindi}
                   </p>
                   <div className="py-2">
-                    <p 
-                      className="text-sm text-[#2F2F2F]"
-                      style={{ fontFamily: "'Playfair Display', serif" }}
-                    >
+                    <p className="text-sm font-display text-foreground">
                       {member.role}
                     </p>
-                    <p 
-                      className="text-xs text-[#6B6B6B]"
-                      style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                    >
+                    <p className="text-xs font-hindi-devanagari text-muted-foreground">
                       {member.roleHindi}
                     </p>
                   </div>
-                  <p 
-                    className="text-sm text-[#6B6B6B] px-2"
-                    style={{ fontFamily: "'Lora', serif" }}
-                  >
+                  <p className="text-sm font-body text-muted-foreground px-2">
                     {member.bio}
                   </p>
 
@@ -168,24 +147,24 @@ export function TeamSection() {
                   <div className="flex justify-center gap-3 pt-4">
                     <a
                       href={member.social.twitter}
-                      className="w-10 h-10 bg-[#F5EFE0] hover:bg-[#FF9933] rounded-full flex items-center justify-center transition-all duration-300 group/icon"
+                      className="w-10 h-10 bg-muted hover:bg-primary rounded-full flex items-center justify-center transition-all duration-300 group/icon"
                       aria-label="Twitter"
                     >
-                      <MessageCircleMore className="w-4 h-4 text-[#2F2F2F] group-hover/icon:text-white" />
+                      <MessageCircleMore className="w-4 h-4 text-foreground group-hover/icon:text-white" />
                     </a>
                     <a
                       href={member.social.linkedin}
-                      className="w-10 h-10 bg-[#F5EFE0] hover:bg-[#FF9933] rounded-full flex items-center justify-center transition-all duration-300 group/icon"
+                      className="w-10 h-10 bg-muted hover:bg-primary rounded-full flex items-center justify-center transition-all duration-300 group/icon"
                       aria-label="LinkedIn"
                     >
-                      <BriefcaseBusiness className="w-4 h-4 text-[#2F2F2F] group-hover/icon:text-white" />
+                      <BriefcaseBusiness className="w-4 h-4 text-foreground group-hover/icon:text-white" />
                     </a>
                     <a
                       href={`mailto:${member.social.email}`}
-                      className="w-10 h-10 bg-[#F5EFE0] hover:bg-[#FF9933] rounded-full flex items-center justify-center transition-all duration-300 group/icon"
+                      className="w-10 h-10 bg-muted hover:bg-primary rounded-full flex items-center justify-center transition-all duration-300 group/icon"
                       aria-label="Email"
                     >
-                      <Mail className="w-4 h-4 text-[#2F2F2F] group-hover/icon:text-white" />
+                      <Mail className="w-4 h-4 text-foreground group-hover/icon:text-white" />
                     </a>
                   </div>
                 </div>
@@ -202,21 +181,15 @@ export function TeamSection() {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="mt-16 text-center"
         >
-          <div className="bg-gradient-to-r from-[#FF9933]/10 via-[#F5EFE0] to-[#FF9933]/10 p-12 rounded-2xl">
-            <h3 
-              className="text-3xl text-[#2F2F2F] mb-4"
-              style={{ fontFamily: "'Playfair Display', serif" }}
-            >
+          <div className="bg-gradient-to-r from-primary/10 via-muted to-primary/10 p-12 rounded-2xl">
+            <h3 className="text-3xl font-display text-foreground mb-4">
               Join Our Team
             </h3>
-            <p 
-              className="text-[#6B6B6B] mb-6 max-w-2xl mx-auto"
-              style={{ fontFamily: "'Lora', serif" }}
-            >
+            <p className="text-muted-foreground font-body mb-6 max-w-2xl mx-auto">
               We're always looking for passionate individuals who want to contribute to the Hindi literary community.
             </p>
-            <button className="bg-[#FF9933] hover:bg-[#E88520] text-white px-8 py-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl">
-              <span style={{ fontFamily: "'Playfair Display', serif" }}>View Opportunities</span>
+            <button className="bg-primary hover:bg-saffron-dark text-white px-8 py-4 rounded-lg font-display transition-all duration-300 shadow-lg hover:shadow-xl">
+              View Opportunities
             </button>
           </div>
         </motion.div>

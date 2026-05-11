@@ -66,7 +66,7 @@ export function EventsSection() {
   };
 
   return (
-    <section id="events" className="py-24 px-6 md:px-12 bg-[#F5EFE0] relative overflow-hidden">
+    <section id="events" className="py-24 px-6 md:px-12 bg-muted relative overflow-hidden">
       {/* Background pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
@@ -84,22 +84,16 @@ export function EventsSection() {
           className="text-center mb-16"
         >
           <div className="inline-block mb-4">
-            <div className="flex items-center gap-2 text-[#FF9933]">
-              <div className="w-8 h-px bg-[#FF9933]"></div>
+            <div className="flex items-center gap-2 text-primary">
+              <div className="w-8 h-px bg-primary"></div>
               <Calendar className="w-6 h-6" />
-              <div className="w-8 h-px bg-[#FF9933]"></div>
+              <div className="w-8 h-px bg-primary"></div>
             </div>
           </div>
-          <h2 
-            className="text-4xl md:text-5xl text-[#2F2F2F] mb-4"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
+          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
             Recent Updates & Events
           </h2>
-          <p 
-            className="text-lg text-[#6B6B6B] max-w-2xl mx-auto"
-            style={{ fontFamily: "'Lora', serif" }}
-          >
+          <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
             Join us in celebrating the art of Hindi literature
           </p>
         </motion.div>
@@ -109,17 +103,17 @@ export function EventsSection() {
           {/* Scroll buttons */}
           <button
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white/90 hover:bg-white p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 -translate-x-1/2 hidden md:block"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-card/90 hover:bg-card p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 -translate-x-1/2 hidden md:block"
             aria-label="Scroll left"
           >
-            <ArrowRight className="w-6 h-6 text-[#2F2F2F] rotate-180" />
+            <ArrowRight className="w-6 h-6 text-foreground rotate-180" />
           </button>
           <button
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-white/90 hover:bg-white p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 translate-x-1/2 hidden md:block"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-card/90 hover:bg-card p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 translate-x-1/2 hidden md:block"
             aria-label="Scroll right"
           >
-            <ArrowRight className="w-6 h-6 text-[#2F2F2F]" />
+            <ArrowRight className="w-6 h-6 text-foreground" />
           </button>
 
           <div
@@ -136,7 +130,7 @@ export function EventsSection() {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="flex-shrink-0 w-[350px] md:w-[400px] snap-start group"
               >
-                <div className="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full">
+                <div className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full">
                   {/* Image */}
                   <div className="relative h-64 overflow-hidden">
                     <ImageWithFallback
@@ -144,14 +138,11 @@ export function EventsSection() {
                       alt={event.title}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
-                    <div className="absolute top-4 right-4 bg-[#FF9933] text-white px-3 py-1 rounded-full text-sm">
+                    <div className="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-body">
                       {event.category}
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
-                      <h3 
-                        className="text-white text-2xl mb-1"
-                        style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                      >
+                      <h3 className="text-white text-2xl font-hindi-devanagari mb-1">
                         {event.titleHindi}
                       </h3>
                     </div>
@@ -159,37 +150,31 @@ export function EventsSection() {
 
                   {/* Content */}
                   <div className="p-6">
-                    <h3 
-                      className="text-xl text-[#2F2F2F] mb-4"
-                      style={{ fontFamily: "'Playfair Display', serif" }}
-                    >
+                    <h3 className="text-xl font-display text-foreground mb-4">
                       {event.title}
                     </h3>
 
                     <div className="space-y-2 mb-4">
-                      <div className="flex items-center gap-2 text-[#6B6B6B] text-sm">
-                        <Calendar className="w-4 h-4 text-[#FF9933]" />
-                        <span style={{ fontFamily: "'Lora', serif" }}>{event.date}</span>
+                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                        <Calendar className="w-4 h-4 text-primary" />
+                        <span className="font-body">{event.date}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-[#6B6B6B] text-sm">
-                        <Clock className="w-4 h-4 text-[#FF9933]" />
-                        <span style={{ fontFamily: "'Lora', serif" }}>{event.time}</span>
+                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                        <Clock className="w-4 h-4 text-primary" />
+                        <span className="font-body">{event.time}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-[#6B6B6B] text-sm">
-                        <MapPin className="w-4 h-4 text-[#FF9933]" />
-                        <span style={{ fontFamily: "'Lora', serif" }}>{event.location}</span>
+                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                        <MapPin className="w-4 h-4 text-primary" />
+                        <span className="font-body">{event.location}</span>
                       </div>
                     </div>
 
-                    <p 
-                      className="text-[#6B6B6B] text-sm mb-4 line-clamp-3"
-                      style={{ fontFamily: "'Lora', serif" }}
-                    >
+                    <p className="text-muted-foreground font-body text-sm mb-4 line-clamp-3">
                       {event.description}
                     </p>
 
-                    <button className="w-full bg-[#F5EFE0] hover:bg-[#FF9933] hover:text-white text-[#2F2F2F] py-3 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 group/btn">
-                      <span style={{ fontFamily: "'Playfair Display', serif" }}>Learn More</span>
+                    <button className="w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+                      <span>Learn More</span>
                       <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
                     </button>
                   </div>

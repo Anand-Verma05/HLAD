@@ -16,7 +16,7 @@
   --saffron-dark: #E88520;
   --saffron-light: #FFB366;
   
-  --background: #F5EFE0;
+  --background: #FFFFFF;
   --foreground: #2F2F2F;
   --card: #FFFFFF;
   --card-foreground: #2F2F2F;
@@ -26,7 +26,7 @@
   --primary-foreground: #FFFFFF;
   --secondary: #2F2F2F;
   --secondary-foreground: #F5EFE0;
-  --muted: #E5DFC9;
+  --muted: #F5EFE0;
   --muted-foreground: #6B6B6B;
   --accent: #FFB366;
   --accent-foreground: #2F2F2F;
@@ -97,7 +97,7 @@
   --font-hindi-devanagari: var(--font-hindi-devanagari);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
-  
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

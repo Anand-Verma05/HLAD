@@ -62,12 +62,12 @@ const faqs = [
 
 export function FAQSection() {
   return (
-    <section id="faq" className="py-24 px-6 md:px-12 bg-[#F5EFE0] relative overflow-hidden">
+    <section id="faq" className="py-24 px-6 md:px-12 bg-muted relative overflow-hidden">
       {/* Decorative Devanagari characters in background */}
-      <div className="absolute top-0 right-0 text-[#FF9933]/5 text-9xl" style={{ fontFamily: "'Rozha One', serif" }}>
+      <div className="absolute top-0 right-0 text-primary/5 text-9xl font-hindi-serif">
         क
       </div>
-      <div className="absolute bottom-0 left-0 text-[#FF9933]/5 text-9xl" style={{ fontFamily: "'Rozha One', serif" }}>
+      <div className="absolute bottom-0 left-0 text-primary/5 text-9xl font-hindi-serif">
         ह
       </div>
 
@@ -80,22 +80,16 @@ export function FAQSection() {
           className="text-center mb-16"
         >
           <div className="inline-block mb-4">
-            <div className="flex items-center gap-2 text-[#FF9933]">
-              <div className="w-8 h-px bg-[#FF9933]"></div>
+            <div className="flex items-center gap-2 text-primary">
+              <div className="w-8 h-px bg-primary"></div>
               <HelpCircle className="w-6 h-6" />
-              <div className="w-8 h-px bg-[#FF9933]"></div>
+              <div className="w-8 h-px bg-primary"></div>
             </div>
           </div>
-          <h2 
-            className="text-4xl md:text-5xl text-[#2F2F2F] mb-4"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
+          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
             Frequently Asked Questions
           </h2>
-          <p 
-            className="text-lg text-[#6B6B6B]"
-            style={{ fontFamily: "'Lora', serif" }}
-          >
+          <p className="text-lg font-body text-muted-foreground">
             Everything you need to know about HLAD
           </p>
         </motion.div>
@@ -111,29 +105,20 @@ export function FAQSection() {
               <AccordionItem
                 key={faq.id}
                 value={`item-${faq.id}`}
-                className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-[#FF9933]/10 overflow-hidden"
+                className="bg-card rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-primary/10 overflow-hidden"
               >
-                <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-[#F5EFE0]/50 transition-colors">
+                <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50 transition-colors">
                   <div className="text-left w-full">
-                    <h3 
-                      className="text-lg text-[#2F2F2F] mb-1"
-                      style={{ fontFamily: "'Playfair Display', serif" }}
-                    >
+                    <h3 className="text-lg font-display text-foreground mb-1">
                       {faq.question}
                     </h3>
-                    <p 
-                      className="text-sm text-[#FF9933]"
-                      style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                    >
+                    <p className="text-sm font-hindi-devanagari text-primary">
                       {faq.questionHindi}
                     </p>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="px-6 pb-4">
-                  <p 
-                    className="text-[#6B6B6B] leading-relaxed"
-                    style={{ fontFamily: "'Lora', serif" }}
-                  >
+                  <p className="text-muted-foreground font-body leading-relaxed">
                     {faq.answer}
                   </p>
                 </AccordionContent>
@@ -150,25 +135,19 @@ export function FAQSection() {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="mt-16 text-center"
         >
-          <div className="bg-white p-10 rounded-2xl shadow-lg border-2 border-[#FF9933]/20">
-            <h3 
-              className="text-2xl text-[#2F2F2F] mb-3"
-              style={{ fontFamily: "'Playfair Display', serif" }}
-            >
+          <div className="bg-card p-10 rounded-2xl shadow-lg border-2 border-primary/20">
+            <h3 className="text-2xl font-display text-foreground mb-3">
               Still Have Questions?
             </h3>
-            <p 
-              className="text-[#6B6B6B] mb-6"
-              style={{ fontFamily: "'Lora', serif" }}
-            >
+            <p className="text-muted-foreground font-body mb-6">
               We're here to help! Reach out to us and we'll get back to you promptly.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-[#FF9933] hover:bg-[#E88520] text-white px-8 py-3 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl">
-                <span style={{ fontFamily: "'Playfair Display', serif" }}>Contact Us</span>
+              <button className="bg-primary hover:bg-saffron-dark text-white px-8 py-3 rounded-lg font-display transition-all duration-300 shadow-lg hover:shadow-xl">
+                Contact Us
               </button>
-              <button className="bg-white hover:bg-[#2F2F2F] hover:text-white text-[#2F2F2F] px-8 py-3 rounded-lg border-2 border-[#2F2F2F] transition-all duration-300">
-                <span style={{ fontFamily: "'Playfair Display', serif" }}>Join Our Community</span>
+              <button className="bg-card hover:bg-secondary hover:text-white text-foreground px-8 py-3 rounded-lg border-2 border-secondary font-display transition-all duration-300">
+                Join Our Community
               </button>
             </div>
           </div>

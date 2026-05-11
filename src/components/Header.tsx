@@ -44,12 +44,12 @@ export function Header() {
         transition={{ duration: 0.6 }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-white/95 backdrop-blur-md shadow-lg"
+            ? "bg-background/95 backdrop-blur-md shadow-lg"
             : "bg-transparent"
         }`}
       >
         {/* Decorative top border */}
-        <div className="h-1 bg-gradient-to-r from-[#FF9933] via-[#E88520] to-[#FF9933]"></div>
+        <div className="h-1 bg-gradient-to-r from-primary via-saffron-dark to-primary"></div>
 
         <div className="container mx-auto px-6 md:px-12">
           <div className="flex items-center justify-between h-20">
@@ -59,26 +59,16 @@ export function Header() {
               className="flex items-center gap-3 cursor-pointer"
             >
               <div className="relative">
-                <div className="w-12 h-12 bg-gradient-to-br from-[#FF9933] to-[#E88520] rounded-lg flex items-center justify-center shadow-lg">
+                <div className="w-12 h-12 bg-gradient-to-br from-primary to-saffron-dark rounded-lg flex items-center justify-center shadow-lg">
                   <BookOpen className="w-7 h-7 text-white" />
                 </div>
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-[#FF9933] rounded-full animate-pulse"></div>
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full animate-pulse"></div>
               </div>
               <div>
-                <h1
-                  className={`text-2xl transition-colors ${
-                    isScrolled ? "text-[#2F2F2F]" : "text-[#2F2F2F]"
-                  }`}
-                  style={{ fontFamily: "'Playfair Display', serif" }}
-                >
+                <h1 className="text-2xl font-display text-foreground transition-colors">
                   HLAD
                 </h1>
-                <p
-                  className={`text-xs transition-colors ${
-                    isScrolled ? "text-[#FF9933]" : "text-[#FF9933]"
-                  }`}
-                  style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                >
+                <p className="text-xs font-hindi-devanagari text-primary transition-colors">
                   हिंदी साहित्य
                 </p>
               </div>
@@ -92,27 +82,13 @@ export function Header() {
                   onClick={() => scrollToSection(link.href)}
                   className="group relative"
                 >
-                  <span
-                    className={`transition-colors ${
-                      isScrolled
-                        ? "text-[#2F2F2F] group-hover:text-[#FF9933]"
-                        : "text-[#2F2F2F] group-hover:text-[#FF9933]"
-                    }`}
-                    style={{ fontFamily: "'Playfair Display', serif" }}
-                  >
+                  <span className="font-display text-foreground transition-colors group-hover:text-primary">
                     {link.label}
                   </span>
-                  <span
-                    className={`block text-xs transition-colors ${
-                      isScrolled
-                        ? "text-[#6B6B6B] group-hover:text-[#FF9933]"
-                        : "text-[#6B6B6B] group-hover:text-[#FF9933]"
-                    }`}
-                    style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                  >
+                  <span className="block text-xs font-hindi-devanagari text-muted-foreground transition-colors group-hover:text-primary">
                     {link.labelHindi}
                   </span>
-                  <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#FF9933] group-hover:w-full transition-all duration-300"></div>
+                  <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"></div>
                 </button>
               ))}
             </nav>
@@ -125,23 +101,21 @@ export function Header() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="hidden md:flex items-center gap-2 bg-[#FF9933] hover:bg-[#E88520] text-white px-6 py-3 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg"
+                className="hidden md:flex items-center gap-2 bg-primary hover:bg-saffron-dark text-white px-6 py-3 rounded-lg font-display transition-all duration-300 shadow-md hover:shadow-lg"
               >
-                <span style={{ fontFamily: "'Playfair Display', serif" }}>
-                  Join Now
-                </span>
+                Join Now
               </motion.button>
 
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg hover:bg-[#F5EFE0] transition-colors"
+                className="lg:hidden p-2 rounded-lg hover:bg-background transition-colors"
                 aria-label="Toggle menu"
               >
                 {isMobileMenuOpen ? (
-                  <X className="w-6 h-6 text-[#2F2F2F]" />
+                  <X className="w-6 h-6 text-foreground" />
                 ) : (
-                  <Menu className="w-6 h-6 text-[#2F2F2F]" />
+                  <Menu className="w-6 h-6 text-foreground" />
                 )}
               </button>
             </div>
@@ -150,7 +124,7 @@ export function Header() {
 
         {/* Decorative divider */}
         <div className="relative">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FF9933]/20 to-transparent"></div>
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
         </div>
       </motion.header>
 
@@ -174,45 +148,36 @@ export function Header() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="fixed top-0 right-0 bottom-0 w-80 bg-white shadow-2xl z-50 lg:hidden overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 w-80 bg-background shadow-2xl z-50 lg:hidden overflow-y-auto"
             >
               {/* Mobile Menu Header */}
-              <div className="p-6 border-b border-[#FF9933]/20 bg-[#F5EFE0]">
+              <div className="p-6 border-b border-primary/20 bg-muted">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-[#FF9933] to-[#E88520] rounded-lg flex items-center justify-center">
+                    <div className="w-10 h-10 bg-gradient-to-br from-primary to-saffron-dark rounded-lg flex items-center justify-center">
                       <BookOpen className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h2
-                        className="text-xl text-[#2F2F2F]"
-                        style={{ fontFamily: "'Playfair Display', serif" }}
-                      >
+                      <h2 className="text-xl font-display text-foreground">
                         HLAD
                       </h2>
-                      <p
-                        className="text-xs text-[#FF9933]"
-                        style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                      >
+                      <p className="text-xs font-hindi-devanagari text-primary">
                         हिंदी साहित्य
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="p-2 rounded-lg hover:bg-white transition-colors"
+                    className="p-2 rounded-lg hover:bg-background transition-colors"
                     aria-label="Close menu"
                   >
-                    <X className="w-6 h-6 text-[#2F2F2F]" />
+                    <X className="w-6 h-6 text-foreground" />
                   </button>
                 </div>
                 
                 {/* Decorative Quote */}
-                <div className="bg-white/80 p-4 rounded-lg border-l-4 border-[#FF9933]">
-                  <p
-                    className="text-sm text-[#2F2F2F]"
-                    style={{ fontFamily: "'Tiro Devanagari Hindi', serif" }}
-                  >
+                <div className="bg-background/80 p-4 rounded-lg border-l-4 border-primary">
+                  <p className="text-sm font-hindi-devanagari text-foreground">
                     निज भाषा उन्नति अहै
                   </p>
                 </div>
@@ -230,26 +195,18 @@ export function Header() {
                     >
                       <button
                         onClick={() => scrollToSection(link.href)}
-                        className="w-full text-left p-4 rounded-lg hover:bg-[#F5EFE0] transition-all duration-300 group"
+                        className="w-full text-left p-4 rounded-lg hover:bg-muted transition-all duration-300 group"
                       >
                         <div className="flex items-center justify-between">
                           <div>
-                            <span
-                              className="block text-lg text-[#2F2F2F] group-hover:text-[#FF9933] transition-colors"
-                              style={{ fontFamily: "'Playfair Display', serif" }}
-                            >
+                            <span className="block text-lg font-display text-foreground group-hover:text-primary transition-colors">
                               {link.label}
                             </span>
-                            <span
-                              className="block text-sm text-[#6B6B6B] group-hover:text-[#FF9933] transition-colors"
-                              style={{
-                                fontFamily: "'Tiro Devanagari Hindi', serif",
-                              }}
-                            >
+                            <span className="block text-sm font-hindi-devanagari text-muted-foreground group-hover:text-primary transition-colors">
                               {link.labelHindi}
                             </span>
                           </div>
-                          <ChevronDown className="w-5 h-5 text-[#FF9933] -rotate-90" />
+                          <ChevronDown className="w-5 h-5 text-primary -rotate-90" />
                         </div>
                       </button>
                     </motion.li>
@@ -263,25 +220,18 @@ export function Header() {
                   transition={{ duration: 0.3, delay: 0.5 }}
                   className="mt-8 space-y-3"
                 >
-                  <button className="w-full bg-[#FF9933] hover:bg-[#E88520] text-white py-4 rounded-lg transition-all duration-300 shadow-lg">
-                    <span style={{ fontFamily: "'Playfair Display', serif" }}>
-                      Join HLAD
-                    </span>
+                  <button className="w-full bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display transition-all duration-300 shadow-lg">
+                    Join HLAD
                   </button>
-                  <button className="w-full bg-white hover:bg-[#2F2F2F] hover:text-white text-[#2F2F2F] py-4 rounded-lg border-2 border-[#2F2F2F] transition-all duration-300">
-                    <span style={{ fontFamily: "'Playfair Display', serif" }}>
-                      Contact Us
-                    </span>
+                  <button className="w-full bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display transition-all duration-300">
+                    Contact Us
                   </button>
                 </motion.div>
 
                 {/* Decorative Element */}
-                <div className="mt-8 pt-8 border-t border-[#FF9933]/20 text-center">
-                  <div className="text-[#FF9933] text-4xl mb-2">❀</div>
-                  <p
-                    className="text-sm text-[#6B6B6B]"
-                    style={{ fontFamily: "'Lora', serif" }}
-                  >
+                <div className="mt-8 pt-8 border-t border-primary/20 text-center">
+                  <div className="text-primary text-4xl mb-2">❀</div>
+                  <p className="text-sm font-body text-muted-foreground">
                     Celebrating Hindi Literature
                   </p>
                 </div>
