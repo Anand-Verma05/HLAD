@@ -16,10 +16,10 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-parchment flex items-center justify-center px-4 relative overflow-hidden">
+    <main className="min-h-screen bg-parchment dark:bg-[#1c1814] flex items-center justify-center px-4 py-16 relative">
 
       {/* Background decorative blobs */}
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full bg-saffron/10 blur-[120px]" />
         <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] rounded-full bg-saffron/8 blur-[100px]" />
         {/* cross pattern overlay */}
@@ -35,6 +35,15 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
+          <Link
+            href="/"
+            className="absolute top-6 left-6 flex items-center gap-1.5 font-body text-sm text-charcoal-muted dark:text-white/50 hover:text-charcoal dark:hover:text-white transition-colors no-underline"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M10 12L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            Back
+          </Link>
           <Link href="/" className="flex items-center gap-3 no-underline mb-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-saffron to-saffron-deep text-xl text-white shadow-lg shadow-saffron/30">
               <span aria-hidden>📖</span>
@@ -44,13 +53,13 @@ export default function LoginPage() {
               <div className="font-hindi text-xs text-saffron">हिंदी साहित्य</div>
             </div>
           </Link>
-          <h1 className="font-display text-2xl font-bold text-charcoal">Welcome back</h1>
+          <h1 className="font-display text-2xl font-bold text-charcoal dark:text-white/90">Welcome back</h1>
           <p className="font-body text-sm text-charcoal-muted mt-1">Sign in to your account</p>
         </motion.div>
 
         {/* Card */}
         <motion.div
-          className="rounded-3xl border border-white/70 bg-white/80 backdrop-blur-xl shadow-[0_16px_60px_rgba(42,34,28,0.10)] p-8"
+          className="rounded-3xl border border-white/70 dark:border-white/10 bg-white/80 dark:bg-[#2a221c]/80 backdrop-blur-xl shadow-[0_16px_60px_rgba(42,34,28,0.10)] p-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
@@ -70,7 +79,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-charcoal/15 bg-parchment/60 px-4 py-3 font-body text-sm text-charcoal placeholder:text-charcoal-muted/60 outline-none focus:border-saffron focus:ring-2 focus:ring-saffron/20 transition-all"
+                className="w-full rounded-xl border border-charcoal/15 dark:border-white/10 bg-parchment/60 dark:bg-white/5 px-4 py-3 font-body text-sm text-charcoal dark:text-white/90 placeholder:text-charcoal-muted/60 outline-none focus:border-saffron focus:ring-2 focus:ring-saffron/20 transition-all"
               />
             </div>
 
@@ -92,7 +101,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-charcoal/15 bg-parchment/60 px-4 py-3 font-body text-sm text-charcoal placeholder:text-charcoal-muted/60 outline-none focus:border-saffron focus:ring-2 focus:ring-saffron/20 transition-all"
+                className="w-full rounded-xl border border-charcoal/15 dark:border-white/10 bg-parchment/60 dark:bg-white/5 px-4 py-3 font-body text-sm text-charcoal dark:text-white/90 placeholder:text-charcoal-muted/60 outline-none focus:border-saffron focus:ring-2 focus:ring-saffron/20 transition-all"
               />
             </div>
 
@@ -118,7 +127,7 @@ export default function LoginPage() {
           {/* Google */}
           <motion.button
             type="button"
-            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-charcoal/15 bg-white py-3 font-body text-sm font-medium text-charcoal shadow-sm hover:border-charcoal/25 transition-all"
+            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-charcoal/15 dark:border-white/10 bg-white dark:bg-white/5 py-3 font-body text-sm font-medium text-charcoal dark:text-white/80 shadow-sm hover:border-charcoal/25 transition-all"
             whileTap={{ scale: 0.98 }}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none">

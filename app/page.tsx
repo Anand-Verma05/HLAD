@@ -3,7 +3,7 @@ import {
   EventsSection,
   FAQSection,
   Footer,
-  Header,
+  Navbar,
   HeroSection,
   TeamSection,
 } from "@/src/components";
@@ -13,7 +13,7 @@ import GallerySection from "@/src/components/GallerySection";
 export default function Home() {
   return (
     <main className="min-h-screen">
-      <Header />
+      <Navbar />
       <HeroSection />
       <AboutSection />
       <EventsSection />
