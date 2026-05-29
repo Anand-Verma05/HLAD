@@ -1,47 +1,17 @@
-// import type { Metadata } from "next";
-// import { Geist, Geist_Mono } from "next/font/google";
-// import "./globals.css";
-
-// const geistSans = Geist({
-//   variable: "--font-geist-sans",
-//   subsets: ["latin"],
-// });
-
-// const geistMono = Geist_Mono({
-//   variable: "--font-geist-mono",
-//   subsets: ["latin"],
-// });
-
-// export const metadata: Metadata = {
-//   title: "HLAD",
-//   description: "Hindi Literature & Debating Club",
-// };
-
-// export default function RootLayout({
-//   children,
-// }: Readonly<{
-//   children: React.ReactNode;
-// }>) {
-//   return (
-//     <html
-//       lang="en"
-//       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-//     >
-//       <body className="min-h-full flex flex-col">{children}</body>
-//     </html>
-//   );
-// }
-
-
 import type { Metadata } from "next";
-import { Playfair_Display, Lora, Rozha_One, Tiro_Devanagari_Hindi } from "next/font/google";
+import {
+  Playfair_Display,
+  Lora,
+  Rozha_One,
+  Tiro_Devanagari_Hindi,
+  Noto_Serif_Devanagari,
+} from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/src/components/shared/theme-provider";
 
-// 1. Configure the fonts
 const playfair = Playfair_Display({
   subsets: ["latin"],
-  variable: "--font-playfair", // This creates a CSS variable
+  variable: "--font-playfair",
 });
 
 const lora = Lora({
@@ -61,27 +31,39 @@ const tiro = Tiro_Devanagari_Hindi({
   variable: "--font-tiro",
 });
 
+const notoDevanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-noto-devanagari",
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "HLAD",
-  description: "Hindi Literature & Debating Club",
+  title: "HLAD — Hindi Literature & Debating Club",
+  description:
+    "A scholarly community celebrating Hindi language, literature, and culture.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
-      lang="en"
+      lang="hi"
       className={`
-        ${playfair.variable} 
-        ${lora.variable} 
-        ${rozha.variable} 
-        ${tiro.variable} 
+        ${playfair.variable}
+        ${lora.variable}
+        ${rozha.variable}
+        ${tiro.variable}
+        ${notoDevanagari.variable}
         h-full antialiased
       `}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

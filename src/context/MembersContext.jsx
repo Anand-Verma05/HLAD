@@ -1,3 +1,4 @@
+"use client";
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { MEMBER_CATEGORIES } from '../constants/hlad'
 

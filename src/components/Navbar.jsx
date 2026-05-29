@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'motion/react'
 import MagneticButton from './MagneticButton'
-import { useNavigationSection } from '../contexts/NavigationContext'
+import { useNavigationSection } from '../context/NavigationContext'
 
 const hashNav = [
   { id: 'home', href: '/#home', en: 'Home', hi: 'मुख्य' },
@@ -101,7 +101,7 @@ export default function Navbar() {
             return (
               <Link
                 key={l.to}
-                to={l.to}
+                href={l.to}
                 className={`group relative shrink-0 px-2 py-2 no-underline xl:px-3 ${active ? 'text-saffron' : 'text-charcoal-muted hover:text-charcoal'}`}
               >
                 <span className="font-body block text-center text-[13px] font-medium">{l.en}</span>
@@ -116,25 +116,25 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
-            to="/admin/login"
+            href="/login"
             className="font-body hidden items-center justify-center rounded-xl border-2 border-charcoal/18 bg-white/75 px-3 py-2 text-xs font-semibold text-charcoal shadow-sm backdrop-blur-sm transition-colors hover:border-saffron hover:text-saffron md:px-4 md:text-sm lg:inline-flex"
           >
             Admin Login
           </Link>
           <MagneticButton
-            href={isHome ? '#events' : '/#events'}
+            href="/register"
             className="font-body hidden rounded-xl bg-gradient-to-r from-saffron to-saffron-deep px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-saffron/30 transition-shadow hover:shadow-xl hover:shadow-saffron/40 md:px-5 md:text-sm lg:inline-flex"
           >
             Join Now
           </MagneticButton>
           <Link
-            to="/admin/login"
+            href={l.to}
             className="font-body hidden items-center justify-center rounded-xl border border-charcoal/15 bg-white/80 px-2.5 py-2 text-[10px] font-semibold text-charcoal sm:inline-flex lg:hidden"
           >
             Admin
           </Link>
           <MagneticButton
-            href={isHome ? '#events' : '/#events'}
+            href="/register"
             className="font-body inline-flex rounded-xl bg-gradient-to-r from-saffron to-saffron-deep px-3 py-2 text-[11px] font-semibold text-white shadow-md shadow-saffron/25 lg:hidden"
           >
             Join
@@ -188,7 +188,7 @@ export default function Navbar() {
                   return (
                     <Link
                       key={l.to}
-                      to={l.to}
+                      href={l.to}
                       onClick={() => setMobileOpen(false)}
                       className={`rounded-xl px-4 py-3 no-underline ${active ? 'bg-saffron/10 text-saffron' : 'text-charcoal hover:bg-beige/80'}`}
                     >
@@ -198,7 +198,7 @@ export default function Navbar() {
                   )
                 })}
                 <Link
-                  to="/admin/login"
+                  href="/login"
                   onClick={() => setMobileOpen(false)}
                   className="rounded-xl border border-charcoal/10 px-4 py-3 font-body text-sm font-semibold text-charcoal hover:bg-beige/80"
                 >
