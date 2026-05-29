@@ -4,191 +4,176 @@ import { motion } from "motion/react";
 import { Calendar, MapPin, Clock, ArrowRight } from "lucide-react";
 import { useRef } from "react";
 import { ImageWithFallback } from "./shared/ImageWithFallback";
+import ScrollReveal from "./ScrollReveal";
 
 const events = [
   {
     id: 1,
-    title: "Kavya Sandhya - Poetry Evening",
-    titleHindi: "काव्य संध्या",
+    title: "काव्य संध्या",
+    subtitle: "Kavya Sandhya – Poetry Evening",
     date: "March 15, 2026",
-    time: "6:00 PM - 9:00 PM",
+    time: "6:00 PM – 9:00 PM",
     location: "Main Auditorium",
     description: "An evening dedicated to classical and contemporary Hindi poetry with performances by renowned poets.",
-    image: "https://images.unsplash.com/photo-1647589927187-4c589aba3dca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwb2V0cnklMjBzbGFtJTIwcmVhZGluZyUyMHBlcmZvcm1hbmNlfGVufDF8fHx8MTc3MjAyNDA3MXww&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Poetry Slam"
+    tag: "Poetry Slam",
+    gradient: "from-saffron-soft/40 to-saffron/30",
   },
   {
     id: 2,
-    title: "Pustak Charcha - Book Club",
-    titleHindi: "पुस्तक चर्चा",
+    title: "पुस्तक चर्चा",
+    subtitle: "Pustak Charcha – Book Club",
     date: "March 22, 2026",
-    time: "4:00 PM - 6:00 PM",
+    time: "4:00 PM – 6:00 PM",
     location: "Library Hall",
     description: "Deep dive into Premchand's timeless classics and their relevance in modern times.",
-    image: "https://images.unsplash.com/photo-1750008560756-3db14e234e04?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBib29rJTIwcmVhZGluZyUyMGV2ZW50fGVufDF8fHx8MTc3MjAyNDA3MXww&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Book Reading"
+    tag: "Book Reading",
+    gradient: "from-gold-soft/50 to-beige",
   },
   {
     id: 3,
-    title: "Sahityik Sammelan - Literary Festival",
-    titleHindi: "साहित्यिक सम्मेलन",
+    title: "साहित्यिक सम्मेलन",
+    subtitle: "Sahityik Sammelan – Literary Festival",
     date: "April 5, 2026",
-    time: "10:00 AM - 5:00 PM",
+    time: "10:00 AM – 5:00 PM",
     location: "Cultural Center",
     description: "Annual literature festival featuring panel discussions, workshops, and book launches.",
-    image: "https://images.unsplash.com/photo-1757143090778-311db757078d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsaXRlcmFyeSUyMGZlc3RpdmFsJTIwYXVkaWVuY2V8ZW58MXx8fHwxNzcyMDI0MDcxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Festival"
+    tag: "Festival",
+    gradient: "from-parchment-dark to-saffron-soft/25",
   },
   {
     id: 4,
-    title: "Kalam se Dil Tak - Open Mic",
-    titleHindi: "कलम से दिल तक",
+    title: "कलम से दिल तक",
+    subtitle: "Kalam se Dil Tak – Open Mic",
     date: "March 29, 2026",
-    time: "7:00 PM - 10:00 PM",
+    time: "7:00 PM – 10:00 PM",
     location: "Cafe Adab",
     description: "Share your original poetry, stories, and creative works in an intimate setting.",
-    image: "https://images.unsplash.com/photo-1649954049118-1c213fcdeadc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwZm91bnRhaW4lMjBwZW4lMjB3cml0aW5nfGVufDF8fHx8MTc3MjAyNDA3MXww&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Open Mic"
-  }
+    tag: "Open Mic",
+    gradient: "from-saffron/20 to-gold-soft/40",
+  },
 ];
 
 export function EventsSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const scroll = (direction: 'left' | 'right') => {
+  const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
-      const scrollAmount = 400;
       scrollRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
+        left: direction === "left" ? -420 : 420,
+        behavior: "smooth",
       });
     }
   };
 
   return (
-    <section id="events" className="py-24 px-6 md:px-12 bg-muted relative overflow-hidden">
+    <section id="events" className="bg-parchment py-24 md:py-32 relative overflow-hidden">
       {/* Background pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232F2F2F' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          backgroundSize: '60px 60px'
-        }}></div>
+      <div className="absolute inset-0 opacity-5 pointer-events-none">
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232F2F2F' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundSize: "60px 60px",
+          }}
+        />
       </div>
 
-      <div className="container mx-auto max-w-7xl relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-block mb-4">
-            <div className="flex items-center gap-2 text-primary">
-              <div className="w-8 h-px bg-primary"></div>
-              <Calendar className="w-6 h-6" />
-              <div className="w-8 h-px bg-primary"></div>
-            </div>
+      <div className="mx-auto max-w-6xl px-4 md:px-6 relative z-10">
+        {/* Header */}
+        <ScrollReveal className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 text-saffron mb-4">
+            <div className="w-8 h-px bg-saffron" />
+            <Calendar className="w-5 h-5" />
+            <div className="w-8 h-px bg-saffron" />
           </div>
-          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
+          <p className="font-body text-xs font-semibold uppercase tracking-[0.2em] text-saffron">Calendar</p>
+          <h2 className="font-display mt-3 text-4xl font-semibold text-charcoal md:text-5xl">
             Recent Updates & Events
           </h2>
-          <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
-            Join us in celebrating the art of Hindi literature
+          <p className="font-body mx-auto mt-4 max-w-2xl text-charcoal-muted">
+            Immersive evenings where language, music, and memory meet—crafted for readers, writers, and curious newcomers alike.
           </p>
-        </motion.div>
+        </ScrollReveal>
 
-        {/* Horizontal Scrolling Cards */}
+        {/* Scroll buttons (md+) */}
         <div className="relative">
-          {/* Scroll buttons */}
           <button
-            onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-card/90 hover:bg-card p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 -translate-x-1/2 hidden md:block"
+            onClick={() => scroll("left")}
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 bg-white/80 hover:bg-white p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 hidden md:flex items-center justify-center"
             aria-label="Scroll left"
           >
-            <ArrowRight className="w-6 h-6 text-foreground rotate-180" />
+            <span className="text-charcoal rotate-180 inline-block">→</span>
           </button>
           <button
-            onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-card/90 hover:bg-card p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 translate-x-1/2 hidden md:block"
+            onClick={() => scroll("right")}
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-20 bg-white/80 hover:bg-white p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 hidden md:flex items-center justify-center"
             aria-label="Scroll right"
           >
-            <ArrowRight className="w-6 h-6 text-foreground" />
+            <span className="text-charcoal">→</span>
           </button>
 
+          {/* Horizontally scrollable cards */}
           <div
             ref={scrollRef}
-            className="flex gap-6 overflow-x-auto pb-8 scrollbar-hide snap-x snap-mandatory"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            className="flex gap-6 overflow-x-auto pb-6 snap-x snap-mandatory"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {events.map((event, index) => (
-              <motion.div
-                key={event.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="flex-shrink-0 w-[350px] md:w-[400px] snap-start group"
-              >
-                <div className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full">
-                  {/* Image */}
-                  <div className="relative h-64 overflow-hidden">
-                    <ImageWithFallback
-                      src={event.image}
-                      alt={event.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-body">
-                      {event.category}
-                    </div>
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
-                      <h3 className="text-white text-2xl font-hindi-devanagari mb-1">
-                        {event.titleHindi}
-                      </h3>
-                    </div>
+            {events.map((ev, i) => (
+              <ScrollReveal key={ev.id} delay={i * 0.06} className="flex-shrink-0 w-[320px] md:w-[360px] snap-start">
+                <motion.article
+                  whileHover={{ y: -8, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } }}
+                  className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/70 dark:border-zinc-700/70 bg-white/70 dark:bg-zinc-800/80 shadow-[0_16px_50px_rgba(42,34,28,0.08)] backdrop-blur-md"
+                >
+                  {/* Gradient header */}
+                  <div className={`h-36 bg-gradient-to-br ${ev.gradient} relative overflow-hidden flex items-end p-5`}>
+                    <span className="font-body absolute left-4 top-4 rounded-full bg-white/90 dark:bg-zinc-800/90 px-3 py-1 text-xs font-semibold text-saffron shadow-sm">
+                      {ev.tag}
+                    </span>
+                    <h3 className="font-hindi text-3xl font-semibold text-charcoal drop-shadow-sm">
+                      {ev.title}
+                    </h3>
                   </div>
 
                   {/* Content */}
-                  <div className="p-6">
-                    <h3 className="text-xl font-display text-foreground mb-4">
-                      {event.title}
-                    </h3>
+                  <div className="flex flex-1 flex-col p-6">
+                    <p className="font-display text-sm italic text-charcoal-muted mb-4">{ev.subtitle}</p>
 
                     <div className="space-y-2 mb-4">
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <Calendar className="w-4 h-4 text-primary" />
-                        <span className="font-body">{event.date}</span>
+                      <div className="flex items-center gap-2 text-charcoal-muted text-xs">
+                        <Calendar className="w-3.5 h-3.5 text-saffron" />
+                        <span className="font-body">{ev.date}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <Clock className="w-4 h-4 text-primary" />
-                        <span className="font-body">{event.time}</span>
+                      <div className="flex items-center gap-2 text-charcoal-muted text-xs">
+                        <Clock className="w-3.5 h-3.5 text-saffron" />
+                        <span className="font-body">{ev.time}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <MapPin className="w-4 h-4 text-primary" />
-                        <span className="font-body">{event.location}</span>
+                      <div className="flex items-center gap-2 text-charcoal-muted text-xs">
+                        <MapPin className="w-3.5 h-3.5 text-saffron" />
+                        <span className="font-body">{ev.location}</span>
                       </div>
                     </div>
 
-                    <p className="text-muted-foreground font-body text-sm mb-4 line-clamp-3">
-                      {event.description}
+                    <p className="font-body text-sm text-charcoal-muted line-clamp-3 mb-5">
+                      {ev.description}
                     </p>
 
-                    <button className="w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display transition-all duration-300 flex items-center justify-center gap-2 group/btn">
-                      <span>Learn More</span>
-                      <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                    </button>
+                    <motion.a
+                      href="#events"
+                      className="font-body mt-auto inline-flex items-center text-sm font-semibold text-charcoal dark:text-foreground no-underline group-hover:text-saffron transition-colors"
+                      whileHover={{ x: 4 }}
+                    >
+                      Reserve seat →
+                    </motion.a>
                   </div>
-                </div>
-              </motion.div>
+                </motion.article>
+              </ScrollReveal>
             ))}
           </div>
         </div>
       </div>
 
       <style>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
+        #events [style*="scrollbar"] ::-webkit-scrollbar { display: none; }
       `}</style>
     </section>
   );

@@ -14,7 +14,7 @@
 
 // export const metadata: Metadata = {
 //   title: "HLAD",
-//   description: "Hindi Literature & Arts Division",
+//   description: "Hindi Literature & Debating Club",
 // };
 
 // export default function RootLayout({
@@ -63,7 +63,7 @@ const tiro = Tiro_Devanagari_Hindi({
 
 export const metadata: Metadata = {
   title: "HLAD",
-  description: "Hindi Literature & Arts Division",
+  description: "Hindi Literature & Debating Club",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

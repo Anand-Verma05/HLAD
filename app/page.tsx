@@ -7,6 +7,7 @@ import {
   HeroSection,
   TeamSection,
 } from "@/src/components";
+import GallerySection from "@/src/components/GallerySection";
 
 
 export default function Home() {
@@ -16,6 +17,7 @@ export default function Home() {
       <HeroSection />
       <AboutSection />
       <EventsSection />
+      <GallerySection />
       <TeamSection />
       <FAQSection />
       <Footer />

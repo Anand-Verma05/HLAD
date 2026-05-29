@@ -1,6 +1,6 @@
 # HLAD Website (Next.js)
 
-HLAD (Hindi Literature and Arts Division) website frontend migrated to Next.js with App Router, TypeScript, Tailwind CSS v4, semantic theme tokens, and day/night mode support.
+HLAD (Hindi Literature and Debating Club) website frontend migrated to Next.js with App Router, TypeScript, Tailwind CSS v4, semantic theme tokens, and day/night mode support.
 
 ## What Has Been Done
 
