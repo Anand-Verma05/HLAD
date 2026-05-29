@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'motion/react'
 import MagneticButton from './MagneticButton'
-import { useNavigationSection } from '../context/NavigationContext'
+import { useNavigationSection } from '../contexts/NavigationContext'
 
 const hashNav = [
   { id: 'home', href: '/#home', en: 'Home', hi: 'मुख्य' },
@@ -66,7 +66,7 @@ export default function Navbar() {
         }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       >
-        <Link to="/" className="flex shrink-0 items-center gap-2 no-underline md:gap-3" onClick={() => setMobileOpen(false)}>
+        <Link href="/" className="flex shrink-0 items-center gap-2 no-underline md:gap-3" onClick={() => setMobileOpen(false)}>
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-saffron to-saffron-deep text-base text-white shadow-lg shadow-saffron/25 md:h-11 md:w-11 md:text-lg">
             <span aria-hidden>📖</span>
           </div>
