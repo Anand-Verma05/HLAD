@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Menu, X, ChevronDown } from "lucide-react";
 // Import the ThemeToggle component
-import { ThemeToggle } from "@/src/components/ThemeToggle"; 
+import { ThemeToggle } from "@/src/components/ThemeToggle";
 
 const navLinks = [
   { id: 1, label: "Home", labelHindi: "मुख्य", href: "#hero" },
@@ -42,11 +42,10 @@ export function Header() {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
             ? "bg-background/95 backdrop-blur-md shadow-lg"
             : "bg-transparent"
-        }`}
+          }`}
       >
         {/* Decorative top border */}
         <div className="h-1 bg-gradient-to-r from-primary via-saffron-dark to-primary"></div>
@@ -96,7 +95,7 @@ export function Header() {
             {/* CTA Button & Mobile Menu Toggle */}
             <div className="flex items-center gap-4">
               {/* Added the ThemeToggle here */}
-              <ThemeToggle /> 
+              <ThemeToggle />
 
               <motion.button
                 whileHover={{ scale: 1.05 }}
@@ -174,7 +173,7 @@ export function Header() {
                     <X className="w-6 h-6 text-foreground" />
                   </button>
                 </div>
-                
+
                 {/* Decorative Quote */}
                 <div className="bg-background/80 p-4 rounded-lg border-l-4 border-primary">
                   <p className="text-sm font-hindi-devanagari text-foreground">
