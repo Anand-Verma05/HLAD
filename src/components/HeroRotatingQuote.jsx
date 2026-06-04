@@ -75,7 +75,7 @@ export default function HeroRotatingQuote({ reduced = false }) {
                 splitType="chars"
                 delay={40}
                 duration={0.8}
-                ease="power3.out"
+                ease={[0.16, 1, 0.3, 1]}
                 textAlign="left"
                 animateOnMount
                 from={splitFrom}

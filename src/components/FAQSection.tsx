@@ -72,7 +72,7 @@ export function FAQSection() {
         <div className="corner-glow corner-glow-tr h-[420px] w-[420px] bg-saffron/[0.08]" />
         <div className="corner-glow corner-glow-bl h-[340px] w-[340px] bg-gold/[0.055]" />
       </div>
-    <div className="absolute top-0 right-0 text-saffron/5 text-9xl font-hindi select-none pointer-events-none">क</div>
+      <div className="absolute top-0 right-0 text-saffron/5 text-9xl font-hindi select-none pointer-events-none">क</div>
       <div className="absolute bottom-0 left-0 text-saffron/5 text-9xl font-hindi select-none pointer-events-none">ह</div>
 
       <div className="mx-auto max-w-3xl px-4 md:px-6 relative z-10">
@@ -93,52 +93,55 @@ export function FAQSection() {
         </ScrollReveal>
 
         {/* Accordion */}
-        <div className="space-y-3">
-          {faqs.map((faq, idx) => {
-            const isOpen = open === idx;
-            return (
-              <ScrollReveal key={faq.id} delay={idx * 0.04}>
-                <div className="overflow-hidden rounded-2xl border border-white/70 dark:border-zinc-700/70 bg-white/80 dark:bg-zinc-800/80 shadow-sm backdrop-blur-md">
-                  <button
-                    type="button"
-                    onClick={() => setOpen(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
-                  >
-                    <div>
-                      <p className="font-body text-sm font-semibold text-charcoal md:text-base">
-                        {faq.question}
-                      </p>
-                      <p className="font-hindi text-xs text-saffron mt-0.5">
-                        {faq.questionHindi}
-                      </p>
-                    </div>
-                    <span className="flex-shrink-0 text-saffron text-lg leading-none">
-                      {isOpen ? "−" : "+"}
-                    </span>
-                  </button>
+        <Accordion type="single" collapsible className="space-y-4">
+          {faqs.map((faq, index) => (
+            <ScrollReveal key={faq.id} delay={index * 0.04}>
+              <AccordionItem
+                key={faq.id}
+                value={`item-${faq.id}`}
+                className="bg-card rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-primary/10 overflow-hidden"
+              >
+                <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50 transition-colors">
+                  <div className="text-left w-full">
+                    <h3 className="text-lg font-display text-foreground mb-1">
+                      {faq.question}
+                    </h3>
+                    <p className="text-sm font-hindi-devanagari text-primary">
+                      {faq.questionHindi}
+                    </p>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="px-6 pb-4">
+                  <p className="text-muted-foreground font-body leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </AccordionContent>
+              </AccordionItem>
+            </ScrollReveal>
+          ))}
+        </Accordion>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                        className="border-t border-charcoal/5"
-                      >
-                        <p className="font-body px-5 pb-4 pt-2 text-sm leading-relaxed text-charcoal-muted">
-                          {faq.answer}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </ScrollReveal>
-            );
-          })}
-        </div>
 
+        {/* Still have questions CTA */}
+        <ScrollReveal
+          className="mt-16 text-center mx-auto max-w-3xl "
+        >
+          <div className="bg-card p-10 rounded-2xl shadow-lg border-2 border-primary/20">
+            <h3 className="text-2xl font-display text-foreground mb-3">
+              Still Have Questions?
+            </h3>
+            <p className="text-muted-foreground font-body mb-6">
+              We're here to help! Reach out to us and we'll get back to you promptly.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button className="bg-primary hover:bg-saffron-dark text-white px-8 py-3 rounded-lg font-display transition-all duration-300 shadow-lg hover:shadow-xl">
+                Contact Us
+              </button>
+            </div>
+          </div>
+        </ScrollReveal>
       </div>
+
     </section>
   );
 }
