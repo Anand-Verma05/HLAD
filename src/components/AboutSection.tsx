@@ -2,10 +2,9 @@
 "use client";
 
 import { motion, useInView, useMotionValue, useSpring, useTransform } from "motion/react";
-import { BookOpen, Users, Sparkles, Heart, Quote, Feather } from "lucide-react";
+import { BookOpen, Users, Sparkles, Heart } from "lucide-react";
 import { useRef, useEffect } from "react";
 import { ImageWithFallback } from "./shared/ImageWithFallback";
-import ScrollReveal from "./ScrollReveal";
 
 
 /* ─── Animated counter ─────────────────────────────────────────── */
@@ -21,22 +20,6 @@ function AnimatedNumber({ target, suffix = "" }: { target: number; suffix?: stri
   }, [inView, target, raw]);
 
   return <motion.span ref={ref}>{display}</motion.span>;
-}
-
-/* ─── Ink-brush SVG decoration ──────────────────────────────────── */
-function InkStroke({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 260 24" className={className} aria-hidden fill="none">
-      <path
-        d="M4 12 C40 4, 100 20, 130 12 S210 2, 256 12"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity="0.35"
-        pathLength="1"
-      />
-    </svg>
-  );
 }
 
 /* ─── Animated ink-wash orb – breathes in/out slowly ────────────── */
@@ -69,12 +52,6 @@ function BreathingOrb({
     />
   );
 }
-
-/* ─── Quote card ────────────────────────────────────────────────── */
-const quotes = [
-  { text: "साहित्य समाज का दर्पण है।", attr: "— प्रेमचंद" },
-  { text: "कविता वो है जो दिल से निकले।", attr: "— मिर्ज़ा ग़ालिब" },
-];
 
 const what_we_provide = [
   {
@@ -171,7 +148,7 @@ export function AboutSection() {
               <div className="w-8 h-px bg-primary"></div>
             </div>
           </div>
-          <h2 className="text-5xl md:text-6xl font-display text-foreground mb-3 tracking-tight">
+          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
             About <span className="text-primary italic">HLAD</span>
           </h2>
           <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
@@ -196,7 +173,7 @@ export function AboutSection() {
                 className="w-full h-80 object-cover rounded-lg shadow-lg"
               />
               <div className="absolute -bottom-4 -right-4 bg-primary p-4 rounded-lg shadow-xl">
-                <p className="text-white text-2xl font-hindi-serif">
+                <p lang="hi" className="text-white text-2xl font-hindi-serif">
                   संस्कृति
                 </p>
               </div>
@@ -226,7 +203,7 @@ export function AboutSection() {
             <div className="bg-card p-8 rounded-lg shadow-lg border border-primary/20">
               <div className="pb-4 border-primary/10">
                 <h3 className="text-2xl font-display text-foreground">What We Offer</h3>
-                <p className="text-base font-hindi text-saffron mt-0.5">हमारी सेवाएँ</p>
+                <p lang="hi" className="text-base font-hindi text-saffron mt-0.5">हमारी सेवाएँ</p>
               </div>
 
               <div className="space-y-6">
@@ -248,7 +225,7 @@ export function AboutSection() {
                       <div>
                         <div className="flex items-baseline gap-2">
                           <h4 className="text-lg font-display text-foreground">{title}</h4>
-                          <span className="text-xs font-hindi text-saffron/70 hidden sm:inline">{hindi}</span>
+                          <span lang="hi" className="text-xs font-hindi text-saffron/70 hidden sm:inline">{hindi}</span>
                         </div>
                         <p className="text-base text-muted-foreground font-body mt-0.5 leading-relaxed">{desc}</p>
                       </div>
@@ -277,7 +254,7 @@ export function AboutSection() {
                       <AnimatedNumber target={value} suffix={suffix} />
                     </div>
                     <div className="text-sm font-body text-secondary-foreground/80">{label}</div>
-                    <div className="text-xs font-hindi text-secondary-foreground/50 mt-0.5">{hindiLabel}</div>
+                    <div lang="hi" className="text-xs font-hindi text-secondary-foreground/50 mt-0.5">{hindiLabel}</div>
                   </motion.div>
                 ))}
               </div>

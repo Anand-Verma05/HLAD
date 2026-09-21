@@ -1,39 +1,104 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Menu, X, ChevronDown } from "lucide-react";
-// Import the ThemeToggle component
 import { ThemeToggle } from "@/src/components/ThemeToggle";
+import { navItems, hrefFor, contactDetails, type NavItem } from "@/src/data/navigation";
 
-const navLinks = [
-  { id: 1, label: "Home", labelHindi: "मुख्य", href: "#hero" },
-  { id: 2, label: "About", labelHindi: "परिचय", href: "#about" },
-  { id: 3, label: "Events", labelHindi: "कार्यक्रम", href: "#events" },
-  { id: 4, label: "Team", labelHindi: "टीम", href: "#team" },
-  { id: 5, label: "FAQ", labelHindi: "प्रश्न", href: "#faq" },
-];
+// Several of these were <button>s, which the global `button` rule renders at weight 500
+// and centred. As links they need `font-medium` / `text-center` to look the same.
+const MotionLink = motion.create(Link);
 
-export function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
+function useIsScrolled() {
+  return useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > 50,
+    () => false, // server snapshot — header starts transparent
+  );
+}
+
+function useActiveSection(enabled: boolean) {
+  const [activeSection, setActiveSection] = useState("hero");
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    if (!enabled) return;
+
+    const sections = navItems
+      .map((item) => document.getElementById(item.sectionId))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Pick whichever observed section currently covers the most viewport.
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveSection(visible.target.id);
+      },
+      // Bias the viewport towards the middle so the active item changes when a
+      // section genuinely dominates the screen, not when it first peeks in.
+      { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.25, 0.5, 1] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [enabled]);
+
+  return activeSection;
+}
+
+export function Header() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const isScrolled = useIsScrolled();
+  const activeSection = useActiveSection(isHome);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  /* Lock body scroll while the drawer is open, and close it on Escape. */
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
     };
+    document.addEventListener("keydown", onKeyDown);
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setIsMobileMenuOpen(false);
-    }
+  const isActive = (item: NavItem) =>
+    item.route ? pathname === item.route : isHome && activeSection === item.sectionId;
+
+  // On the home page an anchor-only item scrolls instead of navigating; anywhere
+  // else (or with a modifier key) the browser follows the href.
+  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
+    setIsMobileMenuOpen(false);
+
+    if (item.route || !isHome) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+
+    const target = document.getElementById(item.sectionId);
+    if (!target) return;
+
+    event.preventDefault();
+    target.scrollIntoView({ block: "start" });
+    history.replaceState(null, "", item.sectionId === "hero" ? "/" : `/#${item.sectionId}`);
   };
 
   return (
@@ -42,74 +107,98 @@ export function Header() {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-            ? "bg-background/95 backdrop-blur-md shadow-lg"
-            : "bg-transparent"
-          }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled ? "bg-background/95 backdrop-blur-md shadow-lg" : "bg-transparent"
+        }`}
       >
         {/* Decorative top border */}
-        <div className="h-1 bg-gradient-to-r from-primary via-saffron-dark to-primary"></div>
+        <div className="h-1 bg-gradient-to-r from-primary via-saffron-dark to-primary" />
 
         <div className="container mx-auto px-6 md:px-12">
           <div className="flex items-center justify-between h-20">
-            {/* Logo */}
-            <motion.div
+            {/* Logo: a link, not a heading — the page's h1 is in the hero */}
+            <MotionLink
+              href="/"
               whileHover={{ scale: 1.05 }}
-              className="flex items-center gap-3 cursor-pointer"
+              aria-label="HLAD — home"
+              className="flex items-center gap-3"
             >
               <div className="relative">
                 <div className="w-12 h-12 bg-gradient-to-br from-primary to-saffron-dark rounded-lg flex items-center justify-center shadow-lg">
                   <BookOpen className="w-7 h-7 text-white" />
                 </div>
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full animate-pulse"></div>
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full animate-pulse" />
               </div>
               <div>
-                <h1 className="text-2xl font-display text-foreground transition-colors">
+                <span className="block text-2xl font-medium font-display text-foreground transition-colors">
                   HLAD
-                </h1>
-                <p className="text-xs font-hindi-devanagari text-primary transition-colors">
-                  हिंदी साहित्य
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-8">
-              {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  onClick={() => scrollToSection(link.href)}
-                  className="group relative"
+                </span>
+                <span
+                  lang="hi"
+                  className="block text-xs font-hindi-devanagari text-primary transition-colors"
                 >
-                  <span className="font-display text-foreground transition-colors group-hover:text-primary">
-                    {link.label}
-                  </span>
-                  <span className="block text-xs font-hindi-devanagari text-muted-foreground transition-colors group-hover:text-primary">
-                    {link.labelHindi}
-                  </span>
-                  <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"></div>
-                </button>
-              ))}
+                  हिंदी साहित्य
+                </span>
+              </div>
+            </MotionLink>
+
+            {/* Desktop navigation */}
+            <nav className="hidden lg:flex items-center gap-8" aria-label="Main">
+              {navItems.map((item) => {
+                const active = isActive(item);
+                return (
+                  <Link
+                    key={item.id}
+                    href={hrefFor(item)}
+                    onClick={(event) => handleNavClick(event, item)}
+                    aria-current={active ? "page" : undefined}
+                    className="group relative text-center font-medium"
+                  >
+                    <span
+                      className={`block font-display transition-colors group-hover:text-primary ${
+                        active ? "text-primary" : "text-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    <span
+                      lang="hi"
+                      className={`block text-xs font-hindi-devanagari transition-colors group-hover:text-primary ${
+                        active ? "text-primary" : "text-muted-foreground"
+                      }`}
+                    >
+                      {item.labelHindi}
+                    </span>
+                    <span
+                      className={`absolute -bottom-1 left-0 h-0.5 bg-primary transition-all duration-300 ${
+                        active ? "w-full" : "w-0 group-hover:w-full"
+                      }`}
+                    />
+                  </Link>
+                );
+              })}
             </nav>
 
-            {/* CTA Button & Mobile Menu Toggle */}
+            {/* Theme toggle, CTA, mobile trigger */}
             <div className="flex items-center gap-4">
-              {/* Added the ThemeToggle here */}
               <ThemeToggle />
 
-              <motion.button
+              <MotionLink
+                href="/register"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="hidden md:flex items-center gap-2 bg-primary hover:bg-saffron-dark text-white px-6 py-3 rounded-lg font-display transition-all duration-300 shadow-md hover:shadow-lg"
+                className="hidden md:flex items-center gap-2 bg-primary hover:bg-saffron-dark text-white px-6 py-3 rounded-lg font-display font-medium transition-all duration-300 shadow-md hover:shadow-lg"
               >
                 Join Now
-              </motion.button>
+              </MotionLink>
 
-              {/* Mobile Menu Button */}
               <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg hover:bg-background transition-colors"
+                type="button"
+                onClick={() => setIsMobileMenuOpen((open) => !open)}
+                className="lg:hidden p-2 rounded-lg hover:bg-muted transition-colors"
                 aria-label="Toggle menu"
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
               >
                 {isMobileMenuOpen ? (
                   <X className="w-6 h-6 text-foreground" />
@@ -123,15 +212,14 @@ export function Header() {
 
         {/* Decorative divider */}
         <div className="relative">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
         </div>
       </motion.header>
 
-      {/* Mobile Menu */}
+      {/* Mobile drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -141,15 +229,17 @@ export function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
-            {/* Menu Panel */}
             <motion.div
+              id="mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site menu"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="fixed top-0 right-0 bottom-0 w-80 bg-background shadow-2xl z-50 lg:hidden overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-background shadow-2xl z-50 lg:hidden overflow-y-auto"
             >
-              {/* Mobile Menu Header */}
               <div className="p-6 border-b border-primary/20 bg-muted">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
@@ -157,15 +247,14 @@ export function Header() {
                       <BookOpen className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-display text-foreground">
-                        HLAD
-                      </h2>
-                      <p className="text-xs font-hindi-devanagari text-primary">
+                      <span className="block text-xl font-medium font-display text-foreground">HLAD</span>
+                      <span lang="hi" className="block text-xs font-hindi-devanagari text-primary">
                         हिंदी साहित्य
-                      </p>
+                      </span>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="p-2 rounded-lg hover:bg-background transition-colors"
                     aria-label="Close menu"
@@ -174,62 +263,84 @@ export function Header() {
                   </button>
                 </div>
 
-                {/* Decorative Quote */}
                 <div className="bg-background/80 p-4 rounded-lg border-l-4 border-primary">
-                  <p className="text-sm font-hindi-devanagari text-foreground">
+                  <p lang="hi" className="text-sm font-hindi-devanagari text-foreground">
                     निज भाषा उन्नति अहै
                   </p>
                 </div>
               </div>
 
-              {/* Mobile Menu Links */}
-              <nav className="p-6">
+              <nav className="p-6" aria-label="Mobile">
                 <ul className="space-y-2">
-                  {navLinks.map((link, index) => (
-                    <motion.li
-                      key={link.id}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.1 }}
-                    >
-                      <button
-                        onClick={() => scrollToSection(link.href)}
-                        className="w-full text-left p-4 rounded-lg hover:bg-muted transition-all duration-300 group"
+                  {navItems.map((item, index) => {
+                    const active = isActive(item);
+                    return (
+                      <motion.li
+                        key={item.id}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.1 }}
                       >
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <span className="block text-lg font-display text-foreground group-hover:text-primary transition-colors">
-                              {link.label}
-                            </span>
-                            <span className="block text-sm font-hindi-devanagari text-muted-foreground group-hover:text-primary transition-colors">
-                              {link.labelHindi}
-                            </span>
+                        <Link
+                          href={hrefFor(item)}
+                          onClick={(event) => handleNavClick(event, item)}
+                          aria-current={active ? "page" : undefined}
+                          className={`block w-full text-left font-medium p-4 rounded-lg transition-all duration-300 group ${
+                            active ? "bg-muted" : "hover:bg-muted"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <span
+                                className={`block text-lg font-display transition-colors group-hover:text-primary ${
+                                  active ? "text-primary" : "text-foreground"
+                                }`}
+                              >
+                                {item.label}
+                              </span>
+                              <span
+                                lang="hi"
+                                className={`block text-sm font-hindi-devanagari transition-colors group-hover:text-primary ${
+                                  active ? "text-primary" : "text-muted-foreground"
+                                }`}
+                              >
+                                {item.labelHindi}
+                              </span>
+                            </div>
+                            <ChevronDown className="w-5 h-5 text-primary -rotate-90" />
                           </div>
-                          <ChevronDown className="w-5 h-5 text-primary -rotate-90" />
-                        </div>
-                      </button>
-                    </motion.li>
-                  ))}
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
                 </ul>
 
-                {/* Mobile CTA */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: 0.5 }}
                   className="mt-8 space-y-3"
                 >
-                  <button className="w-full bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display transition-all duration-300 shadow-lg">
+                  <Link
+                    href="/register"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
+                  >
                     Join HLAD
-                  </button>
-                  <button className="w-full bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display transition-all duration-300">
+                  </Link>
+                  <a
+                    href={`mailto:${contactDetails.email}`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
+                  >
                     Contact Us
-                  </button>
+                  </a>
                 </motion.div>
 
-                {/* Decorative Element */}
                 <div className="mt-8 pt-8 border-t border-primary/20 text-center">
-                  <div className="text-primary text-4xl mb-2">❀</div>
+                  <div className="text-primary text-4xl mb-2" aria-hidden>
+                    ❀
+                  </div>
                   <p className="text-sm font-body text-muted-foreground">
                     Celebrating Hindi Literature
                   </p>

@@ -1,57 +1,11 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Calendar, MapPin, Clock, ArrowRight } from "lucide-react";
 import { useRef } from "react";
 import { ImageWithFallback } from "./shared/ImageWithFallback";
 import ScrollReveal from "./ScrollReveal";
+import { events } from "@/src/data/events";
 
-const events = [
-  {
-    id: 1,
-    title: "Kavya Sandhya - Poetry Evening",
-    titleHindi: "काव्य संध्या",
-    date: "March 15, 2026",
-    time: "6:00 PM - 9:00 PM",
-    location: "Main Auditorium",
-    description: "An evening dedicated to classical and contemporary Hindi poetry with performances by renowned poets.",
-    image: "https://images.unsplash.com/photo-1647589927187-4c589aba3dca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwb2V0cnklMjBzbGFtJTIwcmVhZGluZyUyMHBlcmZvcm1hbmNlfGVufDF8fHx8MTc3MjAyNDA3MXww&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Poetry Slam"
-  },
-  {
-    id: 2,
-    title: "Pustak Charcha - Book Club",
-    titleHindi: "पुस्तक चर्चा",
-    date: "March 22, 2026",
-    time: "4:00 PM - 6:00 PM",
-    location: "Library Hall",
-    description: "Deep dive into Premchand's timeless classics and their relevance in modern times.",
-    image: "https://images.unsplash.com/photo-1750008560756-3db14e234e04?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBib29rJTIwcmVhZGluZyUyMGV2ZW50fGVufDF8fHx8MTc3MjAyNDA3MXww&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Book Reading"
-  },
-  {
-    id: 3,
-    title: "Sahityik Sammelan - Literary Festival",
-    titleHindi: "साहित्यिक सम्मेलन",
-    date: "April 5, 2026",
-    time: "10:00 AM - 5:00 PM",
-    location: "Cultural Center",
-    description: "Annual literature festival featuring panel discussions, workshops, and book launches.",
-    image: "https://images.unsplash.com/photo-1757143090778-311db757078d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsaXRlcmFyeSUyMGZlc3RpdmFsJTIwYXVkaWVuY2V8ZW58MXx8fHwxNzcyMDI0MDcxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Festival"
-  },
-  {
-    id: 4,
-    title: "Kalam se Dil Tak - Open Mic",
-    titleHindi: "कलम से दिल तक",
-    date: "March 29, 2026",
-    time: "7:00 PM - 10:00 PM",
-    location: "Cafe Adab",
-    description: "Share your original poetry, stories, and creative works in an intimate setting.",
-    image: "https://images.unsplash.com/photo-1649954049118-1c213fcdeadc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwZm91bnRhaW4lMjBwZW4lMjB3cml0aW5nfGVufDF8fHx8MTc3MjAyNDA3MXww&ixlib=rb-4.1.0&q=80&w=1080",
-    category: "Open Mic"
-  }
-];
 
 export function EventsSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -126,8 +80,9 @@ export function EventsSection() {
             className="flex gap-6 overflow-x-auto pb-8 scrollbar-hide snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {events.map((event, index) => (
+            {events.map((event) => (
               <ScrollReveal
+                key={event.id}
                 className="flex-shrink-0 w-[350px] md:w-[400px] snap-start group"
               >
                 <div className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full">
@@ -142,7 +97,7 @@ export function EventsSection() {
                       {event.category}
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
-                      <h3 className="text-white text-2xl font-hindi-devanagari mb-1">
+                      <h3 lang="hi" className="text-white text-2xl font-hindi-devanagari mb-1">
                         {event.titleHindi}
                       </h3>
                     </div>

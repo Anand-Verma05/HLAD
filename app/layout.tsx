@@ -8,7 +8,6 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/src/components/shared/theme-provider";
-import { NavigationProvider } from "@/src/context/NavigationContext";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -38,6 +37,11 @@ const notoDevanagari = Noto_Serif_Devanagari({
   weight: ["400", "500", "600", "700"],
 });
 
+// Kept on one line: a multi-line template literal here caused a hydration mismatch.
+const fontVariables = [playfair, lora, rozha, tiro, notoDevanagari]
+  .map((font) => font.variable)
+  .join(" ");
+
 export const metadata: Metadata = {
   title: "HLAD — Hindi Literature & Debating Club",
   description:
@@ -50,16 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
+    // next-themes sets `class` and `color-scheme` on <html> before hydration
     <html
-      lang="hi"
-      className={`
-        ${playfair.variable}
-        ${lora.variable}
-        ${rozha.variable}
-        ${tiro.variable}
-        ${notoDevanagari.variable}
-        h-full antialiased
-      `}
+      lang="en"
+      suppressHydrationWarning
+      className={`${fontVariables} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider
@@ -68,9 +67,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <NavigationProvider>
-            {children}
-          </NavigationProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>

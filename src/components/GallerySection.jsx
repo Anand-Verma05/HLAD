@@ -1,15 +1,9 @@
 "use client";
 import { motion } from 'motion/react'
+import { Images } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
+import { galleryItems } from '@/src/data/gallery'
 
-const items = [
-  { h: 'h-52', label: 'Ink wash studies', tone: 'from-charcoal/10 to-saffron/20', src: '/gallery.jpg' },
-  { h: 'h-72', label: 'Open mic, monsoon', tone: 'from-saffron/25 to-parchment', src: '/gallery.jpg' },
-  { h: 'h-64', label: 'Rare periodicals', tone: 'from-gold-soft/40 to-beige', src: '/gallery.jpg' },
-  { h: 'h-44', label: 'Calligraphy lab', tone: 'from-parchment-dark to-saffron-soft/30', src: '/gallery.jpg' },
-  { h: 'h-56', label: 'Community archive', tone: 'from-saffron-soft/20 to-white', src: '/gallery.jpg' },
-  { h: 'h-68', label: 'Festival of letters', tone: 'from-charcoal/5 to-gold-soft/35', src: '/gallery.jpg' },
-]
 
 /* ─── Drifting calligraphy brush-stroke ────────────────────────── */
 function DriftingStroke({
@@ -115,30 +109,41 @@ export default function GallerySection() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 md:px-6 relative z-10">
-        <ScrollReveal>
-          <p className="font-body text-xs font-semibold uppercase tracking-[0.2em] text-saffron">Visual archive</p>
-          <h2 className="font-display mt-3 text-4xl font-semibold text-charcoal md:text-5xl">Gallery</h2>
-          <p className="font-body mt-4 max-w-2xl text-charcoal-muted">
+        <ScrollReveal className="text-center mb-16">
+          <div className="inline-block mb-4">
+            <div className="flex items-center gap-2 text-primary">
+              <div className="w-8 h-px bg-primary"></div>
+              <Images className="w-6 h-6" />
+              <div className="w-8 h-px bg-primary"></div>
+            </div>
+          </div>
+          <p className="font-body text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-3">Visual archive</p>
+          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">Gallery</h2>
+          <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
             Masonry collage of evenings, artefacts, and textures from our literary life together.
           </p>
         </ScrollReveal>
 
-        <div className="mt-12 columns-1 gap-4 sm:columns-2 lg:columns-3">
-          {items.map((it, i) => (
-            <ScrollReveal key={it.label} delay={i * 0.04} className="mb-4 break-inside-avoid">
+        <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+          {galleryItems.map((it, i) => (
+            <ScrollReveal key={it.id} delay={i * 0.04} className="mb-4 break-inside-avoid">
               <motion.figure
                 whileHover={{ scale: 1.02 }}
                 transition={{ duration: 0.35 }}
                 className={`overflow-hidden rounded-2xl border border-white/70 bg-white/60 shadow-[0_12px_40px_rgba(42,34,28,0.08)] backdrop-blur-sm`}
               >
-                <div className={`relative ${it.h} overflow-hidden`}>
+                <div className={`relative ${it.height} overflow-hidden`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- next/image not configured yet; see Phase 4 */}
                   <img
                     src={it.src}
                     alt={it.label}
+                    loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
-                  {/* Optional: keep a subtle gradient overlay so the caption stays readable */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 via-transparent to-transparent" />
+                  {/* Subtle scrim so the white caption stays readable. Black, not `charcoal` —
+                      that token flips to a light colour in dark mode. */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   <figcaption className="font-body absolute bottom-0 left-0 right-0 p-4 text-sm font-medium text-white">
                     {it.label}
                   </figcaption>

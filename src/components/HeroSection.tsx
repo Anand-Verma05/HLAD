@@ -3,8 +3,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useSpring, useTransform } from "motion/react";
 import HeroRotatingQuote from "./HeroRotatingQuote";
-import MagneticButton from "./MagneticButton";
-import { Feather, BookOpen } from "lucide-react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 // ─── Feather geometry ─────────────────────────────────────────────────────────
@@ -29,7 +27,7 @@ const GENTLE_SWAY = {
 const SWAY_TRANSITION = { duration: 10, repeat: Infinity, ease: "easeInOut" } as const;
 
 const FEATHER_FRAME_CLASS =
-  "relative block aspect-[320/400] w-[min(78vw,320px)] max-w-full sm:w-[min(85vw,380px)] md:w-[min(92vw,440px)]";
+  "relative block aspect-[320/400] w-[min(48vw,200px)] max-w-full sm:w-[min(85vw,380px)] md:w-[min(92vw,440px)]";
 const FEATHER_SVG_CLASS = `${FEATHER_FRAME_CLASS} h-auto`;
 
 // ─── Literary tags ────────────────────────────────────────────────────────────
@@ -486,7 +484,7 @@ export function HeroSection() {
 
           {literaryTags.map((t) => (
             <motion.div key={t.label}
-              className="font-hindi pointer-events-none absolute z-[3] hidden md:block"
+              lang="hi" className="font-hindi pointer-events-none absolute z-[3] hidden md:block"
               style={{ top: (t as {top?: string}).top, right: (t as {right?: string}).right, bottom: (t as {bottom?: string}).bottom, left: (t as {left?: string}).left }}
               initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
               animate={{ opacity: 1, y: [0, -t.float, 0], filter: "blur(0px)" }}
@@ -506,7 +504,7 @@ export function HeroSection() {
           {/* Scroll indicator */}
           <motion.button
             type="button"
-            className="font-body absolute -bottom-1 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 border-0 bg-transparent text-[10px] font-semibold uppercase tracking-[0.25em] text-charcoal-muted md:bottom-0"
+            className="font-body absolute -bottom-1 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 border-0 bg-transparent text-[10px] font-semibold uppercase tracking-[0.25em] text-charcoal-muted md:bottom-0 md:flex"
             animate={reduced ? undefined : { y: [0, 6, 0] }}
             transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
             onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
@@ -528,14 +526,12 @@ export function HeroSection() {
             show: { transition: { staggerChildren: 0.09, delayChildren: 0.12 } },
           }}
         >
-                   
-
-          <motion.h2
+          <motion.h1
             variants={{ hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } } }}
             className="font-display text-[clamp(2.8rem,8vw,4.5rem)] font-bold leading-none tracking-tight text-saffron"
           >
             HLAD
-          </motion.h2>
+          </motion.h1>
 
           <motion.p
             variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } } }}

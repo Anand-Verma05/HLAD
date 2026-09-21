@@ -18,7 +18,6 @@ export default function SplitText({
   to   = { opacity: 1, y: 0,  filter: 'blur(0px)' },
   textAlign = 'left',
   animateOnMount = false,
-  splitType = 'chars',
 }) {
   const chars = useMemo(() => {
     const segmenter = new Intl.Segmenter("hi", { granularity: "grapheme" })

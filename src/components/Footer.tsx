@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { BookOpen, Mail, Phone, MapPin, MessageCircleMore, Camera, BriefcaseBusiness, Globe } from "lucide-react";
+import { footerLinks, contactDetails } from "@/src/data/navigation";
 
 export function Footer() {
   return (
@@ -18,7 +20,7 @@ export function Footer() {
                 <h3 className="text-2xl font-display text-secondary-foreground">
                   HLAD
                 </h3>
-                <p className="text-sm font-hindi-devanagari text-secondary-foreground/70">
+                <p lang="hi" className="text-sm font-hindi-devanagari text-secondary-foreground/70">
                   हिंदी साहित्य और कला प्रभाग
                 </p>
               </div>
@@ -64,14 +66,14 @@ export function Footer() {
               Quick Links
             </h4>
             <ul className="space-y-3">
-              {["About Us", "Events", "Membership", "Blog", "Resources", "Gallery"].map((link) => (
-                <li key={link}>
-                  <a
-                    href="#"
+              {footerLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
                     className="font-body text-secondary-foreground/70 hover:text-primary transition-colors duration-300 inline-block"
                   >
-                    {link}
-                  </a>
+                    {link.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -86,25 +88,25 @@ export function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
                 <span className="font-body text-secondary-foreground/70 text-sm">
-                  HLAD, NIT Kurukshetra, Haryana, India - 136119
+                  {contactDetails.address}
                 </span>
               </li>
               <li className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
                 <a
-                  href="hladnitkkr@nitkkr.ac.in"
+                  href={`mailto:${contactDetails.email}`}
                   className="font-body text-secondary-foreground/70 hover:text-primary transition-colors duration-300 text-sm"
                 >
-                  hladnitkkr@nitkkr.ac.in
+                  {contactDetails.email}
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
                 <a
-                  href="tel:+911234567890"
+                  href={`tel:${contactDetails.phone.replace(/\s/g, "")}`}
                   className="font-body text-secondary-foreground/70 hover:text-primary transition-colors duration-300 text-sm"
                 >
-                  +91 123 456 7890
+                  {contactDetails.phone}
                 </a>
               </li>
             </ul>
@@ -118,7 +120,7 @@ export function Footer() {
           </div>
           <div className="relative flex justify-center">
             <div className="bg-secondary px-4">
-              <div className="text-primary text-2xl">❀</div>
+              <div className="text-primary text-2xl" aria-hidden>❀</div>
             </div>
           </div>
         </div>
