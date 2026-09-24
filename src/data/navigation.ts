@@ -15,7 +15,7 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { id: "home", label: "Home", labelHindi: "मुख्य", sectionId: "hero" },
-  { id: "about", label: "About", labelHindi: "परिचय", sectionId: "about" },
+  { id: "about", label: "About", labelHindi: "परिचय", sectionId: "about", route: "/about" },
   { id: "events", label: "Events", labelHindi: "कार्यक्रम", sectionId: "events" },
   { id: "team", label: "Team", labelHindi: "टीम", sectionId: "team" },
   { id: "faq", label: "FAQ", labelHindi: "प्रश्न", sectionId: "faq" },

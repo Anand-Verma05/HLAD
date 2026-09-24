@@ -21,7 +21,7 @@ export function Footer() {
                   HLAD
                 </h3>
                 <p lang="hi" className="text-sm font-hindi-devanagari text-secondary-foreground/70">
-                  हिंदी साहित्य और कला प्रभाग
+                  हिंदी साहित्य और वाद-विवाद क्लब
                 </p>
               </div>
             </div>

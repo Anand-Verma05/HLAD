@@ -43,7 +43,7 @@ const fontVariables = [playfair, lora, rozha, tiro, notoDevanagari]
   .join(" ");
 
 export const metadata: Metadata = {
-  title: "HLAD — Hindi Literature & Debating Club",
+  title: "HLAD — Hindi Literary and Debating Club",
   description:
     "A scholarly community celebrating Hindi language, literature, and culture.",
 };

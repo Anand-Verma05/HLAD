@@ -11,7 +11,7 @@ export const faqs: Faq[] = [
     question: "What is HLAD?",
     questionHindi: "HLAD क्या है?",
     answer:
-      "HLAD (Hindi Literature & Debating Club) is a community dedicated to promoting, preserving, and celebrating Hindi literature. We organize poetry slams, book readings, workshops, and literary festivals to bring together Hindi literature enthusiasts from all walks of life.",
+      "HLAD (Hindi Literary and Debating Club) is a community dedicated to promoting, preserving, and celebrating Hindi literature. We organize poetry slams, book readings, workshops, and literary festivals to bring together Hindi literature enthusiasts from all walks of life.",
   },
   {
     id: 2,

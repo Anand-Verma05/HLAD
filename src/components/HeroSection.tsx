@@ -537,7 +537,7 @@ export function HeroSection() {
             variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } } }}
             className="font-display mx-auto mt-4 max-w-md text-lg font-medium leading-snug text-charcoal md:mx-0 md:text-xl"
           >
-            Hindi Literature &amp; Debating Club
+            Hindi Literary and Debating Club
           </motion.p>
 
           <motion.div

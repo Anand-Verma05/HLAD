@@ -347,6 +347,51 @@
   );
 }
 
+/* ── Plain-CSS motion utilities (no JS/client component needed) ──
+   Used by the About hero: a drifting letter marquee and two aurora glow
+   blobs. Kept as @keyframes rather than motion/react so the page stays a
+   server component — the browser's own compositor drives all three, no
+   React re-renders involved. */
+@keyframes marquee-scroll {
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee-scroll 32s linear infinite;
+}
+
+@keyframes aurora-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; }
+  50%      { transform: translate(4%, -5%) scale(1.1); opacity: 0.85; }
+}
+.animate-aurora {
+  animation: aurora-drift 11s ease-in-out infinite;
+}
+
+@keyframes fade-up-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Blinking caret for the hero's typewriter word — the word itself is
+   typed/deleted in JS (it has to be, the string content changes), but the
+   caret's blink is a plain CSS opacity step so it doesn't need a JS timer. */
+@keyframes caret-blink {
+  0%, 49%  { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.animate-caret-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee, .animate-aurora, .animate-fade-up, .animate-caret-blink {
+    animation: none !important;
+  }
+}
+
 /* Corner glow blobs – reusable via inline style colour vars */
 .corner-glow {
   pointer-events: none;
