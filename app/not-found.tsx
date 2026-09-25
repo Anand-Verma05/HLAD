@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Header, Footer } from "@/src/components";
+import { Header } from "@/src/components/layout/Header";
+import { Footer } from "@/src/components/layout/Footer";
+import { Button } from "@/src/components/ui/button";
 
 /**
  * Root 404. Unmatched URLs render against the root layout, which has no chrome,
@@ -24,12 +26,9 @@ export default function NotFound() {
           <p className="font-body mx-auto mt-4 max-w-md text-muted-foreground">
             The page you are looking for may have been moved, or it does not exist yet.
           </p>
-          <Link
-            href="/"
-            className="font-display mt-8 inline-block rounded-lg bg-primary px-8 py-3 text-white shadow-lg transition-all duration-300 hover:bg-saffron-dark hover:shadow-xl"
-          >
-            Back to home
-          </Link>
+          <Button asChild variant="cta" className="mt-8">
+            <Link href="/">Back to home</Link>
+          </Button>
         </div>
       </main>
       <Footer />

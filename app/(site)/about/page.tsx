@@ -3,8 +3,12 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Play } from "lucide-react";
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { Reveal } from "@/src/components/shared/Reveal";
+import { SectionHeader } from "@/src/components/shared/SectionHeader";
+import { AuroraGlow } from "@/src/components/background-effects/AuroraGlow";
+import { LetterMarquee } from "@/src/components/background-effects/LetterMarquee";
 import { HeroCarousel } from "@/src/components/about/HeroCarousel";
-import { TypewriterWord } from "@/src/components/about/TypewriterWord";
+import { Typewriter } from "@/src/components/text-effects/Typewriter";
+import { Button } from "@/src/components/ui/button";
 import { activities, wings, benefits, instagram, socialPosts } from "@/src/data/about";
 
 const DEVANAGARI_BAND = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म";
@@ -28,14 +32,7 @@ export default function AboutPage() {
              (theme.css); only the typewriter word and the carousel need a client
              boundary, each its own small island. */}
       <section className="relative isolate overflow-hidden bg-muted px-6 pt-28 pb-14 md:px-12 md:pt-32 md:pb-16">
-        {/* Aurora glow */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="animate-aurora absolute left-1/2 top-1/4 h-105 w-105 -translate-x-[70%] rounded-full bg-primary/25 blur-[110px]" />
-          <div
-            className="animate-aurora absolute left-1/2 top-1/3 h-95 w-95 -translate-x-[10%] rounded-full bg-gold/25 blur-[110px]"
-            style={{ animationDelay: "-5s" }}
-          />
-        </div>
+        <AuroraGlow />
 
         <div className="relative mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
           {/* Text */}
@@ -45,7 +42,7 @@ export default function AboutPage() {
             </p>
 
             <h1 className="mt-6 font-display text-5xl leading-tight text-foreground md:text-7xl">
-              HLAD is <TypewriterWord />
+              HLAD is <Typewriter words={["Face", "Voice"]} className="text-primary" />
             </h1>
 
             <p
@@ -61,45 +58,29 @@ export default function AboutPage() {
               className="animate-fade-up mt-8 flex flex-wrap justify-center gap-4 md:justify-start"
               style={{ animationDelay: "0.9s" }}
             >
-              <Link
-                href="/register"
-                className="rounded-lg bg-primary px-8 py-3 font-display font-medium text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95"
-              >
-                Join HLAD
-              </Link>
-              <a
-                href="#what-we-do"
-                className="rounded-lg border-2 border-foreground/80 px-8 py-3 font-display font-medium text-foreground transition-transform duration-200 hover:-translate-y-0.5 hover:bg-foreground/5 active:translate-y-0 active:scale-95"
-              >
-                See what we do
-              </a>
+              <Button asChild variant="cta">
+                <Link href="/register">Join HLAD</Link>
+              </Button>
+              <Button asChild variant="ctaOutline">
+                <a href="#what-we-do">See what we do</a>
+              </Button>
             </div>
           </div>
 
           <HeroCarousel />
         </div>
 
-        {/* Drifting letter band — content is duplicated back-to-back so the -50% loop is seamless */}
-        <div
-          aria-hidden
-          className="relative mx-auto mt-12 w-full max-w-7xl overflow-hidden border-y border-border py-4"
-        >
-          <div className="animate-marquee flex w-max gap-16 whitespace-nowrap font-hindi text-3xl tracking-[0.5em] text-primary/50">
-            <span>{DEVANAGARI_BAND}</span>
-            <span>{DEVANAGARI_BAND}</span>
-          </div>
-        </div>
+        <LetterMarquee text={DEVANAGARI_BAND} className="mx-auto mt-12 max-w-7xl" />
       </section>
 
       {/* 2 ── WHAT WE DO: 3 × 2 grid of six activity cards (1 column on phones) */}
       <section id="what-we-do" className="bg-background px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-7xl">
-          <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="font-display text-4xl text-foreground md:text-5xl">What We Do</h2>
-            <p className="mt-4 font-body text-lg text-muted-foreground">
-              A rich calendar of activities designed to nurture every dimension of literary talent
-            </p>
-          </Reveal>
+          <SectionHeader
+            title="What We Do"
+            description="A rich calendar of activities designed to nurture every dimension of literary talent"
+            spacing="md"
+          />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {activities.map(({ icon: Icon, title, titleHindi, description }, index) => (
               <Reveal key={title} delay={index * 0.06}>
@@ -128,12 +109,12 @@ export default function AboutPage() {
       {/* 3 ── OUR TEAMS: four cards in a row (2 × 2 on tablets, 1 column on phones) */}
       <section className="bg-muted px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-7xl">
-          <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="font-display text-4xl text-foreground md:text-5xl">Our Teams</h2>
-            <p lang="hi" className="mt-4 font-hindi text-lg text-muted-foreground">
-              हमारी टीमें — Four pillars, one vision
-            </p>
-          </Reveal>
+          <SectionHeader
+            title="Our Teams"
+            description="हमारी टीमें — Four pillars, one vision"
+            descriptionLang="hi"
+            spacing="md"
+          />
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {wings.map(({ icon: Icon, name, nameHindi, subtitle, description, tags }, index) => (
               <Reveal key={name} delay={index * 0.08}>
@@ -176,12 +157,11 @@ export default function AboutPage() {
       {/* 4 ── WHY JOIN: three benefit cards, each with a short checklist */}
       <section className="bg-background px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-7xl">
-          <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="font-display text-4xl text-foreground md:text-5xl">Why Join HLAD?</h2>
-            <p className="mt-4 font-body text-lg text-muted-foreground">
-              Transform your literary journey with a community that challenges and celebrates you
-            </p>
-          </Reveal>
+          <SectionHeader
+            title="Why Join HLAD?"
+            description="Transform your literary journey with a community that challenges and celebrates you"
+            spacing="md"
+          />
           <div className="grid gap-8 md:grid-cols-3">
             {benefits.map(({ icon: Icon, title, description, points }, index) => (
               <Reveal key={title} delay={index * 0.1}>
@@ -213,12 +193,11 @@ export default function AboutPage() {
       {/* 5 ── INSTAGRAM: profile numbers, then a 3 × 3 grid of hand-picked posts and reels */}
       <section className="bg-background px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-3xl">
-          <Reveal className="mx-auto mb-8 max-w-2xl text-center">
-            <h2 className="font-display text-4xl text-foreground md:text-5xl">Follow Our Story</h2>
-            <p className="mt-4 font-body text-lg text-muted-foreground">
-              Glimpses from our events, workshops, and everyday literary life
-            </p>
-          </Reveal>
+          <SectionHeader
+            title="Follow Our Story"
+            description="Glimpses from our events, workshops, and everyday literary life"
+            spacing="sm"
+          />
           <Reveal
             delay={0.1}
             className="mb-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 rounded-2xl border border-border bg-card px-8 py-4 text-center sm:mx-auto sm:w-fit"
@@ -285,19 +264,15 @@ export default function AboutPage() {
             celebrates every word.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-            <Link
-              href="/register"
-              className="group inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 font-display font-medium text-white transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95"
-            >
-              Join HLAD
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/#events"
-              className="inline-flex items-center justify-center rounded-lg border-2 border-foreground/80 px-8 py-3 font-display font-medium text-foreground transition-transform duration-200 hover:-translate-y-0.5 hover:bg-foreground/5 active:translate-y-0 active:scale-95"
-            >
-              Explore Events
-            </Link>
+            <Button asChild variant="cta" className="group">
+              <Link href="/register">
+                Join HLAD
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            </Button>
+            <Button asChild variant="ctaOutline">
+              <Link href="/#events">Explore Events</Link>
+            </Button>
           </div>
         </Reveal>
       </section>

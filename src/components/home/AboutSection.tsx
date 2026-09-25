@@ -1,88 +1,14 @@
-
 "use client";
 
-import { motion, useInView, useMotionValue, useSpring, useTransform } from "motion/react";
-import { BookOpen, Users, Sparkles, Heart } from "lucide-react";
-import { useRef, useEffect } from "react";
-import { ImageWithFallback } from "./shared/ImageWithFallback";
+import { motion } from "motion/react";
+import { BookOpen } from "lucide-react";
+import { BreathingOrb } from "@/src/components/background-effects/BreathingOrb";
+import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
+import { Reveal } from "@/src/components/shared/Reveal";
+import { SectionHeader } from "@/src/components/shared/SectionHeader";
+import { CountUp } from "@/src/components/text-effects/CountUp";
+import { clubStats, whatWeProvide } from "@/src/data/about";
 
-
-/* ─── Animated counter ─────────────────────────────────────────── */
-function AnimatedNumber({ target, suffix = "" }: { target: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  const raw = useMotionValue(0);
-  const smooth = useSpring(raw, { stiffness: 60, damping: 18 });
-  const display = useTransform(smooth, (v) => `${Math.round(v)}${suffix}`);
-
-  useEffect(() => {
-    if (inView) raw.set(target);
-  }, [inView, target, raw]);
-
-  return <motion.span ref={ref}>{display}</motion.span>;
-}
-
-/* ─── Animated ink-wash orb – breathes in/out slowly ────────────── */
-function BreathingOrb({
-  className,
-  color,
-  duration = 7,
-  delay = 0,
-}: {
-  className: string;
-  color: string;
-  duration?: number;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      className={`pointer-events-none absolute rounded-full blur-[90px] ${className}`}
-      style={{ background: color }}
-      animate={{
-        scale: [1, 1.22, 0.92, 1.18, 1],
-        opacity: [0.55, 0.85, 0.45, 0.78, 0.55],
-      }}
-      transition={{
-        duration,
-        delay,
-        repeat: Infinity,
-        ease: "easeInOut",
-        times: [0, 0.3, 0.55, 0.78, 1],
-      }}
-    />
-  );
-}
-
-const what_we_provide = [
-  {
-    icon: BookOpen,
-    title: "Literary Workshops",
-    hindi: "साहित्यिक कार्यशालाएँ",
-    desc: "Master the art of Hindi poetry and prose with expert guidance.",
-    accent: "from-amber-500/10 to-saffron/5",
-  },
-  {
-    icon: Users,
-    title: "Community Events",
-    hindi: "सामुदायिक कार्यक्रम",
-    desc: "Connect with fellow literature enthusiasts at our regular meetups.",
-    accent: "from-primary/10 to-primary/5",
-  },
-  {
-    icon: Sparkles,
-    title: "Poetry Slams",
-    hindi: "काव्य प्रतियोगिताएँ",
-    desc: "Showcase your talent in our vibrant open-mic sessions.",
-    accent: "from-saffron/10 to-amber-400/5",
-  },
-  {
-    icon: Heart,
-    title: "Cultural Preservation",
-    hindi: "सांस्कृतिक संरक्षण",
-    desc: "Archiving and celebrating the timeless works of Hindi masters.",
-    accent: "from-rose-400/10 to-primary/5",
-  },
-]
 /* ─── Main Component ────────────────────────────────────────────── */
 export function AboutSection() {
   return (
@@ -133,39 +59,18 @@ export function AboutSection() {
         ))} */}
       </div>
 
-      <div className="container mx-auto max-w-7xl z-30">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-block mb-4">
-            <div className="flex items-center gap-2 text-primary">
-              <div className="w-8 h-px bg-primary"></div>
-              <BookOpen className="w-6 h-6" />
-              <div className="w-8 h-px bg-primary"></div>
-            </div>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
-            About <span className="text-primary italic">HLAD</span>
-          </h2>
-          <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
-            Where tradition meets contemporary expression
-          </p>
-        </motion.div>
+      <div className="container mx-auto max-w-7xl relative z-30">
+        <SectionHeader
+          icon={BookOpen}
+          title="About HLAD"
+          accent="HLAD"
+          description="Where tradition meets contemporary expression"
+        />
 
         {/* Two Column Layout */}
         <div className="grid md:grid-cols-2 gap-12 items-start">
           {/* Left Column */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-          >
+          <Reveal x={-30} y={0} className="space-y-6">
             <div className="relative">
               <ImageWithFallback
                 src="https://images.unsplash.com/photo-1720701574961-320111f1181c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoaW5kaSUyMGNhbGxpZ3JhcGh5JTIwbWFudXNjcmlwdCUyMGFuY2llbnR8ZW58MXx8fHwxNzcyMDI0MDcwfDA&ixlib=rb-4.1.0&q=80&w=1080"
@@ -190,16 +95,10 @@ export function AboutSection() {
                 Our mission is to preserve, promote, and evolve the beautiful Hindi language through poetry, prose, and passionate discourse.
               </p>
             </div>
-          </motion.div>
+          </Reveal>
 
           {/* Right Column */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-          >
+          <Reveal x={30} y={0} className="space-y-6">
             <div className="bg-card p-8 rounded-lg shadow-lg border border-primary/20">
               <div className="pb-4 border-primary/10">
                 <h3 className="text-2xl font-display text-foreground">What We Offer</h3>
@@ -208,15 +107,8 @@ export function AboutSection() {
 
               <div className="space-y-6">
                 {
-                  what_we_provide.map(({ icon: Icon, title, hindi, desc, accent }, i) => (
-                    <motion.div
-                      key={title}
-                      className="group flex gap-4 "
-                      initial={{ opacity: 0, x: 16 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.08 * i, duration: 0.45 }}
-                    >
+                  whatWeProvide.map(({ icon: Icon, title, hindi, desc, accent }, i) => (
+                    <Reveal key={title} x={16} y={0} delay={0.08 * i} duration={0.45} className="group flex gap-4">
                       <div
                         className={`flex-shrink-0 w-11 h-11 bg-gradient-to-br ${accent} rounded-lg flex items-center justify-center border border-primary/10 group-hover:scale-105 transition-transform duration-200`}
                       >
@@ -229,7 +121,7 @@ export function AboutSection() {
                         </div>
                         <p className="text-base text-muted-foreground font-body mt-0.5 leading-relaxed">{desc}</p>
                       </div>
-                    </motion.div>
+                    </Reveal>
                   ))}
               </div>
             </div>
@@ -237,25 +129,20 @@ export function AboutSection() {
             {/* Animated stats bar */}
             <div className="bg-secondary text-secondary-foreground rounded-2xl shadow-lg overflow-hidden">
               <div className="grid grid-cols-3 divide-x divide-white/10">
-                {[
-                  { value: 500, suffix: "+", label: "Members", hindiLabel: "सदस्य" },
-                  { value: 100, suffix: "+", label: "Events", hindiLabel: "कार्यक्रम" },
-                  { value: 50, suffix: "+", label: "Publications", hindiLabel: "प्रकाशन" },
-                ].map(({ value, suffix, label, hindiLabel }, i) => (
-                  <motion.div
+                {clubStats.map(({ value, suffix, label, hindiLabel }, i) => (
+                  <Reveal
                     key={label}
+                    y={16}
+                    delay={0.1 * i}
+                    duration={0.5}
                     className="flex flex-col items-center py-7 px-4 text-center group"
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.1 * i, duration: 0.5 }}
                   >
                     <div className="text-3xl md:text-4xl font-display text-saffron mb-0.5">
-                      <AnimatedNumber target={value} suffix={suffix} />
+                      <CountUp to={value} suffix={suffix} />
                     </div>
                     <div className="text-sm font-body text-secondary-foreground/80">{label}</div>
                     <div lang="hi" className="text-xs font-hindi text-secondary-foreground/50 mt-0.5">{hindiLabel}</div>
-                  </motion.div>
+                  </Reveal>
                 ))}
               </div>
 
@@ -268,7 +155,7 @@ export function AboutSection() {
                 transition={{ duration: 1.2, ease: "easeOut" }}
               />
             </div>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Menu, X, ChevronDown } from "lucide-react";
-import { ThemeToggle } from "@/src/components/ThemeToggle";
+import { ThemeToggle } from "@/src/components/layout/ThemeToggle";
 import { navItems, hrefFor, contactDetails, type NavItem } from "@/src/data/navigation";
 
 // Several of these were <button>s, which the global `button` rule renders at weight 500

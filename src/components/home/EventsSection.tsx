@@ -2,8 +2,10 @@
 
 import { Calendar, MapPin, Clock, ArrowRight } from "lucide-react";
 import { useRef } from "react";
-import { ImageWithFallback } from "./shared/ImageWithFallback";
-import ScrollReveal from "./ScrollReveal";
+import { PlusPattern } from "@/src/components/background-effects/PlusPattern";
+import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
+import { Reveal } from "@/src/components/shared/Reveal";
+import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { events } from "@/src/data/events";
 
 
@@ -27,35 +29,14 @@ export function EventsSection() {
         <div className="corner-glow corner-glow-tl h-[440px] w-[440px] bg-gold/[0.05]" />
         <div className="corner-glow corner-glow-br h-[360px] w-[360px] bg-saffron/[0.06]" />
       </div>
-      {/* Background pattern */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232F2F2F' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-            backgroundSize: "60px 60px",
-          }}
-        />
-      </div>
+      <PlusPattern />
 
       <div className="container mx-auto max-w-7xl relative z-10">
-        <ScrollReveal
-          className="text-center mb-16"
-        >
-          <div className="inline-block mb-4">
-            <div className="flex items-center gap-2 text-primary">
-              <div className="w-8 h-px bg-primary"></div>
-              <Calendar className="w-6 h-6" />
-              <div className="w-8 h-px bg-primary"></div>
-            </div>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
-            Recent Updates & Events
-          </h2>
-          <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
-            Join us in celebrating the art of Hindi literature
-          </p>
-        </ScrollReveal>
+        <SectionHeader
+          icon={Calendar}
+          title="Recent Updates & Events"
+          description="Join us in celebrating the art of Hindi literature"
+        />
 
         {/* Horizontal Scrolling Cards */}
         <div className="relative">
@@ -81,7 +62,7 @@ export function EventsSection() {
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {events.map((event) => (
-              <ScrollReveal
+              <Reveal
                 key={event.id}
                 className="flex-shrink-0 w-[350px] md:w-[400px] snap-start group"
               >
@@ -134,7 +115,7 @@ export function EventsSection() {
                     </button>
                   </div>
                 </div>
-              </ScrollReveal>
+              </Reveal>
             ))}
           </div>
         </div>

@@ -15,8 +15,8 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 
 - `app/(site)/` — public pages (`page.tsx` home, `about/`) sharing `app/(site)/layout.tsx`
 - `app/login`, `app/register` — auth pages; `app/api/auth/*`, `app/api/users/*` — route handlers (register, login, logout, me, users, promote, demote)
-- `src/components/` — page sections (Hero, About, Events, Gallery, Team, FAQ, Footer, Header); `about/` for About-page pieces, `shared/` for cross-page helpers (`Reveal`, `ImageWithFallback`, `theme-provider`), `ui/` for shadcn/Radix primitives
-- `src/data/*.ts` — static content (events, faqs, team, gallery, navigation, about). Edit copy here, not inside components.
+- `src/components/` — organised as a component library: `ui/`, `shared/`, `text-effects/`, `background-effects/`, `layout/`, `home/`, `about/` (see "Component library" below)
+- `src/data/*.ts` — static content (events, faqs, team, gallery, navigation, about, quotes). Edit content here, not inside components. Section headings are design and stay inline in the section (passed to `SectionHeader`).
 - `lib/db.js`, `models/user.js`, `utils/verifyToken.js` — backend (root level, JS). `src/models`, `src/lib`, `src/types` are currently empty.
 - Import alias: `@/*` maps to the repo root, so imports look like `@/src/components/...`, not `@/components/...`.
 
@@ -27,7 +27,7 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 - Fonts come from `next/font` in `app/layout.tsx` and are used through `font-display`, `font-body`, `font-hindi-serif`, `font-hindi-devanagari`. Content contains Devanagari text — always check it renders with the Hindi font classes.
 - Respect reduced motion (`src/hooks/usePrefersReducedMotion.ts`) for any new animation.
 - Prefer existing `src/components/ui/*` primitives over new Radix wiring.
-- Some older components are `.jsx` (`GallerySection`, `ScrollReveal`, `SplitText`, `HeroRotatingQuote`); new code should be `.tsx`.
+- Components are `.tsx`; keep it that way.
 
 ## Gotchas
 
@@ -35,6 +35,55 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 - This Next.js is newer than training data (see AGENTS.md). Check `node_modules/next/dist/docs/` before using routing, metadata, caching, or middleware/proxy APIs.
 - Auth: JWT carries role, email, and id so role checks need no DB call. Register does not set a cookie (user must log in after registering). Owner role is set manually in the DB.
 - `log.md` is the author's personal scratch notes (partly Hinglish) — treat as reference for API routes, not as a spec.
+
+## Component library
+
+The owner wants components reusable across pages with minimal inputs — but **without over-engineering**. Extract a component only when it removes real duplication, has a second use, or is a generic effect that doesn't belong to one page. Do not wrap Tailwind class strings, do not move design copy into data files, do not add thin wrappers (`Section`, `Container`, `Bilingual`, `sectionCopy` were built and rejected). Import directly (`@/src/components/text-effects/Typewriter`); no barrel files.
+
+Where does a new component go?
+| It… | Goes in |
+|---|---|
+| draws/animates text passed in as props | `text-effects/` |
+| is purely decorative, no content | `background-effects/` |
+| is reusable structure/UI with no HLAD data | `shared/` |
+| is a Radix/shadcn primitive (or a Button variant) | `ui/` |
+| is site chrome (header, footer, theme toggle) | `layout/` |
+| imports `src/data` or exists for one page | `home/` (home page) or `about/` (About page) |
+
+Effects contract: self-contained; take content via props (types from `src/data` are fine, data imports are not); handle reduced motion themselves (via `usePrefersReducedMotion` or CSS keyframes from `theme.css`); decorative ones are `aria-hidden` + `pointer-events-none` and are placed inside a `relative overflow-hidden` section *before* the content. Content that must paint above them needs `position: relative` (z-index does nothing without it — this once let the About orbs paint over the cards).
+
+`text-effects/` (all take className where relevant)
+- `Typewriter` — `<Typewriter words={["Face","Voice"]} className="text-primary" />` (opt: `typeMs deleteMs holdMs gapMs`). Caret uses `currentColor`. Reduced motion: first word, no caret.
+- `CountUp` — `<CountUp to={500} suffix="+" />` (opt: `prefix`). Springs up on first scroll into view; reduced motion: final number.
+- `SplitText` — `<SplitText text="…" className="text-2xl" />` (opt: `tag delay duration ease from to textAlign animateOnMount`). Grapheme-aware (Devanagari-safe). Reduced motion: plain text.
+- `RotatingQuote` — `<RotatingQuote quotes={heroQuotes} />` (opt: `intervalMs`). Quotes live in `src/data/quotes.ts` (`Quote = {hindi, english}`). Reduced motion: first quote, no rotation.
+
+`background-effects/`
+- `BreathingOrb` — `<BreathingOrb className="h-[500px] w-[500px] -right-32 -top-32" color="rgba(255,153,51,0.20)" />` (opt: `duration delay`).
+- `BrushStrokes` — `<BrushStrokes />`, no props: drifting calligraphy strokes in two corners + a faint bloom.
+- `AuroraGlow` — `<AuroraGlow />`, no props: two drifting saffron/gold blobs (CSS; put in a `relative isolate` hero).
+- `LetterMarquee` — `<LetterMarquee text="क ख ग …" className="mx-auto mt-12 max-w-7xl" />`. CSS-only.
+- `GhostGlyph` — `<GhostGlyph className="top-0 right-0 font-hindi">क</GhostGlyph>`. One giant 5%-opacity character.
+- `PlusPattern` — `<PlusPattern />` (opt: `className="opacity-10"`). Faint plus-sign grid.
+
+`shared/`
+- `Reveal` — the only scroll-reveal wrapper: `delay x y duration className`; respects reduced motion.
+- `SectionHeader` — `<SectionHeader icon title accent? eyebrow? description descriptionLang? spacing="sm|md|lg" />`: the centred heading block every section repeated; reveals on scroll. Props passed inline at the call site.
+- `ImageWithFallback`, `theme-provider`.
+
+`ui/button` — besides the shadcn variants: `<Button asChild variant="cta">` (saffron pill) and `variant="ctaOutline"`; they set their own padding/size (`px-8 py-3`, 10px radius, `font-display`), also with an icon child. Use `asChild` with `Link`/`a`.
+
+Step log:
+- [x] Step 0 — baseline. `npm run build` passes; `npm run lint` fails with 14 problems (11 errors, 3 warnings) all in `ui/` (carousel, chart, sidebar, use-mobile), `src/context/NavigationContext.jsx` and API routes — none in section components. Don't count these as regressions.
+- [x] Step 1 — `SectionHeader` + one `Reveal` (replaced `ScrollReveal` and ~10 hand-written `whileInView` blocks); About page's CTA panel heading stays hand-written (card title, not a section header).
+- [x] Step 2 — folder reorganisation + library extraction: sections → `home/`, chrome → `layout/`; `Typewriter` (generalised from `about/TypewriterWord`), `CountUp` (from `AboutSection`), `SplitText` + `RotatingQuote` (from `.jsx`; quotes moved to `src/data/quotes.ts`), `BreathingOrb`, `BrushStrokes` (from Gallery), `AuroraGlow` + `LetterMarquee` (from the About page hero), `GhostGlyph` (4 uses in FAQ/Team), `PlusPattern` (Events); CTA variants on `ui/button` replaced 6 hand-rolled button class strings (FAQ and 404 buttons now share the About-page hover style); About "what we offer" list and stats moved to `src/data/about.ts`; dead `ScrollReveal.jsx` and the `index.ts` barrel deleted. Orbs and brush strokes now hold still under reduced motion. Verified: tsc clean, build passes, lint identical, 8 screenshots vs the pre-move baseline pass (only sub-12-level differences where the orb/strokes are now static), and browser tests of every extracted component with motion on and off.
+- [ ] Next — ideas not yet built: featured event + Upcoming/Past tabs, gallery lightbox, debate-motion card, word of the day. Extract `EventCard`/`MemberCard`/`FaqList` only when real `/events`, `/team` or `/faq` pages exist (the nav already reserves those routes).
+
+Known issues (not yet fixed): `HeroSection`'s own `motion` pieces and a few raw `motion` elements (e.g. `AboutSection` progress bar) still need a reduced-motion check. `.section-events`, `.section-team`, `.section-faq` in `theme.css` are unused (FAQ uses `.section-about`); section backgrounds differing per section is an intentional contrast choice. Scroll-spy (`Header`) already exists; reuse, don't rebuild. "Learn More" on event cards is a button with no action.
+
+### Visual regression check for refactor steps
+
+Moves/extractions should look identical. Capture full-page screenshots of `/` and `/about` (light/dark × 1440px/390px) before and after, then pixel-diff. To be deterministic: emulate `reducedMotion: 'reduce'`; install Playwright's fake clock and advance it manually; after scrolling, force lazy images to eager and wait until every `<img>` is complete (remote Unsplash images otherwise race); pause all `document.getAnimations()` at a fixed `currentTime`; hide the Next dev badge. Same-code noise floor is ≤ ~2.6k px above diff 8 and ≤ ~760 px above diff 24 per image, so treat FAIL as > 6000 px above 8 or > 2000 px above 24. The home hero (first viewport) is animation-heavy and non-deterministic — the dark hero varies by ~18k px between identical runs — so the compare ignores it on `home-*` images; review the hero by eye. Also `await img.decode()` on every image before shooting, otherwise remote images can be blank. Limits: it will not catch subtle colour shifts (< 8 levels) or tiny icon-sized changes — eyeball the affected section too. Scripts currently live in the session scratchpad (Playwright-core + the cached Chromium in `~/Library/Caches/ms-playwright`); they are not in the repo yet. Also run `npm run build` and compare `npm run lint` against the baseline above.
 
 ## Workflow
 

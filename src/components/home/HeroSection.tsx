@@ -2,8 +2,9 @@
 
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useSpring, useTransform } from "motion/react";
-import HeroRotatingQuote from "./HeroRotatingQuote";
-import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { RotatingQuote } from "@/src/components/text-effects/RotatingQuote";
+import { heroQuotes } from "@/src/data/quotes";
+import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
 
 // ─── Feather geometry ─────────────────────────────────────────────────────────
 const FEATHER_VIEWBOX = { w: 320, h: 400 };
@@ -544,7 +545,7 @@ export function HeroSection() {
             variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } } }}
             className="relative mx-auto mt-6 w-full max-w-lg md:mx-0 md:mt-8"
           >
-            <HeroRotatingQuote reduced={reduced} />
+            <RotatingQuote quotes={heroQuotes} />
           </motion.div>
 
           <motion.div

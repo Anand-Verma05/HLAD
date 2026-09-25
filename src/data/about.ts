@@ -10,6 +10,9 @@ import {
   Calendar,
   Users,
   TrendingUp,
+  BookOpen,
+  Sparkles,
+  Heart,
   type LucideIcon,
 } from "lucide-react";
 
@@ -190,4 +193,49 @@ export const socialPosts: {
   { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80", alt: "Festive celebration event", caption: "हिंदी दिवस 2025 — Let's celebrate our language 🇮🇳", tag: "#HindiDiwas", isReel: true, href: instagram.url },
   { src: "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?w=600&q=80", alt: "Writing desk with notebook", caption: "Behind the scenes — editing our annual anthology 📖", tag: "#WritingTeam", isReel: false, href: instagram.url },
   { src: "https://images.unsplash.com/photo-1491841573634-28140fc7ced7?w=600&q=80", alt: "Performance stage lights", caption: "Kalam se Dil Tak — Open Mic Night Highlights ✨", tag: "#OpenMic", isReel: true, href: instagram.url },
+];
+
+// Home-page About section: the "What We Offer" list and the stats bar.
+export const whatWeProvide: {
+  icon: LucideIcon;
+  title: string;
+  hindi: string;
+  desc: string;
+  /** Tailwind gradient classes for the icon tile. */
+  accent: string;
+}[] = [
+  {
+    icon: BookOpen,
+    title: "Literary Workshops",
+    hindi: "साहित्यिक कार्यशालाएँ",
+    desc: "Master the art of Hindi poetry and prose with expert guidance.",
+    accent: "from-amber-500/10 to-saffron/5",
+  },
+  {
+    icon: Users,
+    title: "Community Events",
+    hindi: "सामुदायिक कार्यक्रम",
+    desc: "Connect with fellow literature enthusiasts at our regular meetups.",
+    accent: "from-primary/10 to-primary/5",
+  },
+  {
+    icon: Sparkles,
+    title: "Poetry Slams",
+    hindi: "काव्य प्रतियोगिताएँ",
+    desc: "Showcase your talent in our vibrant open-mic sessions.",
+    accent: "from-saffron/10 to-amber-400/5",
+  },
+  {
+    icon: Heart,
+    title: "Cultural Preservation",
+    hindi: "सांस्कृतिक संरक्षण",
+    desc: "Archiving and celebrating the timeless works of Hindi masters.",
+    accent: "from-rose-400/10 to-primary/5",
+  },
+];
+
+export const clubStats: { value: number; suffix: string; label: string; hindiLabel: string }[] = [
+  { value: 500, suffix: "+", label: "Members", hindiLabel: "सदस्य" },
+  { value: 100, suffix: "+", label: "Events", hindiLabel: "कार्यक्रम" },
+  { value: 50, suffix: "+", label: "Publications", hindiLabel: "प्रकाशन" },
 ];

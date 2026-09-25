@@ -19,6 +19,10 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Site call-to-action buttons — the big saffron pill and its outlined twin.
+        cta: "bg-primary text-white shadow-md hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95",
+        ctaOutline:
+          "border-2 border-foreground/80 text-foreground hover:-translate-y-0.5 hover:bg-foreground/5 active:translate-y-0 active:scale-95",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -27,6 +31,15 @@ const buttonVariants = cva(
         icon: "size-9 rounded-md",
       },
     },
+    // CTA variants bring their own generous size, so `<Button variant="cta">` needs nothing else.
+    compoundVariants: [
+      {
+        variant: ["cta", "ctaOutline"],
+        size: "default",
+        className:
+          "h-auto rounded-lg px-8 py-3 font-display text-base duration-200 transition-transform has-[>svg]:px-8",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

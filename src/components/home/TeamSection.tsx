@@ -1,54 +1,28 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Users, MessageCircleMore, BriefcaseBusiness, Mail } from "lucide-react";
-import { ImageWithFallback } from "./shared/ImageWithFallback";
+import { GhostGlyph } from "@/src/components/background-effects/GhostGlyph";
+import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
+import { Reveal } from "@/src/components/shared/Reveal";
+import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { team } from "@/src/data/team";
 
 export function TeamSection() {
   return (
     <section id="team" className="py-24 px-6 md:px-12 bg-background relative overflow-hidden">
-      {/* Decorative lotus patterns */}
-      <div className="absolute top-10 right-10 text-primary/5 text-9xl">
-        ❀
-      </div>
-      <div className="absolute bottom-10 left-10 text-primary/5 text-9xl">
-        ❀
-      </div>
+      <GhostGlyph className="top-10 right-10">❀</GhostGlyph>
+      <GhostGlyph className="bottom-10 left-10">❀</GhostGlyph>
 
       <div className="container mx-auto max-w-7xl relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-block mb-4">
-            <div className="flex items-center gap-2 text-primary">
-              <div className="w-8 h-px bg-primary"></div>
-              <Users className="w-6 h-6" />
-              <div className="w-8 h-px bg-primary"></div>
-            </div>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
-            Meet Our Team
-          </h2>
-          <p className="text-lg font-body text-muted-foreground max-w-2xl mx-auto">
-            Dedicated individuals preserving and promoting Hindi literature
-          </p>
-        </motion.div>
+        <SectionHeader
+          icon={Users}
+          title="Meet Our Team"
+          description="Dedicated individuals preserving and promoting Hindi literature"
+        />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {team.map((member, index) => (
-            <motion.div
-              key={member.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="group"
-            >
+            <Reveal key={member.id} delay={index * 0.1} y={30} duration={0.5} className="group">
               <div className="relative">
                 {/* Circular profile frame with decorative border */}
                 <div className="relative mb-6">
@@ -111,7 +85,7 @@ export function TeamSection() {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </Reveal>
           ))}
         </div>
       </div>
