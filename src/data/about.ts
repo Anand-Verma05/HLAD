@@ -1,169 +1,100 @@
-import {
-  Mic,
-  Mic2,
-  MessageCircle,
-  MessageSquare,
-  BookMarked,
-  PenTool,
-  PenLine,
-  Share2,
-  Calendar,
-  Users,
-  TrendingUp,
-  BookOpen,
-  Sparkles,
-  Heart,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, Heart, Mic2, PenLine, Sparkles, Users, type LucideIcon } from "lucide-react";
 
 // All About-page content. Names, counts, links and photos are PLACEHOLDERS.
 
-export const activities: { icon: LucideIcon; title: string; titleHindi: string; description: string }[] = [
-  {
-    icon: Mic,
-    title: "Poetry Recitations",
-    titleHindi: "कविता पाठ",
-    description:
-      "Express yourself through the power of spoken word in our regular poetry slam events and open mic nights.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Literary Debates",
-    titleHindi: "साहित्यिक वाद-विवाद",
-    description:
-      "Engage in thought-provoking discussions on classical and contemporary literary themes.",
-  },
-  {
-    icon: BookMarked,
-    title: "Book Discussions",
-    titleHindi: "पुस्तक चर्चा",
-    description:
-      "Deep dive into masterpieces of Hindi literature with fellow enthusiasts and scholars.",
-  },
-  {
-    icon: PenTool,
-    title: "Creative Writing Workshops",
-    titleHindi: "लेखन कार्यशाला",
-    description:
-      "Hone your writing skills under the guidance of experienced authors and poets.",
-  },
-  {
-    icon: Calendar,
-    title: "Cultural Events",
-    titleHindi: "सांस्कृतिक कार्यक्रम",
-    description:
-      "Celebrate Hindi language and culture through festivals, competitions, and performances.",
-  },
-  {
-    icon: Users,
-    title: "Networking Sessions",
-    titleHindi: "सामाजिक समागम",
-    description:
-      "Connect with like-minded individuals and build lasting literary relationships.",
-  },
-];
-
-export const wings: {
+/** "What we do" — three things HLAD is about, each with its Hindi word. */
+export type Pillar = {
   icon: LucideIcon;
-  name: string;
-  nameHindi: string;
-  subtitle: string;
+  title: string;
+  hindi: string;
   description: string;
-  tags: string[];
-}[] = [
+  examples: string[];
+  /** Tailwind gradient classes for the icon tile. */
+  accent: string;
+};
+
+export const pillars: Pillar[] = [
   {
     icon: Mic2,
-    name: "Oratory",
-    nameHindi: "वाकपटुता दल",
-    subtitle: "The Voice of HLAD",
+    accent: "from-primary/10 to-primary/5",
+    title: "On Stage",
+    hindi: "मंच",
     description:
-      "Our oratory wing trains members in the art of spoken word — from classical recitations to modern spoken poetry. We participate in inter-college elocutions and host our signature open-mic nights.",
-    tags: ["Open Mic", "Elocution", "Recitation", "Competitions"],
-  },
-  {
-    icon: MessageSquare,
-    name: "Debating",
-    nameHindi: "वाद-विवाद दल",
-    subtitle: "Arguments. Ideas. Impact.",
-    description:
-      "The debate wing fosters rigorous literary and social discourse. We run structured debate sessions, participate in MUNs, and conduct 'Vichar Manthan' — our internal intellectual tournament.",
-    tags: ["Literary Debates", "MUN", "Vichar Manthan", "Argumentation"],
+      "We are the Hindi voice on the college's stages — anchoring its events and fests, formal and informal, in pure Hindi. Most members join for this: a stage, a mic and an audience.",
+    examples: ["Anchoring", "Recitation", "Debates", "Quizzes"],
   },
   {
     icon: PenLine,
-    name: "Writing",
-    nameHindi: "लेखन दल",
-    subtitle: "Words That Endure",
+    accent: "from-amber-500/10 to-saffron/5",
+    title: "On Paper",
+    hindi: "कलम",
     description:
-      "The writing team is the creative engine of HLAD. From poetry to short stories to critical essays, our members contribute to the club's annual anthology and digital literary journal.",
-    tags: ["Poetry", "Short Stories", "Anthology", "Workshops"],
+      "Poems, stories and essays written by members, sharpened in workshops and taken to literary competitions through the year.",
+    examples: ["Poetry", "Stories", "Essays", "Competitions"],
   },
   {
-    icon: Share2,
-    name: "Social Media",
-    nameHindi: "डिजिटल दल",
-    subtitle: "Literature, Amplified",
+    icon: Users,
+    accent: "from-saffron/10 to-amber-400/5",
+    title: "Together",
+    hindi: "महफ़िल",
     description:
-      "Our digital team brings Hindi literature to modern platforms — crafting reels, quote graphics, event coverage, and behind-the-scenes stories that grow our community far beyond the campus.",
-    tags: ["Reels", "Content", "Photography", "Design"],
+      "Book discussions, casual literary evenings and our own events at Confluence — quizzes, debates and Adhikari, our mock UPSC.",
+    examples: ["Book discussions", "Workshops", "Confluence"],
   },
 ];
 
-export const benefits: { icon: LucideIcon; title: string; description: string; points: string[] }[] = [
-  {
-    icon: Mic,
-    title: "Speaking Skills",
-    description:
-      "Develop confidence and eloquence through poetry recitations, debates, and public speaking opportunities.",
-    points: ["Stage presence", "Articulation", "Confidence building"],
-  },
-  {
-    icon: PenTool,
-    title: "Writing Skills",
-    description:
-      "Master the craft of creative writing with guidance from experienced mentors and published authors.",
-    points: ["Creative expression", "Technical craft", "Publication opportunities"],
-  },
-  {
-    icon: TrendingUp,
-    title: "Leadership",
-    description:
-      "Take charge of events, mentor juniors, and develop organizational and leadership abilities.",
-    points: ["Event management", "Team leadership", "Networking"],
-  },
+/** Kavyanjali, the flagship mushaira and kavi sammelan. */
+export const kavyanjali: { audience: number; guests: { name: string; role: string }[] } = {
+  audience: 5000,
+  // Past guest poets — replace with real names.
+  guests: [
+    { name: "Guest Poet 1", role: "Poet" },
+    { name: "Guest Shayar 2", role: "Shayar" },
+    { name: "Guest Poet 3", role: "Poet" },
+    { name: "Guest Poet 4", role: "Poet" },
+    { name: "Guest Shayar 5", role: "Shayar" },
+    { name: "Guest Poet 6", role: "Poet" },
+  ],
+};
+
+/** The teams members join (sponsorship and EP aren't listed). `id` is the anchor on /team. */
+export const teams: { id: string; name: string; nameHindi: string; line: string }[] = [
+  { id: "oratory", name: "Oratory", nameHindi: "वाकपटुता", line: "Anchoring and recitation — the stage, every time the college needs a voice." },
+  { id: "debating", name: "Debating", nameHindi: "वाद-विवाद", line: "Debates and quizzes — for people who like an argument." },
+  { id: "writing", name: "Writing", nameHindi: "लेखन", line: "Poetry, stories and essays, and the competitions they go to." },
+  { id: "social-media", name: "Social Media", nameHindi: "सोशल मीडिया", line: "Reels, posts and coverage — HLAD on your feed." },
 ];
 
-// Hero carousel: a mix of flagship events and general club highlights —
-// the four wings each get at least one slide so no team feels left out.
+// Hero carousel: event and club highlights.
 export const heroHighlights: { src: string; alt: string; title: string; tag: string }[] = [
   {
     src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&q=80",
-    alt: "Sahityotsav festival crowd",
-    title: "Sahityotsav 2025",
-    tag: "Flagship Fest",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=900&q=80",
-    alt: "Debate finals in session",
-    title: "Vichar Manthan Finals",
-    tag: "Debating Wing",
+    alt: "Kavyanjali audience",
+    title: "Kavyanjali",
+    tag: "Flagship",
   },
   {
     src: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=900&q=80",
-    alt: "Open mic poetry night",
-    title: "Kavya Sandhya",
-    tag: "Oratory Wing",
+    alt: "Anchoring on the Confluence stage",
+    title: "Confluence",
+    tag: "Oratory",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=900&q=80",
+    alt: "Debate in session",
+    title: "Vaad-Vivaad",
+    tag: "Debating",
   },
   {
     src: "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?w=900&q=80",
-    alt: "Editing the annual anthology",
-    title: "Anthology Launch",
-    tag: "Writing Wing",
+    alt: "Writing workshop",
+    title: "Writing Workshop",
+    tag: "Writing",
   },
   {
     src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80",
     alt: "Hindi Diwas celebration",
-    title: "Hindi Diwas Celebration",
+    title: "Hindi Diwas",
     tag: "Annual Highlight",
   },
 ];
@@ -175,24 +106,19 @@ export const instagram = {
   posts: "120+",
 };
 
-// `href` should be each post's / reel's own Instagram URL.
+// The first post is shown large (ideally a reel). `href` should be each post's own URL.
 export const socialPosts: {
   src: string;
   alt: string;
   caption: string;
-  tag: string;
   isReel: boolean;
   href: string;
 }[] = [
-  { src: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&q=80", alt: "Open book with poetry", caption: "कविता में जीवन है, जीवन में कविता — शब्दों की दुनिया", tag: "#HLAD", isReel: false, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=600&q=80", alt: "Writing session", caption: "Our weekly writing circle — where stories are born ✍️", tag: "#WritingTeam", isReel: true, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80", alt: "Literary event group", caption: "साहित्योत्सव 2025 — A night to remember", tag: "#Sahityotsav", isReel: false, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&q=80", alt: "Cultural performance", caption: "Kavya Sandhya — Spoken word under the stars 🌙", tag: "#OratoryTeam", isReel: true, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=600&q=80", alt: "Poetry words page", caption: "शब्द हमारे हथियार हैं — Vichar Manthan Finals", tag: "#DebatingTeam", isReel: false, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80", alt: "Book club discussion", caption: "Pustak Charcha — this month: Dharamvir Bharati's Andha Yug", tag: "#BookClub", isReel: false, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80", alt: "Festive celebration event", caption: "हिंदी दिवस 2025 — Let's celebrate our language 🇮🇳", tag: "#HindiDiwas", isReel: true, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?w=600&q=80", alt: "Writing desk with notebook", caption: "Behind the scenes — editing our annual anthology 📖", tag: "#WritingTeam", isReel: false, href: instagram.url },
-  { src: "https://images.unsplash.com/photo-1491841573634-28140fc7ced7?w=600&q=80", alt: "Performance stage lights", caption: "Kalam se Dil Tak — Open Mic Night Highlights ✨", tag: "#OpenMic", isReel: true, href: instagram.url },
+  { src: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=900&q=80", alt: "Performance on stage", caption: "Kavyanjali — the night in sixty seconds", isReel: true, href: instagram.url },
+  { src: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&q=80", alt: "Open book with poetry", caption: "कविता में जीवन है, जीवन में कविता", isReel: false, href: instagram.url },
+  { src: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=600&q=80", alt: "Writing session", caption: "Our writing circle — where stories are born", isReel: true, href: instagram.url },
+  { src: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=600&q=80", alt: "Debate in progress", caption: "शब्द हमारे हथियार हैं — debate finals", isReel: false, href: instagram.url },
+  { src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80", alt: "Book discussion", caption: "Book discussion — Dharamvir Bharati's Andha Yug", isReel: false, href: instagram.url },
 ];
 
 // Home-page About section: the "What We Offer" list and the stats bar.

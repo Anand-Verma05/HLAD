@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
 import { heroHighlights } from "@/src/data/about";
@@ -67,7 +66,7 @@ export function HeroCarousel() {
   }, [emblaApi, reduced, paused]);
 
   return (
-    <div className="mx-auto w-full max-w-sm">
+    <div className="mx-auto w-full max-w-sm md:max-w-md">
       <div
         className="relative overflow-hidden rounded-3xl border border-border shadow-xl"
         onMouseEnter={() => setPaused(true)}
@@ -82,39 +81,17 @@ export function HeroCarousel() {
         >
           <div className="flex">
             {heroHighlights.map((item) => (
-              <div key={item.title} className="relative aspect-4/5 min-w-0 shrink-0 grow-0 basis-full">
+              <div key={item.title} className="relative aspect-4/3 min-w-0 shrink-0 grow-0 basis-full md:aspect-4/5">
                 <ImageWithFallback src={item.src} alt={item.alt} className="h-full w-full object-cover" />
                 <div
                   aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
+                  className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-5">
-                  <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                    {item.tag}
-                  </span>
-                  <p className="mt-2 font-display text-lg text-white">{item.title}</p>
-                </div>
+                <p className="absolute inset-x-0 bottom-0 p-5 font-display text-xl text-white">{item.title}</p>
               </div>
             ))}
           </div>
         </div>
-
-        <button
-          type="button"
-          aria-label="Previous highlight"
-          onClick={() => emblaApi?.scrollPrev()}
-          className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60 hover:scale-110 active:scale-90"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="Next highlight"
-          onClick={() => emblaApi?.scrollNext()}
-          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60 hover:scale-110 active:scale-90"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
       </div>
 
       <div className="mt-4 flex items-center justify-center gap-2">
@@ -125,7 +102,7 @@ export function HeroCarousel() {
             aria-label={`Show highlight ${index + 1}: ${item.title}`}
             aria-current={index === selected}
             onClick={() => emblaApi?.scrollTo(index)}
-            className={`h-1.5 rounded-full transition-all active:scale-90 ${
+            className={`h-1.5 rounded-full transition-all ${
               index === selected ? "w-6 bg-primary" : "w-1.5 bg-border hover:bg-primary/50"
             }`}
           />

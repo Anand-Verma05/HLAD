@@ -1,68 +1,71 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Feather, Play } from "lucide-react";
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { AuroraGlow } from "@/src/components/background-effects/AuroraGlow";
+import { BreathingOrb } from "@/src/components/background-effects/BreathingOrb";
+import { GhostGlyph } from "@/src/components/background-effects/GhostGlyph";
 import { LetterMarquee } from "@/src/components/background-effects/LetterMarquee";
 import { HeroCarousel } from "@/src/components/about/HeroCarousel";
-import { Typewriter } from "@/src/components/text-effects/Typewriter";
 import { Button } from "@/src/components/ui/button";
-import { activities, wings, benefits, instagram, socialPosts } from "@/src/data/about";
+import { instagram, kavyanjali, pillars, socialPosts, teams } from "@/src/data/about";
 
 const DEVANAGARI_BAND = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म";
 
 export const metadata: Metadata = {
   title: "About — HLAD",
   description:
-    "Who we are, what we do, and why to join HLAD — the Hindi Literary and Debating Club: oratory, debating, writing and social media teams.",
+    "HLAD is the official cultural club of NIT Kurukshetra — the Hindi voice on the college's stages, the home of Kavyanjali, and four teams for oratory, debating, writing and social media.",
 };
 
-// LAYOUT DRAFT — placement and information only. Colours, effects and polish come later.
-// Sections run in the order a newcomer asks: who → what → which team → why → proof → join.
+const eyebrow = "font-body text-xs font-semibold uppercase tracking-[0.2em]";
+
+// Who we are → what we do → the one night we're known for → the teams → proof on the feed → join.
+// Like the home page: English leads, Hindi follows in saffron, and the sections alternate
+// white (bg-background) and beige (bg-muted) after the parchment hero.
 export default function AboutPage() {
   return (
     <main>
-      {/* 1 ── HERO + WHO WE ARE, combined: the hero's asymmetric layout (text one side,
-             carousel the other, aurora glow, drifting letter band) now carries the "who we
-             are" introduction directly — one headline, one story paragraph, one set of
-             buttons, instead of two separate sections saying similar things back to back.
-             Stays a plain server component: the marquee and aurora are CSS-only
-             (theme.css); only the typewriter word and the carousel need a client
-             boundary, each its own small island. */}
-      <section className="relative isolate overflow-hidden bg-muted px-6 pt-28 pb-14 md:px-12 md:pt-32 md:pb-16">
+      {/* 1 ── HERO: the club in one line, on the home hero's parchment */}
+      <section className="relative isolate overflow-hidden bg-linear-to-b from-parchment to-hero-to px-6 pt-28 pb-14 md:px-12 md:pt-36 md:pb-16">
         <AuroraGlow />
 
-        <div className="relative mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
-          {/* Text */}
+        <div className="relative mx-auto grid max-w-6xl gap-12 md:grid-cols-[1.1fr_0.9fr] md:items-center md:gap-14">
           <div className="text-center md:text-left">
-            <p className="inline-block rounded-full border border-border bg-card px-4 py-1.5 text-xs uppercase tracking-[0.15em]">
-              Who We Are
+            <p className={`${eyebrow} text-primary`}>
+              About HLAD · <span lang="hi" className="font-hindi text-sm tracking-normal">परिचय</span>
             </p>
-
-            <h1 className="mt-6 font-hindi-serif text-5xl leading-tight text-foreground md:text-7xl">
-              HLAD is <Typewriter words={["Face", "Voice"]} className="text-primary" />
-            </h1>
-
-            <p
-              className="animate-fade-up mx-auto mt-6 max-w-xl font-body text-lg leading-relaxed text-foreground/80 md:mx-0"
-              style={{ animationDelay: "0.6s" }}
+            <h1
+              lang="hi"
+              className="animate-fade-up mt-5 font-hindi-serif text-[clamp(2.75rem,6.5vw,5rem)] leading-[1.25] text-foreground"
             >
-              Founded in 2020, the Hindi Literary and Debating Club (HLAD) is the official
-              cultural club of NIT Kurukshetra (NIT KKR) — born from a passionate vision to
-              create a vibrant literary community that celebrates the richness of Hindi
-              language and culture.
+              हर मंच पर <span className="text-primary">हिंदी</span> की आवाज़
+            </h1>
+            <p
+              className="animate-fade-up mt-3 font-display text-xl text-foreground/80 md:text-2xl"
+              style={{ animationDelay: "0.15s" }}
+            >
+              The Hindi voice on every stage of NIT Kurukshetra.
+            </p>
+            <p
+              className="animate-fade-up mx-auto mt-6 max-w-xl font-body text-lg leading-relaxed text-muted-foreground md:mx-0"
+              style={{ animationDelay: "0.3s" }}
+            >
+              The Hindi Literary and Debating Club is the official cultural club of NIT Kurukshetra.
+              We speak, write and celebrate Hindi — from the college&apos;s biggest stages to your
+              Instagram feed.
             </p>
             <div
               className="animate-fade-up mt-8 flex flex-wrap justify-center gap-4 md:justify-start"
-              style={{ animationDelay: "0.9s" }}
+              style={{ animationDelay: "0.45s" }}
             >
               <Button asChild variant="cta">
                 <Link href="/register">Join HLAD</Link>
               </Button>
               <Button asChild variant="ctaOutline">
-                <a href="#what-we-do">See what we do</a>
+                <a href="#what-we-do">What we do</a>
               </Button>
             </div>
           </div>
@@ -70,198 +73,256 @@ export default function AboutPage() {
           <HeroCarousel />
         </div>
 
-        <LetterMarquee text={DEVANAGARI_BAND} className="mx-auto mt-12 max-w-7xl" />
+        <LetterMarquee text={DEVANAGARI_BAND} className="mx-auto mt-14 max-w-7xl" />
       </section>
 
-      {/* 2 ── WHAT WE DO: 3 × 2 grid of six activity cards (1 column on phones) */}
-      <section id="what-we-do" className="bg-background px-6 py-20 md:px-12 md:py-28">
-        <div className="mx-auto max-w-7xl">
+      {/* 2 ── WHAT WE DO: the home About section's layout — a saffron badge panel and a note
+             on the left, a "what we offer"-style list on the right */}
+      <section id="what-we-do" className="relative overflow-hidden bg-background px-6 py-24 md:px-12">
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+          <BreathingOrb className="h-[500px] w-[500px] -right-32 -top-32" color="rgba(255,153,51,0.20)" duration={8} />
+          <BreathingOrb className="h-[380px] w-[380px] -left-24 -bottom-24" color="rgba(196,95,24,0.20)" duration={9} delay={2.5} />
+          <div className="absolute bottom-0 left-0 h-28 w-28 rounded-bl-3xl border-b-2 border-l-2 border-primary/20" />
+          <div className="absolute right-0 top-0 h-28 w-28 rounded-tr-3xl border-r-2 border-t-2 border-primary/20" />
+        </div>
+
+        <div className="container relative z-30 mx-auto max-w-7xl">
           <SectionHeader
+            icon={Feather}
             title="What We Do"
-            description="A rich calendar of activities designed to nurture every dimension of literary talent"
-            spacing="md"
+            description="On stage, on paper and together — everything HLAD does comes down to these three"
           />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {activities.map(({ icon: Icon, title, titleHindi, description }, index) => (
-              <Reveal key={title} delay={index * 0.06}>
-                <div className="group rounded-xl border border-border bg-muted/50 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-lg active:scale-[0.98] active:duration-100">
-                  <div className="mb-4 flex items-start gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-card transition-colors duration-300 group-hover:bg-primary/15">
-                      <Icon className="h-7 w-7 text-primary transition-transform duration-300 group-hover:scale-110" />
-                    </div>
-                    <div>
-                      <h3 className="font-display text-lg text-foreground">{title}</h3>
-                      <p lang="hi" className="font-hindi text-sm text-primary">
-                        {titleHindi}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="font-body text-sm leading-relaxed text-muted-foreground">
-                    {description}
+
+          <div className="grid items-start gap-12 md:grid-cols-2">
+            <Reveal x={-30} y={0} className="space-y-6">
+              <div className="rounded-lg bg-primary p-8 shadow-xl">
+                <p lang="hi" className="font-hindi-serif text-2xl leading-[1.4] text-white sm:text-4xl md:text-5xl">
+                  मंच · कलम · महफ़िल
+                </p>
+                <p className="mt-2 font-body text-white/85">Stage · Pen · Gathering</p>
+              </div>
+
+              <div className="rounded-lg border-l-4 border-primary bg-muted p-8">
+                <h3 className="mb-4 font-display text-2xl text-foreground">The stage comes first</h3>
+                <p className="mb-4 font-body leading-relaxed text-foreground/80">
+                  Most members join HLAD for one reason: a mic, an audience and the chance to anchor the
+                  college&apos;s biggest events in Hindi.
+                </p>
+                <p className="font-body leading-relaxed text-foreground/80">
+                  Many of them stay for the rest — the writing, the debates and the evenings with books
+                  and people who care about the language.
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal x={30} y={0}>
+              <div className="rounded-lg border border-primary/20 bg-card p-8 shadow-lg">
+                <div className="pb-4">
+                  <h3 className="font-display text-2xl text-foreground">Three things, one club</h3>
+                  <p lang="hi" className="mt-0.5 font-hindi text-base text-saffron">
+                    हम क्या करते हैं
                   </p>
                 </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* 3 ── OUR TEAMS: four cards in a row (2 × 2 on tablets, 1 column on phones) */}
-      <section className="bg-muted px-6 py-20 md:px-12 md:py-28">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            title="Our Teams"
-            description="हमारी टीमें — Four pillars, one vision"
-            descriptionLang="hi"
-            spacing="md"
-          />
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {wings.map(({ icon: Icon, name, nameHindi, subtitle, description, tags }, index) => (
-              <Reveal key={name} delay={index * 0.08}>
-                <div className="group relative rounded-2xl border border-border bg-card p-8 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-lg active:scale-[0.98] active:duration-100">
-                  <span className="absolute right-5 top-4 font-display text-5xl text-foreground/10">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/15 transition-colors duration-300 group-hover:bg-primary/25">
-                    <Icon className="h-7 w-7 text-primary transition-transform duration-300 group-hover:scale-110" />
-                  </div>
-                  <h3 className="font-display text-2xl text-foreground">{name}</h3>
-                  <p lang="hi" className="font-hindi text-sm text-primary">
-                    {nameHindi}
-                  </p>
-                  <p className="mb-4 font-body text-xs italic text-muted-foreground">{subtitle}</p>
-                  <p className="mb-6 font-body text-sm leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground"
+                <div className="space-y-6">
+                  {pillars.map(({ icon: Icon, title, hindi, description, examples, accent }, i) => (
+                    <Reveal key={title} x={16} y={0} delay={0.08 * i} duration={0.45} className="group flex gap-4">
+                      <div
+                        className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-gradient-to-br ${accent} transition-transform duration-200 group-hover:scale-105`}
                       >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                        <Icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="flex items-baseline gap-2">
+                          <h4 className="font-display text-lg text-foreground">{title}</h4>
+                          <span lang="hi" className="font-hindi text-xs text-saffron/70">
+                            {hindi}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-body text-base leading-relaxed text-muted-foreground">{description}</p>
+                        <p className="mt-1 font-body text-xs text-muted-foreground/80">{examples.join(" · ")}</p>
+                      </div>
+                    </Reveal>
+                  ))}
                 </div>
-              </Reveal>
-            ))}
-          </div>
-          <p className="mx-auto mt-10 max-w-3xl text-center font-body text-sm text-muted-foreground">
-            When you join HLAD, you choose a team that matches your passion. Each team is guided by
-            senior members and participates in inter-college events.
-          </p>
-        </div>
-      </section>
-
-      {/* 4 ── WHY JOIN: three benefit cards, each with a short checklist */}
-      <section className="bg-background px-6 py-20 md:px-12 md:py-28">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            title="Why Join HLAD?"
-            description="Transform your literary journey with a community that challenges and celebrates you"
-            spacing="md"
-          />
-          <div className="grid gap-8 md:grid-cols-3">
-            {benefits.map(({ icon: Icon, title, description, points }, index) => (
-              <Reveal key={title} delay={index * 0.1}>
-                <div className="group rounded-2xl border border-border bg-muted/60 p-8 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-lg active:scale-[0.98] active:duration-100">
-                  <div className="mb-6 flex justify-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-card transition-colors duration-300 group-hover:bg-primary/15">
-                      <Icon className="h-8 w-8 text-primary transition-transform duration-300 group-hover:scale-110" />
-                    </div>
-                  </div>
-                  <h3 className="mb-3 text-center font-display text-2xl text-foreground">{title}</h3>
-                  <p className="mb-6 text-center font-body text-sm leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
-                  <ul className="space-y-2.5">
-                    {points.map((point) => (
-                      <li key={point} className="flex items-center gap-2.5 font-body text-sm text-foreground">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 5 ── INSTAGRAM: profile numbers, then a 3 × 3 grid of hand-picked posts and reels */}
-      <section className="bg-background px-6 py-20 md:px-12 md:py-28">
-        <div className="mx-auto max-w-3xl">
-          <SectionHeader
-            title="Follow Our Story"
-            description="Glimpses from our events, workshops, and everyday literary life"
-            spacing="sm"
-          />
-          <Reveal
-            delay={0.1}
-            className="mb-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 rounded-2xl border border-border bg-card px-8 py-4 text-center sm:mx-auto sm:w-fit"
-          >
-            <div>
-              <p className="font-display text-2xl text-foreground">{instagram.followers}</p>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Followers</p>
-            </div>
-            <div>
-              <p className="font-display text-2xl text-foreground">{instagram.posts}</p>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Posts</p>
-            </div>
-            <div>
-              <p className="font-body text-base text-primary">@{instagram.handle}</p>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Handle</p>
-            </div>
-          </Reveal>
-          <div className="grid grid-cols-3 gap-2 md:gap-3">
-            {socialPosts.map((post, index) => (
-              <Reveal key={post.caption} delay={index * 0.04} y={16}>
-                <a
-                  href={post.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${post.isReel ? "Reel" : "Post"} on Instagram: ${post.caption}`}
-                  className="group relative block aspect-square overflow-hidden rounded-lg bg-muted active:scale-95"
+      {/* 3 ── KAVYANJALI: the flagship event — a big title, the audience, the past guests */}
+      <section className="bg-muted px-6 py-24 md:px-12">
+        <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-20">
+          <div>
+            <p className={`${eyebrow} text-primary`}>Our flagship event</p>
+            <h2 className="mt-4 font-hindi-serif text-[clamp(3.5rem,11vw,8rem)] leading-[1.1] text-foreground">
+              Kavyanjali
+            </h2>
+            <p lang="hi" className="mt-2 font-hindi text-xl text-primary md:text-2xl">
+              काव्यांजलि — एक शाम, पाँच हज़ार श्रोता
+            </p>
+            <p className="mt-6 max-w-lg font-body text-lg leading-relaxed text-muted-foreground">
+              One evening, five thousand listeners. Our mushaira and kavi sammelan brings renowned poets
+              and shayars to campus — and it is planned, funded and run by students, down to the
+              sponsorships.
+            </p>
+          </div>
+
+          <div>
+            <p className="font-hindi-serif text-7xl leading-none text-primary md:text-8xl">
+              {kavyanjali.audience.toLocaleString("en-IN")}+
+            </p>
+            <p className={`${eyebrow} mt-3 text-muted-foreground`}>in the audience</p>
+
+            <p className={`${eyebrow} mt-12 text-muted-foreground`}>Past guests</p>
+            <ul className="mt-3 grid gap-x-8 border-t border-foreground/15 sm:grid-cols-2">
+              {kavyanjali.guests.map(({ name, role }) => (
+                <li
+                  key={name}
+                  className="flex items-baseline justify-between gap-3 border-b border-foreground/15 py-3"
                 >
-                  <ImageWithFallback
-                    src={post.src}
-                    alt={post.alt}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20"
-                  />
-                  {post.isReel && (
-                    <Play className="absolute right-2 top-2 h-4 w-4 text-white" fill="white" aria-hidden />
-                  )}
-                </a>
-              </Reveal>
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <a
-              href={instagram.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-secondary px-8 py-3 font-display text-secondary-foreground transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95"
-            >
-              Follow @{instagram.handle} on Instagram
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+                  <span className="font-display text-lg text-foreground">{name}</span>
+                  <span className="font-body text-sm text-muted-foreground">{role}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* 6 ── CALL TO ACTION */}
-      <section className="bg-muted px-6 py-20 md:px-12 md:py-28">
-        <Reveal className="mx-auto max-w-3xl rounded-3xl border border-border bg-card p-10 text-center md:p-14">
-          <h2 className="font-hindi-serif text-4xl text-foreground md:text-5xl">Ready to find your voice?</h2>
-          <p className="mx-auto mt-4 max-w-xl font-body text-lg text-muted-foreground">
-            No experience needed and no fluency required — just curiosity. Join a community that
-            celebrates every word.
+      {/* 4 ── TEAMS: heading stays put on the left while the teams run down the right */}
+      <section className="bg-background px-6 py-24 md:px-12">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <p className={`${eyebrow} text-primary`}>Our teams</p>
+            <h2 className="mt-4 font-hindi-serif text-5xl leading-tight text-foreground md:text-6xl">
+              Four teams, one voice
+            </h2>
+            <p lang="hi" className="mt-2 font-hindi text-xl text-primary">
+              चार दल, एक आवाज़
+            </p>
+            <p className="mt-5 max-w-sm font-body text-lg leading-relaxed text-muted-foreground">
+              Every member joins one of four teams — no hierarchy between them. The sponsorship and EP
+              teams work behind the scenes.
+            </p>
+            <Link
+              href="/team"
+              className="group mt-8 inline-flex items-center gap-2 font-display text-lg text-foreground underline decoration-primary underline-offset-8 hover:text-primary"
+            >
+              Meet the people
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          <ul className="border-t border-border">
+            {teams.map(({ id, name, nameHindi, line }, i) => (
+              <li key={id}>
+                <Link
+                  href={`/team#${id}`}
+                  className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-2 border-b border-border py-6 md:grid-cols-[3rem_14rem_1fr_auto] md:gap-x-6 md:py-8"
+                >
+                  <span className="font-display text-lg text-muted-foreground">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span>
+                    <span className="block font-hindi-serif text-3xl leading-snug text-foreground transition-colors group-hover:text-primary md:text-4xl">
+                      {name}
+                    </span>
+                    <span lang="hi" className="font-hindi text-primary">
+                      {nameHindi}
+                    </span>
+                  </span>
+                  <span className="col-start-2 col-end-4 row-start-2 font-body leading-relaxed text-muted-foreground md:col-start-3 md:col-end-4 md:row-start-1">
+                    {line}
+                  </span>
+                  <ArrowUpRight className="col-start-3 row-start-1 h-5 w-5 self-center text-primary transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 md:col-start-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 5 ── SOCIAL: the feed is the proof — one featured reel, a few posts, the numbers */}
+      <section className="bg-muted px-6 py-24 md:px-12">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
+          <div>
+            <p className={`${eyebrow} text-primary`}>Instagram · @{instagram.handle}</p>
+            <h2 className="mt-4 font-hindi-serif text-5xl leading-tight text-foreground md:text-6xl">
+              Poetry on your feed
+            </h2>
+            <p lang="hi" className="mt-2 font-hindi text-xl text-primary">
+              रोज़ की कविता, आपके फ़ीड में
+            </p>
+            <p className="mt-5 max-w-md font-body text-lg leading-relaxed text-muted-foreground">
+              Reels from the stage, poems by members, coverage of every event. If you want to know
+              what HLAD is like, this is where it shows.
+            </p>
+
+            <dl className="mt-8 flex gap-10">
+              <div>
+                <dt className={`${eyebrow} text-muted-foreground`}>Followers</dt>
+                <dd className="mt-1 font-hindi-serif text-4xl text-foreground">{instagram.followers}</dd>
+              </div>
+              <div>
+                <dt className={`${eyebrow} text-muted-foreground`}>Posts</dt>
+                <dd className="mt-1 font-hindi-serif text-4xl text-foreground">{instagram.posts}</dd>
+              </div>
+            </dl>
+
+            <Button asChild variant="cta" className="mt-8">
+              <a href={instagram.url} target="_blank" rel="noopener noreferrer">
+                Follow @{instagram.handle}
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </Button>
+          </div>
+
+          {/* Mosaic: the first (featured) reel spans two rows; four posts fill the rest. */}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {socialPosts.map((post, i) => (
+              <a
+                key={post.caption}
+                href={post.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${post.isReel ? "Reel" : "Post"} on Instagram: ${post.caption}`}
+                className={`group relative block overflow-hidden rounded-xl bg-card ${
+                  i === 0 ? "row-span-2" : "aspect-square"
+                }`}
+              >
+                <ImageWithFallback
+                  src={post.src}
+                  alt={post.alt}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                {post.isReel && (
+                  <Play className="absolute right-3 top-3 h-4 w-4 text-white drop-shadow" fill="white" aria-hidden />
+                )}
+                {i === 0 && (
+                  <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-4 pt-12">
+                    <p className="font-body text-sm text-white">{post.caption}</p>
+                  </div>
+                )}
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6 ── JOIN: a short, open close */}
+      <section className="relative overflow-hidden bg-background px-6 py-24 md:px-12 md:py-32">
+        <GhostGlyph className="top-8 right-4 font-hindi md:right-24">अ</GhostGlyph>
+        <Reveal className="relative mx-auto max-w-3xl text-center">
+          <h2 className="font-hindi-serif text-5xl leading-tight text-foreground md:text-6xl">
+            Ready to find your voice?
+          </h2>
+          <p lang="hi" className="mt-2 font-hindi text-xl text-primary">
+            आपकी आवाज़ का इंतज़ार है
+          </p>
+          <p className="mx-auto mt-5 max-w-xl font-body text-lg leading-relaxed text-muted-foreground">
+            No experience and no fluency needed — just the wish to speak, write or listen.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <Button asChild variant="cta" className="group">
@@ -271,7 +332,7 @@ export default function AboutPage() {
               </Link>
             </Button>
             <Button asChild variant="ctaOutline">
-              <Link href="/#events">Explore Events</Link>
+              <Link href="/team">Meet the team</Link>
             </Button>
           </div>
         </Reveal>
