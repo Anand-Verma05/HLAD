@@ -77,7 +77,7 @@ export function AboutSection() {
                 alt="Ancient Hindi manuscripts"
                 className="w-full h-80 object-cover rounded-lg shadow-lg"
               />
-              <div className="absolute -bottom-4 -right-4 bg-primary p-4 rounded-lg shadow-xl">
+              <div className="absolute -bottom-4 -right-2 sm:-right-4 bg-primary p-4 rounded-lg shadow-xl">
                 <p lang="hi" className="text-white text-2xl font-hindi-serif">
                   संस्कृति
                 </p>

@@ -20,9 +20,9 @@ export function GallerySection() {
           description="Masonry collage of evenings, artefacts, and textures from our literary life together."
         />
 
-        <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+        <div className="columns-2 gap-3 sm:gap-4 lg:columns-3">
           {galleryItems.map((it, i) => (
-            <Reveal key={it.id} delay={i * 0.04} className="mb-4 break-inside-avoid">
+            <Reveal key={it.id} delay={i * 0.04} className="mb-3 sm:mb-4 break-inside-avoid">
               <motion.figure
                 whileHover={{ scale: 1.02 }}
                 transition={{ duration: 0.35 }}
@@ -40,7 +40,7 @@ export function GallerySection() {
                   {/* Subtle scrim so the white caption stays readable. Black, not `charcoal` —
                       that token flips to a light colour in dark mode. */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <figcaption className="font-body absolute bottom-0 left-0 right-0 p-4 text-sm font-medium text-white">
+                  <figcaption className="font-body absolute bottom-0 left-0 right-0 p-3 text-xs sm:p-4 sm:text-sm font-medium text-white">
                     {it.label}
                   </figcaption>
                 </div>

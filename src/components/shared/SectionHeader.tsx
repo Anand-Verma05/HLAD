@@ -3,7 +3,7 @@ import { Reveal } from "./Reveal";
 
 type SectionHeaderProps = {
   title: string;
-  /** A word inside `title` shown in italic accent colour, e.g. "HLAD" in "About HLAD". */
+  /** A word inside `title` shown in the accent colour, e.g. "HLAD" in "About HLAD". */
   accent?: string;
   description: string;
   /** Set to "hi" when `description` is Devanagari so it gets the Hindi font. */
@@ -49,11 +49,11 @@ export function SectionHeader({
           {eyebrow}
         </p>
       )}
-      <h2 className="text-4xl md:text-5xl font-display text-foreground mb-4">
+      <h2 className="text-4xl md:text-5xl font-hindi-serif text-foreground mb-4">
         {accent && at !== -1 ? (
           <>
             {title.slice(0, at)}
-            <span className="text-primary italic">{accent}</span>
+            <span className="text-primary">{accent}</span>
             {title.slice(at + accent.length)}
           </>
         ) : (

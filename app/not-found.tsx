@@ -17,7 +17,7 @@ export default function NotFound() {
           <p className="font-body text-xs font-semibold uppercase tracking-[0.2em] text-primary">
             404
           </p>
-          <h1 className="font-display mt-4 text-4xl font-semibold text-foreground md:text-5xl">
+          <h1 className="font-hindi-serif mt-4 text-4xl text-foreground md:text-5xl">
             Page not found
           </h1>
           <p lang="hi" className="font-hindi-devanagari mt-2 text-lg text-primary">

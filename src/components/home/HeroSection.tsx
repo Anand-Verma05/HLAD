@@ -529,14 +529,14 @@ export function HeroSection() {
         >
           <motion.h1
             variants={{ hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } } }}
-            className="font-display text-[clamp(2.8rem,8vw,4.5rem)] font-bold leading-none tracking-tight text-saffron"
+            className="font-hindi-serif text-[clamp(2.8rem,8vw,4.5rem)] leading-none text-saffron"
           >
             HLAD
           </motion.h1>
 
           <motion.p
             variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } } }}
-            className="font-display mx-auto mt-4 max-w-md text-lg font-medium leading-snug text-charcoal md:mx-0 md:text-xl"
+            className="font-display mx-auto mt-4 max-w-md text-lg leading-snug text-charcoal md:mx-0 md:text-xl"
           >
             Hindi Literary and Debating Club
           </motion.p>

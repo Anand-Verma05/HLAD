@@ -22,7 +22,7 @@ export function TeamSection() {
           description="Dedicated individuals preserving and promoting Hindi literature"
         />
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-8">
           {coreTeam.map((member, index) => (
             <Reveal key={member.id} delay={index * 0.1} y={30} duration={0.5}>
               <MemberCard member={member} />

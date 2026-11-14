@@ -49,11 +49,11 @@ export default function LoginPage() {
               <span aria-hidden>📖</span>
             </div>
             <div className="leading-tight">
-              <div className="font-display text-xl font-bold text-charcoal">HLAD</div>
+              <div className="font-display text-xl text-charcoal">HLAD</div>
               <div className="font-hindi text-xs text-saffron">हिंदी साहित्य</div>
             </div>
           </Link>
-          <h1 className="font-display text-2xl font-bold text-charcoal dark:text-white/90">Welcome back</h1>
+          <h1 className="font-hindi-serif text-2xl text-charcoal dark:text-white/90">Welcome back</h1>
           <p className="font-body text-sm text-charcoal-muted mt-1">Sign in to your account</p>
         </motion.div>
 

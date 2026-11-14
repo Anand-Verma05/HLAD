@@ -1,19 +1,10 @@
 import type { Metadata } from "next";
-import {
-  Playfair_Display,
-  Lora,
-  Rozha_One,
-  Tiro_Devanagari_Hindi,
-  Noto_Serif_Devanagari,
-} from "next/font/google";
+import { Lora, Rozha_One, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/src/components/shared/theme-provider";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-});
-
+// Rozha One: h1/h2 headlines. Tiro: smaller titles, names, verses, Hindi labels
+// (exposed as font-display). Lora: body. None of them get bold weights.
 const lora = Lora({
   subsets: ["latin"],
   variable: "--font-lora",
@@ -27,18 +18,13 @@ const rozha = Rozha_One({
 
 const tiro = Tiro_Devanagari_Hindi({
   weight: "400",
+  style: ["normal", "italic"],
   subsets: ["devanagari", "latin"],
   variable: "--font-tiro",
 });
 
-const notoDevanagari = Noto_Serif_Devanagari({
-  subsets: ["devanagari"],
-  variable: "--font-noto-devanagari",
-  weight: ["400", "500", "600", "700"],
-});
-
 // Kept on one line: a multi-line template literal here caused a hydration mismatch.
-const fontVariables = [playfair, lora, rozha, tiro, notoDevanagari]
+const fontVariables = [lora, rozha, tiro]
   .map((font) => font.variable)
   .join(" ");
 

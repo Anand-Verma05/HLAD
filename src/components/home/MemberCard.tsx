@@ -15,7 +15,7 @@ export function MemberCard({ member }: { member: TeamMember }) {
       {/* Circular profile frame with decorative border */}
       <div className="relative mb-6">
         <div className="absolute inset-0 bg-gradient-to-br from-primary to-saffron-dark rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 scale-110"></div>
-        <div className="relative w-48 h-48 mx-auto">
+        <div className="relative w-32 h-32 sm:w-48 sm:h-48 mx-auto">
           <div className="absolute inset-0 border-4 border-primary rounded-full transform rotate-0 group-hover:rotate-12 transition-transform duration-500"></div>
           <div className="absolute inset-2 rounded-full overflow-hidden shadow-xl">
             <Portrait
@@ -28,8 +28,8 @@ export function MemberCard({ member }: { member: TeamMember }) {
 
       {/* Member info */}
       <div className="text-center space-y-2">
-        <h3 className="text-xl font-display text-foreground">{name}</h3>
-        <p lang="hi" className="text-lg font-hindi-devanagari text-primary">
+        <h3 className="text-base sm:text-xl font-display text-foreground">{name}</h3>
+        <p lang="hi" className="text-base sm:text-lg font-hindi-devanagari text-primary">
           {nameHindi}
         </p>
         <div className="py-2">
@@ -38,9 +38,10 @@ export function MemberCard({ member }: { member: TeamMember }) {
             {roleHindi}
           </p>
         </div>
-        {bio && <p className="text-sm font-body text-muted-foreground px-2">{bio}</p>}
+        {/* Two cards per row on phones leaves no room for the bio. */}
+        {bio && <p className="hidden sm:block text-sm font-body text-muted-foreground px-2">{bio}</p>}
 
-        <SocialIcons member={member} className="justify-center pt-4" />
+        <SocialIcons member={member} className="justify-center pt-2 sm:pt-4" />
       </div>
     </div>
   );

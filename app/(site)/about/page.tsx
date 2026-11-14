@@ -41,7 +41,7 @@ export default function AboutPage() {
               Who We Are
             </p>
 
-            <h1 className="mt-6 font-display text-5xl leading-tight text-foreground md:text-7xl">
+            <h1 className="mt-6 font-hindi-serif text-5xl leading-tight text-foreground md:text-7xl">
               HLAD is <Typewriter words={["Face", "Voice"]} className="text-primary" />
             </h1>
 
@@ -258,7 +258,7 @@ export default function AboutPage() {
       {/* 6 ── CALL TO ACTION */}
       <section className="bg-muted px-6 py-20 md:px-12 md:py-28">
         <Reveal className="mx-auto max-w-3xl rounded-3xl border border-border bg-card p-10 text-center md:p-14">
-          <h2 className="font-display text-4xl text-foreground md:text-5xl">Ready to find your voice?</h2>
+          <h2 className="font-hindi-serif text-4xl text-foreground md:text-5xl">Ready to find your voice?</h2>
           <p className="mx-auto mt-4 max-w-xl font-body text-lg text-muted-foreground">
             No experience needed and no fluency required — just curiosity. Join a community that
             celebrates every word.

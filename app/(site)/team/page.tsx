@@ -269,10 +269,6 @@ export default function TeamPage() {
               </div>
             ))}
           </div>
-
-          <p className="mt-20 font-body text-sm italic text-muted-foreground">
-            Set in Playfair Display, Lora, Rozha One and Tiro Devanagari Hindi.
-          </p>
         </div>
       </section>
     </main>

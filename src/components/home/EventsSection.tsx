@@ -56,68 +56,71 @@ export function EventsSection() {
             <ArrowRight className="w-6 h-6 text-foreground" />
           </button>
 
-          <div
-            ref={scrollRef}
-            className="flex gap-6 overflow-x-auto pb-8 scrollbar-hide snap-x snap-mandatory"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {events.map((event) => (
-              <Reveal
-                key={event.id}
-                className="flex-shrink-0 w-[350px] md:w-[400px] snap-start group"
-              >
-                <div className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full">
-                  {/* Image */}
-                  <div className="relative h-64 overflow-hidden">
-                    <ImageWithFallback
-                      src={event.image}
-                      alt={event.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-body">
-                      {event.category}
+          {/* One reveal for the whole row: per-card reveals kept the partly visible next card hidden. */}
+          <Reveal>
+            <div
+              ref={scrollRef}
+              className="flex gap-6 overflow-x-auto pb-8 scrollbar-hide snap-x snap-mandatory"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
+              {events.map((event) => (
+                <div
+                  key={event.id}
+                  className="flex-shrink-0 w-[85%] sm:w-[350px] md:w-[400px] snap-start group"
+                >
+                  <div className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full">
+                    {/* Image */}
+                    <div className="relative h-64 overflow-hidden">
+                      <ImageWithFallback
+                        src={event.image}
+                        alt={event.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                      <div className="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-body">
+                        {event.category}
+                      </div>
+                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+                        <h3 lang="hi" className="text-white text-2xl font-hindi-devanagari mb-1">
+                          {event.titleHindi}
+                        </h3>
+                      </div>
                     </div>
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
-                      <h3 lang="hi" className="text-white text-2xl font-hindi-devanagari mb-1">
-                        {event.titleHindi}
+
+                    {/* Content */}
+                    <div className="p-6">
+                      <h3 className="text-xl font-display text-foreground mb-4">
+                        {event.title}
                       </h3>
+
+                      <div className="space-y-2 mb-4">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <Calendar className="w-4 h-4 text-primary" />
+                          <span className="font-body">{event.date}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <Clock className="w-4 h-4 text-primary" />
+                          <span className="font-body">{event.time}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <MapPin className="w-4 h-4 text-primary" />
+                          <span className="font-body">{event.location}</span>
+                        </div>
+                      </div>
+
+                      <p className="text-muted-foreground font-body text-sm mb-4 line-clamp-3">
+                        {event.description}
+                      </p>
+
+                      <button className="w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+                        <span>Learn More</span>
+                        <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                      </button>
                     </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-6">
-                    <h3 className="text-xl font-display text-foreground mb-4">
-                      {event.title}
-                    </h3>
-
-                    <div className="space-y-2 mb-4">
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <Calendar className="w-4 h-4 text-primary" />
-                        <span className="font-body">{event.date}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <Clock className="w-4 h-4 text-primary" />
-                        <span className="font-body">{event.time}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <MapPin className="w-4 h-4 text-primary" />
-                        <span className="font-body">{event.location}</span>
-                      </div>
-                    </div>
-
-                    <p className="text-muted-foreground font-body text-sm mb-4 line-clamp-3">
-                      {event.description}
-                    </p>
-
-                    <button className="w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display transition-all duration-300 flex items-center justify-center gap-2 group/btn">
-                      <span>Learn More</span>
-                      <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                    </button>
                   </div>
                 </div>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </div>
 

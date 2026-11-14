@@ -80,7 +80,7 @@
   /* ── font variables (populated by next/font in layout.tsx) ── */
   --font-hindi-serif:      var(--font-rozha);
   --font-hindi-devanagari: var(--font-tiro);
-  --font-display:          var(--font-playfair);
+  --font-display:          var(--font-tiro);
   --font-body:             var(--font-lora);
   --font-hindi:            var(--font-tiro);
 
