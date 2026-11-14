@@ -2,7 +2,8 @@
 // team. Leave `image` out and the portrait shows the member's Devanagari initial instead. `line` is each member's chosen couplet (placeholders here).
 
 export type TeamMember = {
-  id: number;
+  /** number for the placeholder data below, the database id for real members */
+  id: number | string;
   name: string;
   nameHindi: string;
   role: string;

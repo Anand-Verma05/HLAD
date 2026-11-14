@@ -9,7 +9,7 @@ type LetterMarqueeProps = {
 
 /**
  * A ruled band of large faint letters drifting sideways. CSS-only (`animate-marquee` in
- * theme.css, which reduced motion switches off). The text is repeated back-to-back so
+ * globals.css, which reduced motion switches off). The text is repeated back-to-back so
  * the -50% loop is seamless.
  */
 export function LetterMarquee({ text, className }: LetterMarqueeProps) {

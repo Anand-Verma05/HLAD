@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight, CheckCircle2, Play } from "lucide-react";
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
-import { AuroraGlow } from "@/src/components/background-effects/AuroraGlow";
 import { LetterMarquee } from "@/src/components/background-effects/LetterMarquee";
 import { HeroCarousel } from "@/src/components/about/HeroCarousel";
 import { Typewriter } from "@/src/components/text-effects/Typewriter";
@@ -25,15 +24,13 @@ export default function AboutPage() {
   return (
     <main>
       {/* 1 ── HERO + WHO WE ARE, combined: the hero's asymmetric layout (text one side,
-             carousel the other, aurora glow, drifting letter band) now carries the "who we
+             carousel the other, drifting letter band) now carries the "who we
              are" introduction directly — one headline, one story paragraph, one set of
              buttons, instead of two separate sections saying similar things back to back.
-             Stays a plain server component: the marquee and aurora are CSS-only
-             (theme.css); only the typewriter word and the carousel need a client
+             Stays a plain server component: the marquee is CSS-only
+             (globals.css); only the typewriter word and the carousel need a client
              boundary, each its own small island. */}
       <section className="relative isolate overflow-hidden bg-muted px-6 pt-28 pb-14 md:px-12 md:pt-32 md:pb-16">
-        <AuroraGlow />
-
         <div className="relative mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
           {/* Text */}
           <div className="text-center md:text-left">

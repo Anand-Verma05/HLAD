@@ -14,10 +14,9 @@ export function MemberCard({ member }: { member: TeamMember }) {
     <div className="group relative">
       {/* Circular profile frame with decorative border */}
       <div className="relative mb-6">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary to-saffron-dark rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 scale-110"></div>
         <div className="relative w-48 h-48 mx-auto">
           <div className="absolute inset-0 border-4 border-primary rounded-full transform rotate-0 group-hover:rotate-12 transition-transform duration-500"></div>
-          <div className="absolute inset-2 rounded-full overflow-hidden shadow-xl">
+          <div className="absolute inset-2 rounded-full overflow-hidden">
             <Portrait
               member={member}
               className="group-hover:scale-110 transition-transform duration-500"

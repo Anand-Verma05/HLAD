@@ -1,13 +1,35 @@
 "use client";
+import Link from 'next/link'
 import { motion } from 'motion/react'
-import { Images } from 'lucide-react'
+import { ArrowRight, Images } from 'lucide-react'
 import { BrushStrokes } from '@/src/components/background-effects/BrushStrokes'
 import { Reveal } from '@/src/components/shared/Reveal'
 import { SectionHeader } from '@/src/components/shared/SectionHeader'
+import { Button } from '@/src/components/ui/button'
 import { galleryItems } from '@/src/data/gallery'
+import { sizedUrl } from '@/src/lib/api'
+import type { AlbumSummary } from '@/src/types/content'
 
+// Masonry tile heights, cycled across albums (same set as the static collage).
+const HEIGHTS = galleryItems.map((it) => it.height)
 
-export function GallerySection() {
+/**
+ * Album folders from the database when there are any (cover photo + title, linking to the
+ * album); otherwise the static collage from src/data/gallery.ts.
+ */
+export function GallerySection({ albums = [] }: { albums?: AlbumSummary[] }) {
+  const tiles = albums.length
+    ? albums.map((a, i) => ({
+        id: a.id,
+        height: HEIGHTS[i % HEIGHTS.length],
+        label: a.title,
+        sub: a.event?.name,
+        count: a.photoCount as number | undefined,
+        src: sizedUrl(a.cover, 700),
+        href: `/gallery/${a.slug}` as string | undefined,
+      }))
+    : galleryItems.map((it) => ({ ...it, sub: undefined, count: undefined, href: undefined }))
+
   return (
     <section id="gallery" className="section-gallery section-rule-top relative overflow-hidden py-24 md:py-32">
       <BrushStrokes />
@@ -21,15 +43,15 @@ export function GallerySection() {
         />
 
         <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-          {galleryItems.map((it, i) => (
-            <Reveal key={it.id} delay={i * 0.04} className="mb-4 break-inside-avoid">
+          {tiles.map((it, i) => {
+            const figure = (
               <motion.figure
                 whileHover={{ scale: 1.02 }}
                 transition={{ duration: 0.35 }}
-                className={`overflow-hidden rounded-2xl border border-white/70 bg-white/60 shadow-[0_12px_40px_rgba(42,34,28,0.08)] backdrop-blur-sm`}
+                className="overflow-hidden rounded-lg border border-border bg-card"
               >
                 <div className={`relative ${it.height} overflow-hidden`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- next/image not configured yet; see Phase 4 */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary sizes the image */}
                   <img
                     src={it.src}
                     alt={it.label}
@@ -37,16 +59,38 @@ export function GallerySection() {
                     decoding="async"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
-                  {/* Subtle scrim so the white caption stays readable. Black, not `charcoal` —
-                      that token flips to a light colour in dark mode. */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <figcaption className="font-body absolute bottom-0 left-0 right-0 p-4 text-sm font-medium text-white">
+                  {it.count != null && (
+                    <span className="font-body absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white">
+                      {it.count} photos
+                    </span>
+                  )}
+                  {/* Solid caption band (black, not `charcoal`, which flips light in dark mode) */}
+                  <figcaption className="font-body absolute bottom-0 left-0 right-0 bg-black/65 px-4 py-3 text-sm font-medium text-white">
+                    {it.sub && (
+                      <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron-light">
+                        {it.sub}
+                      </span>
+                    )}
                     {it.label}
                   </figcaption>
                 </div>
               </motion.figure>
-            </Reveal>
-          ))}
+            )
+            return (
+              <Reveal key={it.id} delay={i * 0.04} className="mb-4 break-inside-avoid">
+                {it.href ? <Link href={it.href} className="block">{figure}</Link> : figure}
+              </Reveal>
+            )
+          })}
+        </div>
+
+        <div className="mt-12 text-center">
+          <Button asChild variant="ctaOutline" className="group">
+            <Link href="/gallery">
+              Open the gallery
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="100%" height="100%">
+  <!-- Flat typographic cover, same treatment as event covers without a photo:
+       saffron field, a spine strip, one hairline rule, the Hindi wordmark. -->
+  <rect width="600" height="800" fill="#FF9933"/>
+  <rect width="36" height="800" fill="#2F2F2F" opacity="0.18"/>
+  <rect x="72" y="72" width="456" height="656" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2"/>
+  <line x1="72" y1="400" x2="528" y2="400" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="300" y="380" text-anchor="middle" font-family="'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif" font-size="68" fill="#FFFFFF">पुस्तकालय</text>
+  <text x="300" y="450" text-anchor="middle" font-family="Georgia, serif" font-size="18" letter-spacing="6" fill="#2F2F2F" fill-opacity="0.75">HLAD LIBRARY</text>
+</svg>

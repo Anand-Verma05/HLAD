@@ -13,23 +13,26 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 
 ## Layout
 
-- `app/(site)/` — public pages (`page.tsx` home, `about/`, `team/`) sharing `app/(site)/layout.tsx`
-- `app/login`, `app/register` — auth pages; `app/api/auth/*`, `app/api/users/*` — route handlers (register, login, logout, me, users, promote, demote)
+- `app/(site)/` — public pages (`page.tsx` home, `about/`, `team/`, `events/`, `gallery/`, `library/`, `profile/`, `admin/`) sharing `app/(site)/layout.tsx`. Design is from `ram0609`; functionality was ported from `main` (events, gallery/albums, library exchange via the FastAPI service, profile, admin, Google sign-in).
+- `app/login`, `app/register` — auth pages (share `src/components/auth/AuthFrame.tsx`); `app/api/*` — route handlers (auth incl. google, users, events, albums, upload/sign, team, library proxy, health)
 - `src/components/` — organised as a component library: `ui/`, `shared/`, `text-effects/`, `background-effects/`, `layout/`, `home/`, `about/` (see "Component library" below)
 - `src/data/*.ts` — static content (events, faqs, team, gallery, navigation, about, quotes). Edit content here, not inside components. Section headings are design and stay inline in the section (passed to `SectionHeader`).
-- `lib/db.js`, `models/user.js`, `utils/verifyToken.js` — backend (root level, JS). `src/models`, `src/lib`, `src/types` are currently empty.
+- `lib/*.js`, `models/*.js` — backend (root level, JS); `lib/auth.js` handles JWT sessions. `src/lib` (client API helpers), `src/types` (content/library types). Env vars are listed in `.env.example` (template only — real values live in the gitignored `.env`).
 - Import alias: `@/*` maps to the repo root, so imports look like `@/src/components/...`, not `@/components/...`.
 
 ## Styling conventions
 
-- Use semantic theme tokens (`bg-primary`, `text-foreground`, `bg-muted`, `text-muted-foreground`), never hardcoded hex/rgb in components. Tokens and brand palette live in `app/theme.css`; dark mode is `.dark` variable overrides.
-- Homepage section backgrounds are chained (`--hero-to` → `--about-from`, etc. in `theme.css`); if you change one section's colors, keep adjacent edges matching.
+- **No gradients, glass or glow.** No `bg-gradient-*`/`linear-gradient`/`radial-gradient`, no blurred colour blobs, no `backdrop-blur` cards, no coloured `shadow-saffron`. Flat fills, hairline `border-border`, saffron (`bg-primary`) as the only accent. Text over photos goes on a solid band (`bg-black/65`), not a scrim. Auth/profile/admin pages use the flat tokens in `src/components/shared/styles.ts`.
+- Use semantic theme tokens (`bg-primary`, `text-foreground`, `bg-muted`, `text-muted-foreground`), never hardcoded hex/rgb in components. Tokens and brand palette live in `app/globals.css` (the only stylesheet — keep it free of relative `@import`/`@source` paths; see the Gotchas); dark mode is `.dark` variable overrides.
+- Homepage section backgrounds are flat fills (`.section-*` in `globals.css` use the `--*-mid` colours).
 - Fonts come from `next/font` in `app/layout.tsx` and are used through `font-display`, `font-body`, `font-hindi-serif`, `font-hindi-devanagari`. Content contains Devanagari text — always check it renders with the Hindi font classes.
 - Respect reduced motion (`src/hooks/usePrefersReducedMotion.ts`) for any new animation.
 - Prefer existing `src/components/ui/*` primitives over new Radix wiring.
 - Components are `.tsx`; keep it that way.
 
 ## Gotchas
+
+- CSS: everything is in `app/globals.css` with only package imports (`tailwindcss`, `tw-animate-css`) and Tailwind's automatic source detection. A relative `@import './x.css'` or `@source '../**'` broke `npm run dev` on Windows ("Can't resolve './tailwind.css' in <project root>") and left hundreds of orphaned `postcss.js` workers — don't reintroduce them.
 
 - Hydration: a multi-line template literal in `app/layout.tsx` caused a mismatch and is intentionally kept on one line. Avoid `Date.now()`/`Math.random()`/`window` checks during render in components that SSR; use effects.
 - This Next.js is newer than training data (see AGENTS.md). Check `node_modules/next/dist/docs/` before using routing, metadata, caching, or middleware/proxy APIs.
@@ -50,7 +53,7 @@ Where does a new component go?
 | is site chrome (header, footer, theme toggle) | `layout/` |
 | imports `src/data` or exists for one page | `home/` (home page) or `about/` (About page) |
 
-Effects contract: self-contained; take content via props (types from `src/data` are fine, data imports are not); handle reduced motion themselves (via `usePrefersReducedMotion` or CSS keyframes from `theme.css`); decorative ones are `aria-hidden` + `pointer-events-none` and are placed inside a `relative overflow-hidden` section *before* the content. Content that must paint above them needs `position: relative` (z-index does nothing without it — this once let the About orbs paint over the cards).
+Effects contract: self-contained; take content via props (types from `src/data` are fine, data imports are not); handle reduced motion themselves (via `usePrefersReducedMotion` or CSS keyframes from `globals.css`); decorative ones are `aria-hidden` + `pointer-events-none` and are placed inside a `relative overflow-hidden` section *before* the content. Content that must paint above them needs `position: relative` (z-index does nothing without it — this once let the About orbs paint over the cards).
 
 `text-effects/` (all take className where relevant)
 - `Typewriter` — `<Typewriter words={["Face","Voice"]} className="text-primary" />` (opt: `typeMs deleteMs holdMs gapMs`). Caret uses `currentColor`. Reduced motion: first word, no caret.
@@ -59,9 +62,7 @@ Effects contract: self-contained; take content via props (types from `src/data` 
 - `RotatingQuote` — `<RotatingQuote quotes={heroQuotes} />` (opt: `intervalMs`). Quotes live in `src/data/quotes.ts` (`Quote = {hindi, english}`). Reduced motion: first quote, no rotation.
 
 `background-effects/`
-- `BreathingOrb` — `<BreathingOrb className="h-[500px] w-[500px] -right-32 -top-32" color="rgba(255,153,51,0.20)" />` (opt: `duration delay`).
-- `BrushStrokes` — `<BrushStrokes />`, no props: drifting calligraphy strokes in two corners + a faint bloom.
-- `AuroraGlow` — `<AuroraGlow />`, no props: two drifting saffron/gold blobs (CSS; put in a `relative isolate` hero).
+- `BrushStrokes` — `<BrushStrokes />`, no props: drifting calligraphy strokes in two corners.
 - `LetterMarquee` — `<LetterMarquee text="क ख ग …" className="mx-auto mt-12 max-w-7xl" />`. CSS-only.
 - `GhostGlyph` — `<GhostGlyph className="top-0 right-0 font-hindi">क</GhostGlyph>`. One giant 5%-opacity character.
 - `PlusPattern` — `<PlusPattern />` (opt: `className="opacity-10"`). Faint plus-sign grid.
@@ -79,9 +80,10 @@ Step log:
 - [x] Step 1 — `SectionHeader` + one `Reveal` (replaced `ScrollReveal` and ~10 hand-written `whileInView` blocks); About page's CTA panel heading stays hand-written (card title, not a section header).
 - [x] Step 2 — folder reorganisation + library extraction: sections → `home/`, chrome → `layout/`; `Typewriter` (generalised from `about/TypewriterWord`), `CountUp` (from `AboutSection`), `SplitText` + `RotatingQuote` (from `.jsx`; quotes moved to `src/data/quotes.ts`), `BreathingOrb`, `BrushStrokes` (from Gallery), `AuroraGlow` + `LetterMarquee` (from the About page hero), `GhostGlyph` (4 uses in FAQ/Team), `PlusPattern` (Events); CTA variants on `ui/button` replaced 6 hand-rolled button class strings (FAQ and 404 buttons now share the About-page hover style); About "what we offer" list and stats moved to `src/data/about.ts`; dead `ScrollReveal.jsx` and the `index.ts` barrel deleted. Orbs and brush strokes now hold still under reduced motion. Verified: tsc clean, build passes, lint identical, 8 screenshots vs the pre-move baseline pass (only sub-12-level differences where the orb/strokes are now static), and browser tests of every extracted component with motion on and off.
 - [x] Step 3 — `/team` page (`app/(site)/team/page.tsx`, server component, page-specific markup inline like `about/`), designed as an anthology: roll-call hero (`SplitText` "हाज़िर हैं" + contents list that is the page nav) → saffron core-team band with arch-framed portraits → one chapter per wing (sticky Hindi title, members as ruled rows, each with their chosen couplet from `member.line`) → alumni roll of honour by batch in Devanagari numerals (section is hidden when `alumni` is empty) → developers as a colophon. Data in `src/data/team.ts` (`teamGroups`, `coreTeam`, `developers`, `alumni`); home Team section shows `coreTeam` + a link; nav Team has `route: "/team"`. No shirorekha (owner rejected it) and no scroll-reveal on every card. **All wing/alumni/developer entries and every `line` are placeholders** (public-domain Kabir/Rahim/Bharatendu couplets); the 4 core members keep their stock data. Verified: tsc clean, build passes, lint unchanged, light/dark/mobile screenshots.
+- [x] Step 4 — merged `main`'s functionality into the ram design: all `main` pages under `app/(site)/`, backend/API identical to `main` plus Team-page profile fields (`nameHindi`, `position`, `positionHindi`, `verse`). Home hero uses `main`'s GSAP quill scene (`src/components/hero/HeroInkScene.tsx`). Removed every gradient/glow (deleted `AuroraGlow`, `BreathingOrb`, `corner-glow`, `cross-pattern`); auth pages rebuilt on `AuthFrame`; library header in the roll-call style. Verified: tsc clean, build passes, light/dark/mobile screenshots against live MongoDB/Cloudinary/FastAPI.
 - [ ] Next — ideas not yet built: featured event + Upcoming/Past tabs, gallery lightbox, debate-motion card, word of the day. Extract `EventCard`/`MemberCard`/`FaqList` only when real `/events`, `/team` or `/faq` pages exist (the nav already reserves those routes).
 
-Known issues (not yet fixed): `HeroSection`'s own `motion` pieces and a few raw `motion` elements (e.g. `AboutSection` progress bar) still need a reduced-motion check. `.section-events`, `.section-team`, `.section-faq` in `theme.css` are unused (FAQ uses `.section-about`); section backgrounds differing per section is an intentional contrast choice. Scroll-spy (`Header`) already exists; reuse, don't rebuild. "Learn More" on event cards is a button with no action.
+Known issues (not yet fixed): `HeroSection`'s own `motion` pieces and a few raw `motion` elements (e.g. `AboutSection` progress bar) still need a reduced-motion check. `.section-events`, `.section-team`, `.section-faq` in `globals.css` are unused (FAQ uses `.section-about`); section backgrounds differing per section is an intentional contrast choice. Scroll-spy (`Header`) already exists; reuse, don't rebuild. "Learn More" on event cards is a button with no action.
 
 ### Visual regression check for refactor steps
 

@@ -8,6 +8,8 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/src/components/shared/theme-provider";
+import { AuthProvider } from "@/src/context/AuthContext";
+import { Toaster } from "@/src/components/ui/sonner";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -67,7 +69,17 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <AuthProvider>
+            {children}
+            {/* Top-right, offset to sit just below the fixed header */}
+            <Toaster
+              position="top-right"
+              richColors
+              closeButton
+              offset={{ top: 96, right: 24 }}
+              mobileOffset={{ top: 88, right: 12, left: 12 }}
+            />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,50 +1,101 @@
-import { cookies } from "next/headers";
-import { verifyToken } from "@/utils/verifyToken";
+import { NextResponse } from "next/server";
+import { getCloudinary, CLOUDINARY_ROOT } from "@/lib/cloudinary";
+import {
+  getSession, jsonError, requireUser, setAuthCookie, tokenIsStale, validationErrorResponse,
+} from "@/lib/auth";
 
-//yha pe we can also use req.cookie.get('token') bas backchodi ke liyer cookies use kr rha
-export async function GET(){
-    try{
+const AVATAR_FOLDER = `${CLOUDINARY_ROOT}/avatars/`;
 
-        const cookie=await cookies();
+// GET → the logged-in user's own profile (fresh from the DB).
+// The site calls this on every page load, so it also re-issues the token when its claims are
+// outdated (old token format, or role changed by a promotion/demotion). That keeps the token the
+// library microservice reads (sub / email / role) in sync without forcing users to log in again.
+export async function GET() {
+  try {
+    const session = await getSession();
+    if (!session) return jsonError("Please log in", 401);
+    const { user, payload } = session;
 
-        const token=cookie.get("token")?.value;
+    const response = NextResponse.json({ user: user.toPrivateJSON() });
+    return tokenIsStale(payload, user) ? setAuthCookie(response, user) : response;
+  } catch (err) {
+    console.error(err);
+    return jsonError("Something went wrong", 500);
+  }
+}
 
-        if(!token){
-            return Response.json({
-                message:"unauthorized",
+function normalizeInstagram(v) {
+  const s = String(v || "").trim();
+  if (!s || /^https?:\/\//i.test(s)) return s;
+  return `https://instagram.com/${s.replace(/^@/, "")}`;
+}
 
-            },
-        {
-            status:401
-        });
-        }
+function normalizeLinkedin(v) {
+  const s = String(v || "").trim();
+  if (!s || /^https?:\/\//i.test(s)) return s;
+  return `https://${s.replace(/^\/+/, "")}`;
+}
 
-        const decoded=verifyToken(token);
-        if(!decoded){
-            return Response.json({
-                message:"Invalid TOken",
-            },{
-                status:401
-            });
-        }
+// PATCH → update own profile. Only these fields can be changed here; role/email/password cannot.
+export async function PATCH(req) {
+  try {
+    const { user, error } = await requireUser();
+    if (error) return error;
 
-        return Response.json({
-            user:decoded
-        },{
-            status:200
-        });
+    const body = await req.json().catch(() => ({}));
 
-
-
-    }catch(err){
-        console.log(err);
-
-        return Response.json({
-            message:"something went wrong"
-        },{
-            status:500
-        });
+    if ("name" in body) user.name = String(body.name || "").trim();
+    if ("phone" in body) user.phone = String(body.phone || "").replace(/[\s-]/g, "");
+    if ("batch" in body) user.batch = body.batch === "" || body.batch == null ? null : Number(body.batch);
+    if ("branch" in body) user.branch = String(body.branch || "");
+    if ("department" in body) user.department = String(body.department || "");
+    if ("bio" in body) user.bio = String(body.bio || "").trim();
+    if ("nameHindi" in body) user.nameHindi = String(body.nameHindi || "").trim();
+    if ("position" in body) user.position = String(body.position || "").trim();
+    if ("positionHindi" in body) user.positionHindi = String(body.positionHindi || "").trim();
+    if (body.verse && typeof body.verse === "object") {
+      user.verse = {
+        text: String(body.verse.text || "").trim(),
+        poet: String(body.verse.poet || "").trim(),
+      };
+    }
+    if (body.social && typeof body.social === "object") {
+      if ("linkedin" in body.social) user.social.linkedin = normalizeLinkedin(body.social.linkedin);
+      if ("instagram" in body.social) user.social.instagram = normalizeInstagram(body.social.instagram);
     }
 
+    // Photo: { url, publicId } from a signed Cloudinary upload, or null to remove.
+    let oldPublicId = null;
+    if ("photo" in body) {
+      const prev = user.photo?.publicId || "";
+      if (body.photo === null) {
+        user.photo = { url: "", publicId: "" };
+      } else {
+        const url = String(body.photo?.url || "");
+        const publicId = String(body.photo?.publicId || "");
+        const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+        if (!url.startsWith(`https://res.cloudinary.com/${cloud}/`) || !publicId.startsWith(AVATAR_FOLDER)) {
+          return jsonError("Invalid photo", 400);
+        }
+        user.photo = { url, publicId };
+      }
+      if (prev && prev !== user.photo.publicId) oldPublicId = prev;
+    }
 
+    if (!user.name) return jsonError("Name is required", 400);
+
+    await user.save();
+
+    // Best effort: remove the replaced photo from Cloudinary.
+    if (oldPublicId?.startsWith(AVATAR_FOLDER)) {
+      getCloudinary().uploader.destroy(oldPublicId).catch((e) => console.error("Cloudinary destroy failed", e));
+    }
+
+    return Response.json({ message: "Profile updated", user: user.toPrivateJSON() });
+  } catch (err) {
+    const invalid = validationErrorResponse(err);
+    if (invalid) return invalid;
+    console.error(err);
+    return jsonError("Something went wrong", 500);
+  }
 }

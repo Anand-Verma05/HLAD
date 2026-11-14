@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { Portrait } from "@/src/components/shared/Portrait";
 import { SocialIcons } from "@/src/components/shared/SocialIcons";
 import { MemberPortraitCard } from "@/src/components/team/MemberPortraitCard";
 import { SplitText } from "@/src/components/text-effects/SplitText";
-import { alumni, developers, teamGroups, type TeamMember } from "@/src/data/team";
+import { TeamFilters } from "@/src/components/team/TeamFilters";
+import { alumni, developers, teamGroups, type TeamGroup, type TeamMember } from "@/src/data/team";
+import { getTeam } from "@/lib/queries";
+import { byRank, toTeamMember } from "@/src/lib/team";
+import type { PublicMember } from "@/src/types/content";
 
 export const metadata: Metadata = {
   title: "Team — HLAD",
@@ -11,8 +17,43 @@ export const metadata: Metadata = {
     "Meet the people behind HLAD — the core team, the oratory, debating, writing and social media wings, our alumni and the developers who built this site.",
 };
 
-const [core, ...wings] = teamGroups;
-const memberCount = teamGroups.reduce((sum, group) => sum + group.members.length, 0);
+// Group headings and descriptions are Ram's copy from src/data/team.ts; the people in each
+// group now come from the database (owner/admins → core team, everyone else by department).
+type GroupMeta = Omit<TeamGroup, "members">;
+const GROUP_META: Record<string, GroupMeta> = {
+  ...Object.fromEntries(teamGroups.map(({ members: _m, ...meta }) => [meta.id, meta])), // eslint-disable-line @typescript-eslint/no-unused-vars
+  editing: {
+    id: "editing",
+    name: "Editing",
+    nameHindi: "संपादन दल",
+    description: "Every word in its place — editing, proofreading and the club's publications.",
+  },
+  members: {
+    id: "members",
+    name: "Members",
+    nameHindi: "सदस्य",
+    description: "The readers, writers and speakers who fill every HLAD evening.",
+  },
+};
+/** Profile department → wing on this page. */
+const WING_FOR_DEPARTMENT: Record<string, string> = {
+  oratory: "oratory",
+  debating: "debating",
+  writing: "writing",
+  editing: "editing",
+  media: "social-media",
+};
+const GROUP_ORDER = ["core", "oratory", "debating", "writing", "editing", "social-media", "members"];
+
+function buildGroups(members: PublicMember[]): TeamGroup[] {
+  const buckets: Record<string, TeamMember[]> = {};
+  for (const m of [...members].sort(byRank)) {
+    const id =
+      m.role === "owner" || m.role === "admin" ? "core" : WING_FOR_DEPARTMENT[m.department] ?? "members";
+    (buckets[id] ??= []).push(toTeamMember(m));
+  }
+  return GROUP_ORDER.filter((id) => buckets[id]?.length).map((id) => ({ ...GROUP_META[id], members: buckets[id] }));
+}
 
 /** 2020–24 → २०२०–२४ */
 const deva = (text: string | number) => String(text).replace(/\d/g, (d) => "०१२३४५६७८९"[+d]);
@@ -24,15 +65,6 @@ const alumniByBatch = Object.entries(
     return acc;
   }, {}),
 ).sort(([a], [b]) => b.localeCompare(a));
-
-// The contents list in the hero: every section of the page, with how many people are in it.
-const contents = [
-  ...teamGroups.map(({ id, name, nameHindi, members }) => ({ id, name, nameHindi, count: members.length })),
-  ...(alumni.length
-    ? [{ id: "alumni", name: "Alumni", nameHindi: "पूर्व सदस्य", count: alumni.length }]
-    : []),
-  { id: "developers", name: "Developers", nameHindi: "रचनाकार", count: developers.length },
-];
 
 const sectionTitle = "font-hindi-serif text-6xl leading-[1.25] md:text-7xl";
 const link = "text-sm underline decoration-primary underline-offset-4 hover:text-primary";
@@ -51,7 +83,30 @@ function Verse({ member, className }: { member: TeamMember; className: string })
 // The page reads like an anthology: a roll call up front, the core team on a saffron
 // page of their own, one chapter per wing (each member represented by a line of verse),
 // the alumni as a roll of honour, and the developers in the colophon at the back.
-export default function TeamPage() {
+type TeamPageProps = { searchParams: Promise<{ batch?: string; branch?: string; q?: string }> };
+
+export default async function TeamPage({ searchParams }: TeamPageProps) {
+  await connection(); // always fresh from the database
+  const filters = await searchParams;
+  const { members, batches } = (await getTeam(filters).catch(() => ({ members: [], batches: [] }))) as {
+    members: PublicMember[];
+    batches: number[];
+  };
+  const groups = buildGroups(members);
+  const core = groups.find((group) => group.id === "core");
+  const wings = groups.filter((group) => group.id !== "core");
+  const memberCount = members.length;
+  const isFiltered = Boolean(filters.batch || filters.branch || filters.q);
+
+  // The contents list in the hero: every section of the page, with how many people are in it.
+  const contents = [
+    ...groups.map(({ id, name, nameHindi, members }) => ({ id, name, nameHindi, count: members.length })),
+    ...(alumni.length
+      ? [{ id: "alumni", name: "Alumni", nameHindi: "पूर्व सदस्य", count: alumni.length }]
+      : []),
+    { id: "developers", name: "Developers", nameHindi: "रचनाकार", count: developers.length },
+  ];
+
   return (
     <main>
       {/* 1 ── ROLL CALL: the headline, and a contents list that doubles as the page's navigation */}
@@ -68,9 +123,12 @@ export default function TeamPage() {
               />
             </div>
             <p className="mt-6 max-w-md font-body text-lg leading-relaxed text-muted-foreground">
-              {memberCount} members across {teamGroups.length} teams, each with a line of Hindi verse
-              they chose to stand behind.
+              {memberCount} {memberCount === 1 ? "member" : "members"} across {groups.length}{" "}
+              {groups.length === 1 ? "team" : "teams"}, each with a line of Hindi verse they chose to stand behind.
             </p>
+            <Suspense fallback={null}>
+              <TeamFilters batches={batches} />
+            </Suspense>
           </div>
 
           <nav aria-label="On this page">
@@ -100,7 +158,17 @@ export default function TeamPage() {
         </div>
       </section>
 
+      {memberCount === 0 && (
+        <section className="border-t border-border px-6 py-24 text-center md:px-12">
+          <p lang="hi" className="font-hindi-serif text-5xl text-foreground">{isFiltered ? "कोई नहीं मिला" : "जल्द आ रहे हैं"}</p>
+          <p className="mt-4 font-body text-muted-foreground">
+            {isFiltered ? "No members match these filters." : "Our team is being assembled — check back soon."}
+          </p>
+        </section>
+      )}
+
       {/* 2 ── CORE TEAM: a full saffron page; portraits sit in arch frames, alternate ones dropped */}
+      {core && (
       <section
         id={core.id}
         className="scroll-mt-20 overflow-hidden bg-primary px-6 py-20 text-secondary md:px-12 md:py-28"
@@ -147,6 +215,7 @@ export default function TeamPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 3 ── THE WINGS: the wing's name stays put on the left while its members scroll past */}
       {wings.map(({ id, name, nameHindi, description, members }) => (

@@ -8,7 +8,7 @@ import type { TeamMember } from "@/src/data/team";
 
 /**
  * A member's photo filling the card, with name, role and socials pinned to the bottom
- * behind a gradient scrim instead of sitting in a separate text block — the photo does
+ * on a solid name plate instead of sitting in a separate text block — the photo does
  * the work a tiny thumbnail couldn't. Their chosen couplet stays out of the way until
  * the card is hovered (desktop) or tapped (touch).
  * Usage: `<MemberPortraitCard member={member} />`
@@ -37,12 +37,8 @@ export function MemberPortraitCard({ member }: { member: TeamMember }) {
     >
       <Portrait member={member} className="transition-transform duration-500 group-hover:scale-105" />
 
-      {/* Gradient scrim: solid at the bottom edge, fading out by the card's midpoint. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background via-background/80 to-transparent"
-      />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-5">
+      {/* Name plate: a solid band across the bottom of the photo. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 border-t border-border bg-background px-5 py-3">
         <h3 className="font-display text-lg text-foreground">
           {member.name}{" "}
           <span lang="hi" className="ml-1 font-hindi-devanagari text-sm text-primary">
@@ -51,7 +47,7 @@ export function MemberPortraitCard({ member }: { member: TeamMember }) {
         </h3>
         <p className="font-body text-sm text-muted-foreground">{member.role}</p>
         {member.social && (member.social.instagram || member.social.linkedin) && (
-          <div className="pointer-events-auto mt-3 inline-block" onClick={(e) => e.stopPropagation()}>
+          <div className="pointer-events-auto mt-2 inline-block" onClick={(e) => e.stopPropagation()}>
             <SocialIcons member={member} />
           </div>
         )}

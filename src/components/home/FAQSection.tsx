@@ -17,11 +17,6 @@ import { contactDetails } from "@/src/data/navigation";
 export function FAQSection() {
   return (
     <section id="faq" className="section-about section-rule-top py-24 md:py-32 relative overflow-hidden">
-      {/* Corner ambient glows */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="corner-glow corner-glow-tr h-[420px] w-[420px] bg-saffron/[0.08]" />
-        <div className="corner-glow corner-glow-bl h-[340px] w-[340px] bg-gold/[0.055]" />
-      </div>
       {/* Decorative Devanagari background glyphs */}
       <GhostGlyph className="top-0 right-0 font-hindi">क</GhostGlyph>
       <GhostGlyph className="bottom-0 left-0 font-hindi">ह</GhostGlyph>

@@ -26,13 +26,15 @@ export function Portrait({
     );
   }
 
-  const initial = graphemes.segment(member.nameHindi)[Symbol.iterator]().next().value?.segment ?? "";
+  // Members who haven't set a Hindi name yet fall back to their English initial.
+  const initial =
+    graphemes.segment(member.nameHindi || member.name)[Symbol.iterator]().next().value?.segment?.toUpperCase() ?? "";
   return (
     <div
       aria-hidden
       lang="hi"
       className={cn(
-        "flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/25 to-muted font-hindi-devanagari text-primary",
+        "flex h-full w-full items-center justify-center bg-primary/15 font-hindi-devanagari text-primary",
         className,
       )}
       style={{ containerType: "size" }}

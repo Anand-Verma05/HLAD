@@ -7,6 +7,10 @@ import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Menu, X, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "@/src/components/layout/ThemeToggle";
 import { navItems, hrefFor, contactDetails, type NavItem } from "@/src/data/navigation";
+import { AccountMenu, UserAvatar, useLogout } from "@/src/components/layout/AccountMenu";
+import { useAuth } from "@/src/context/AuthContext";
+import { loginUrl } from "@/src/lib/next-path";
+import { isAdminRole } from "@/lib/roles";
 
 // Several of these were <button>s, which the global `button` rule renders at weight 500
 // and centred. As links they need `font-medium` / `text-center` to look the same.
@@ -63,6 +67,8 @@ export function Header() {
   const isScrolled = useIsScrolled();
   const activeSection = useActiveSection(isHome);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user } = useAuth();
+  const handleLogout = useLogout();
 
   /* Lock body scroll while the drawer is open, and close it on Escape. */
   useEffect(() => {
@@ -83,7 +89,7 @@ export function Header() {
   }, [isMobileMenuOpen]);
 
   const isActive = (item: NavItem) =>
-    item.route ? pathname === item.route : isHome && activeSection === item.sectionId;
+    item.route ? pathname === item.route || pathname.startsWith(item.route + "/") : isHome && activeSection === item.sectionId;
 
   // On the home page an anchor-only item scrolls instead of navigating; anywhere
   // else (or with a modifier key) the browser follows the href.
@@ -108,11 +114,11 @@ export function Header() {
         animate={{ y: 0 }}
         transition={{ duration: 0.6 }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? "bg-background/95 backdrop-blur-md shadow-lg" : "bg-transparent"
+          isScrolled ? "bg-background border-b border-border" : "bg-transparent"
         }`}
       >
-        {/* Decorative top border */}
-        <div className="h-1 bg-gradient-to-r from-primary via-saffron-dark to-primary" />
+        {/* Saffron top rule */}
+        <div className="h-1 bg-primary" />
 
         <div className="container mx-auto px-6 md:px-12">
           <div className="flex items-center justify-between h-20">
@@ -124,7 +130,7 @@ export function Header() {
               className="flex items-center gap-3"
             >
               <div className="relative">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-saffron-dark rounded-lg flex items-center justify-center shadow-lg">
+                <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
                   <BookOpen className="w-7 h-7 text-white" />
                 </div>
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full animate-pulse" />
@@ -143,7 +149,7 @@ export function Header() {
             </MotionLink>
 
             {/* Desktop navigation */}
-            <nav className="hidden lg:flex items-center gap-8" aria-label="Main">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-8" aria-label="Main">
               {navItems.map((item) => {
                 const active = isActive(item);
                 return (
@@ -183,14 +189,7 @@ export function Header() {
             <div className="flex items-center gap-4">
               <ThemeToggle />
 
-              <MotionLink
-                href="/register"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="hidden md:flex items-center gap-2 bg-primary hover:bg-saffron-dark text-white px-6 py-3 rounded-lg font-display font-medium transition-all duration-300 shadow-md hover:shadow-lg"
-              >
-                Join Now
-              </MotionLink>
+              <AccountMenu />
 
               <button
                 type="button"
@@ -210,10 +209,6 @@ export function Header() {
           </div>
         </div>
 
-        {/* Decorative divider */}
-        <div className="relative">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        </div>
       </motion.header>
 
       {/* Mobile drawer */}
@@ -225,7 +220,7 @@ export function Header() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
@@ -243,7 +238,7 @@ export function Header() {
               <div className="p-6 border-b border-primary/20 bg-muted">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-primary to-saffron-dark rounded-lg flex items-center justify-center">
+                    <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
                       <BookOpen className="w-6 h-6 text-white" />
                     </div>
                     <div>
@@ -321,20 +316,64 @@ export function Header() {
                   transition={{ duration: 0.3, delay: 0.5 }}
                   className="mt-8 space-y-3"
                 >
-                  <Link
-                    href="/register"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
-                  >
-                    Join HLAD
-                  </Link>
-                  <a
-                    href={`mailto:${contactDetails.email}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
-                  >
-                    Contact Us
-                  </a>
+                  {user ? (
+                    <>
+                      <div className="flex items-center gap-3 rounded-lg bg-muted p-4">
+                        <UserAvatar name={user.name} photo={user.photo} size={40} />
+                        <div className="min-w-0">
+                          <span className="block truncate font-display font-medium text-foreground">{user.name}</span>
+                          <span className="block truncate text-xs font-body text-muted-foreground">{user.email}</span>
+                        </div>
+                      </div>
+                      <Link
+                        href="/profile"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
+                      >
+                        My Profile
+                      </Link>
+                      {isAdminRole(user.role) && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
+                        >
+                          Admin Panel
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}
+                        className="block w-full text-center text-destructive py-3 rounded-lg font-display font-medium transition-colors hover:bg-muted"
+                      >
+                        Log out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href={loginUrl(pathname, "/register")}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
+                      >
+                        Join HLAD
+                      </Link>
+                      <Link
+                        href={loginUrl(pathname)}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
+                      >
+                        Login
+                      </Link>
+                      <a
+                        href={`mailto:${contactDetails.email}`}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full text-center text-muted-foreground py-2 font-body text-sm hover:text-primary"
+                      >
+                        Contact Us
+                      </a>
+                    </>
+                  )}
                 </motion.div>
 
                 <div className="mt-8 pt-8 border-t border-primary/20 text-center">

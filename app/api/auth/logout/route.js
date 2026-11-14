@@ -1,13 +1,7 @@
 import { NextResponse } from "next/server";
-export async function GET(){
-        const response=NextResponse.json({
-            message:"logged out succesfully",
-        },{
-            status:200
-        });
+import { clearAuthCookie } from "@/lib/auth";
 
-       response.cookies.delete("token");
-
-        return response;
-
+// POST (not GET) so links, prefetching or <img> tags can't log people out.
+export async function POST() {
+  return clearAuthCookie(NextResponse.json({ message: "Logged out" }));
 }

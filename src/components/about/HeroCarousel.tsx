@@ -69,7 +69,7 @@ export function HeroCarousel() {
   return (
     <div className="mx-auto w-full max-w-sm">
       <div
-        className="relative overflow-hidden rounded-3xl border border-border shadow-xl"
+        className="relative overflow-hidden rounded-xl border border-border"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
@@ -84,12 +84,8 @@ export function HeroCarousel() {
             {heroHighlights.map((item) => (
               <div key={item.title} className="relative aspect-4/5 min-w-0 shrink-0 grow-0 basis-full">
                 <ImageWithFallback src={item.src} alt={item.alt} className="h-full w-full object-cover" />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-5">
-                  <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                <div className="absolute inset-x-0 bottom-0 bg-black/70 px-5 py-4">
+                  <span className="inline-block rounded-full bg-primary px-3 py-1 text-xs font-medium text-white">
                     {item.tag}
                   </span>
                   <p className="mt-2 font-display text-lg text-white">{item.title}</p>
@@ -103,7 +99,7 @@ export function HeroCarousel() {
           type="button"
           aria-label="Previous highlight"
           onClick={() => emblaApi?.scrollPrev()}
-          className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60 hover:scale-110 active:scale-90"
+          className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/75 hover:scale-110 active:scale-90"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -111,7 +107,7 @@ export function HeroCarousel() {
           type="button"
           aria-label="Next highlight"
           onClick={() => emblaApi?.scrollNext()}
-          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60 hover:scale-110 active:scale-90"
+          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/75 hover:scale-110 active:scale-90"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

@@ -2,7 +2,6 @@
 
 import { motion } from "motion/react";
 import { BookOpen } from "lucide-react";
-import { BreathingOrb } from "@/src/components/background-effects/BreathingOrb";
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
@@ -13,23 +12,8 @@ import { clubStats, whatWeProvide } from "@/src/data/about";
 export function AboutSection() {
   return (
     <section id="about" className="py-24 px-6 md:px-12 bg-background relative overflow-hidden">
-      {/* ── Animated corner atmosphere – breathing ink-wash orbs ── */}
+      {/* ── Ruled-paper atmosphere ── */}
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-        {/* Primary saffron bloom – top-right, slow breath */}
-        <BreathingOrb
-          className="h-[500px] w-[500px] -right-32 -top-32"
-          color="rgba(255,153,51,0.20)"
-          duration={8}
-          delay={0}
-        />
-        {/* Secondary amber – bottom-left, offset phase */}
-        <BreathingOrb
-          className="h-[380px] w-[380px] -left-24 -bottom-24"
-          color="rgba(196,95,24,0.20)"
-          duration={9}
-          delay={2.5}
-        />
-
         {/* Faint ruled-paper lines */}
         {Array.from({ length: 8 }).map((_, i) => (
           <div
@@ -75,9 +59,9 @@ export function AboutSection() {
               <ImageWithFallback
                 src="https://images.unsplash.com/photo-1720701574961-320111f1181c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoaW5kaSUyMGNhbGxpZ3JhcGh5JTIwbWFudXNjcmlwdCUyMGFuY2llbnR8ZW58MXx8fHwxNzcyMDI0MDcwfDA&ixlib=rb-4.1.0&q=80&w=1080"
                 alt="Ancient Hindi manuscripts"
-                className="w-full h-80 object-cover rounded-lg shadow-lg"
+                className="w-full h-80 object-cover rounded-lg"
               />
-              <div className="absolute -bottom-4 -right-4 bg-primary p-4 rounded-lg shadow-xl">
+              <div className="absolute -bottom-4 -right-4 bg-primary p-4 rounded-lg">
                 <p lang="hi" className="text-white text-2xl font-hindi-serif">
                   संस्कृति
                 </p>
@@ -99,7 +83,7 @@ export function AboutSection() {
 
           {/* Right Column */}
           <Reveal x={30} y={0} className="space-y-6">
-            <div className="bg-card p-8 rounded-lg shadow-lg border border-primary/20">
+            <div className="bg-card p-8 rounded-lg border border-border">
               <div className="pb-4 border-primary/10">
                 <h3 className="text-2xl font-display text-foreground">What We Offer</h3>
                 <p lang="hi" className="text-base font-hindi text-saffron mt-0.5">हमारी सेवाएँ</p>
@@ -107,10 +91,10 @@ export function AboutSection() {
 
               <div className="space-y-6">
                 {
-                  whatWeProvide.map(({ icon: Icon, title, hindi, desc, accent }, i) => (
+                  whatWeProvide.map(({ icon: Icon, title, hindi, desc }, i) => (
                     <Reveal key={title} x={16} y={0} delay={0.08 * i} duration={0.45} className="group flex gap-4">
                       <div
-                        className={`flex-shrink-0 w-11 h-11 bg-gradient-to-br ${accent} rounded-lg flex items-center justify-center border border-primary/10 group-hover:scale-105 transition-transform duration-200`}
+                        className="flex-shrink-0 w-11 h-11 bg-primary/10 rounded-lg flex items-center justify-center border border-primary/15 group-hover:bg-primary/15 transition-colors duration-200"
                       >
                         <Icon className="w-5 h-5 text-primary" />
                       </div>
@@ -127,7 +111,7 @@ export function AboutSection() {
             </div>
 
             {/* Animated stats bar */}
-            <div className="bg-secondary text-secondary-foreground rounded-2xl shadow-lg overflow-hidden">
+            <div className="bg-secondary text-secondary-foreground rounded-lg overflow-hidden">
               <div className="grid grid-cols-3 divide-x divide-white/10">
                 {clubStats.map(({ value, suffix, label, hindiLabel }, i) => (
                   <Reveal
@@ -148,7 +132,7 @@ export function AboutSection() {
 
               {/* Progress-bar accent */}
               <motion.div
-                className="h-0.5 bg-gradient-to-r from-saffron/0 via-saffron/60 to-saffron/0"
+                className="h-0.5 origin-left bg-primary"
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true }}

@@ -7,9 +7,10 @@ import { MemberCard } from "@/src/components/home/MemberCard";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { Button } from "@/src/components/ui/button";
-import { coreTeam } from "@/src/data/team";
+import type { TeamMember } from "@/src/data/team";
 
-export function TeamSection() {
+/** Home-page preview: the leadership (from the database), and a link to the full /team page. */
+export function TeamSection({ members }: { members: TeamMember[] }) {
   return (
     <section id="team" className="py-24 px-6 md:px-12 bg-background relative overflow-hidden">
       <GhostGlyph className="top-10 right-10">❀</GhostGlyph>
@@ -22,13 +23,17 @@ export function TeamSection() {
           description="Dedicated individuals preserving and promoting Hindi literature"
         />
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {coreTeam.map((member, index) => (
-            <Reveal key={member.id} delay={index * 0.1} y={30} duration={0.5}>
-              <MemberCard member={member} />
-            </Reveal>
-          ))}
-        </div>
+        {members.length > 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {members.map((member, index) => (
+              <Reveal key={member.id} delay={index * 0.1} y={30} duration={0.5}>
+                <MemberCard member={member} />
+              </Reveal>
+            ))}
+          </div>
+        ) : (
+          <p className="text-center font-body text-muted-foreground">Our team is being assembled — check back soon.</p>
+        )}
 
         <div className="mt-14 text-center">
           <Button asChild variant="ctaOutline" className="group">

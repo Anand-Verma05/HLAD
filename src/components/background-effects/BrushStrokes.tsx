@@ -40,9 +40,8 @@ const INK_DOTS = [
 ];
 
 /**
- * Calligraphy brush strokes that drift gently in the top-right and bottom-left corners,
- * with a faint bloom behind the content. No props — drop it into any
- * `relative overflow-hidden` section, before the content. Under reduced motion the
+ * Calligraphy brush strokes that drift gently in the top-right and bottom-left corners.
+ * No props — drop it into any `relative overflow-hidden` section, before the content. Under reduced motion the
  * strokes stay still.
  */
 export function BrushStrokes() {
@@ -126,14 +125,6 @@ export function BrushStrokes() {
           yRange={[0, 7, -3, 6, 0]}
         />
       </svg>
-
-      {/* Ambient centre bloom */}
-      <motion.div
-        className="absolute left-1/2 top-1/3 h-[300px] w-[500px] -translate-x-1/2 rounded-full blur-[80px]"
-        style={{ background: "rgba(255,153,51,0.04)" }}
-        animate={animated ? { scale: [1, 1.1, 0.95, 1.08, 1] } : undefined}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-      />
     </div>
   );
 }

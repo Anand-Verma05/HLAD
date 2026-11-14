@@ -1,0 +1,86 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { CalendarDays, Images, ShieldAlert, Users } from "lucide-react";
+import { useAuth } from "@/src/context/AuthContext";
+import { canManageEvents, canManageGallery, isAdminRole } from "@/lib/roles";
+import { card, eyebrow, pageShell } from "@/src/components/shared/styles";
+import type { User } from "@/src/lib/api";
+
+const TABS = [
+  { href: "/admin", label: "Members", icon: Users, allowed: isAdminRole },
+  { href: "/admin/gallery", label: "Gallery", icon: Images, allowed: canManageGallery },
+  { href: "/admin/events", label: "Events", icon: CalendarDays, allowed: canManageEvents },
+];
+
+export function AdminTabs() {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  if (!user) return null;
+  return (
+    <nav className="mb-8 flex gap-6 overflow-x-auto border-b border-border" aria-label="Admin sections">
+      {TABS.filter((t) => t.allowed(user.role)).map((t) => {
+        const active = t.href === "/admin" ? pathname === "/admin" : pathname.startsWith(t.href);
+        return (
+          <Link key={t.href} href={t.href}
+            aria-current={active ? "page" : undefined}
+            className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-1 py-3 font-body text-sm font-semibold no-underline transition-colors ${
+              active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}>
+            <t.icon className="h-4 w-4" /> {t.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Page wrapper: redirects logged-out users, blocks roles without access, renders header + tabs. */
+export function AdminShell({ allow, title, subtitle, actions, children }: {
+  allow: (role: User["role"]) => boolean;
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+  children: (user: User) => React.ReactNode;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && !user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [loading, user, router, pathname]);
+
+  if (loading || !user) return <main className={pageShell} />;
+
+  if (!allow(user.role)) {
+    return (
+      <main className={pageShell}>
+        <div className={`${card} mx-auto mt-10 max-w-md p-8 text-center`}>
+          <ShieldAlert className="mx-auto h-10 w-10 text-saffron" />
+          <h1 className="font-display mt-4 text-2xl font-semibold text-charcoal">No access</h1>
+          <p className="font-body mt-2 text-sm text-charcoal-muted">You don&apos;t have permission to manage this section.</p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className={pageShell}>
+      <div className="relative mx-auto max-w-6xl">
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className={eyebrow}>Admin panel</p>
+            <h1 className="font-display mt-2 text-4xl text-foreground md:text-5xl">{title}</h1>
+            {subtitle && <p className="font-body mt-1 text-sm text-charcoal-muted">{subtitle}</p>}
+          </div>
+          {actions}
+        </header>
+        <AdminTabs />
+        {children(user)}
+      </div>
+    </main>
+  );
+}

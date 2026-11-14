@@ -201,36 +201,30 @@ export const whatWeProvide: {
   title: string;
   hindi: string;
   desc: string;
-  /** Tailwind gradient classes for the icon tile. */
-  accent: string;
 }[] = [
   {
     icon: BookOpen,
     title: "Literary Workshops",
     hindi: "साहित्यिक कार्यशालाएँ",
     desc: "Master the art of Hindi poetry and prose with expert guidance.",
-    accent: "from-amber-500/10 to-saffron/5",
   },
   {
     icon: Users,
     title: "Community Events",
     hindi: "सामुदायिक कार्यक्रम",
     desc: "Connect with fellow literature enthusiasts at our regular meetups.",
-    accent: "from-primary/10 to-primary/5",
   },
   {
     icon: Sparkles,
     title: "Poetry Slams",
     hindi: "काव्य प्रतियोगिताएँ",
     desc: "Showcase your talent in our vibrant open-mic sessions.",
-    accent: "from-saffron/10 to-amber-400/5",
   },
   {
     icon: Heart,
     title: "Cultural Preservation",
     hindi: "सांस्कृतिक संरक्षण",
     desc: "Archiving and celebrating the timeless works of Hindi masters.",
-    accent: "from-rose-400/10 to-primary/5",
   },
 ];
 

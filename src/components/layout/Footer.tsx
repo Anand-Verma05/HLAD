@@ -5,8 +5,8 @@ import { footerLinks, contactDetails } from "@/src/data/navigation";
 export function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground relative overflow-hidden">
-      {/* Decorative top border */}
-      <div className="h-1 bg-gradient-to-r from-transparent via-primary to-transparent"></div>
+      {/* Saffron top rule */}
+      <div className="h-1 bg-primary"></div>
 
       <div className="container mx-auto px-6 md:px-12 py-16 relative z-10">
         <div className="grid md:grid-cols-4 gap-12 mb-12">
@@ -153,11 +153,6 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Background decoration */}
-      <div
-        className="absolute bottom-0 right-0 w-64 h-64 rounded-full blur-3xl"
-        style={{ backgroundColor: "var(--primary)", opacity: 0.05 }}
-      ></div>
     </footer>
   );
 }
