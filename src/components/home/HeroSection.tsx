@@ -4,7 +4,8 @@ import { useCallback, useRef } from "react";
 import { motion, useSpring, useTransform } from "motion/react";
 import { RotatingQuote } from "@/src/components/text-effects/RotatingQuote";
 import { HeroInkScene } from "@/src/components/hero/HeroInkScene";
-import { heroQuotes } from "@/src/data/quotes";
+import { heroQuotes } from "@/src/content/quotes";
+import { homeHero } from "@/src/content/home";
 import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
 
 export function HeroSection() {
@@ -69,7 +70,7 @@ export function HeroSection() {
             transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
             onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
           >
-            Scroll
+            {homeHero.scrollHint}
             <span className="flex h-9 w-6 items-start justify-center rounded-full border border-charcoal/25 bg-background p-1">
               <span className="mt-1 block h-1.5 w-1 rounded-full bg-saffron" />
             </span>
@@ -90,14 +91,14 @@ export function HeroSection() {
             variants={{ hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } } }}
             className="font-display text-[clamp(2.8rem,8vw,4.5rem)] font-bold leading-none tracking-tight text-saffron"
           >
-            HLAD
+            {homeHero.title}
           </motion.h1>
 
           <motion.p
             variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } } }}
             className="font-display mx-auto mt-4 max-w-md text-lg font-medium leading-snug text-charcoal md:mx-0 md:text-xl"
           >
-            Hindi Literary and Debating Club
+            {homeHero.subtitle}
           </motion.p>
 
           <motion.div
@@ -116,7 +117,7 @@ export function HeroSection() {
                 href="#events"
                 className="font-body inline-flex items-center gap-2 rounded-[10px] border-2 border-foreground bg-transparent px-7 py-3.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
               >
-                Explore Events
+                {homeHero.button}
               </a>
             </motion.div>
           </motion.div>

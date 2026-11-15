@@ -10,6 +10,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/src/components/shared/theme-provider";
 import { AuthProvider } from "@/src/context/AuthContext";
 import { Toaster } from "@/src/components/ui/sonner";
+import { siteMeta } from "@/src/content/site";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -45,9 +46,8 @@ const fontVariables = [playfair, lora, rozha, tiro, notoDevanagari]
   .join(" ");
 
 export const metadata: Metadata = {
-  title: "HLAD — Hindi Literary and Debating Club",
-  description:
-    "A scholarly community celebrating Hindi language, literature, and culture.",
+  title: siteMeta.title,
+  description: siteMeta.description,
 };
 
 export default function RootLayout({
@@ -57,8 +57,11 @@ export default function RootLayout({
 }) {
   return (
     // next-themes sets `class` and `color-scheme` on <html> before hydration
+    // data-scroll-behavior: globals.css sets smooth scrolling (for in-page links); this tells
+    // Next 16 to switch it off during page-to-page navigation, and silences its dev warning.
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${fontVariables} h-full antialiased`}
     >

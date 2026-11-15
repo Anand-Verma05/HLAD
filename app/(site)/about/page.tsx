@@ -8,17 +8,13 @@ import { LetterMarquee } from "@/src/components/background-effects/LetterMarquee
 import { HeroCarousel } from "@/src/components/about/HeroCarousel";
 import { Typewriter } from "@/src/components/text-effects/Typewriter";
 import { Button } from "@/src/components/ui/button";
-import { activities, wings, benefits, instagram, socialPosts } from "@/src/data/about";
+import { aboutPage, activities, wings, benefits, instagram, socialPosts } from "@/src/content/about";
 
-const DEVANAGARI_BAND = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म";
+// All text on this page lives in src/content/about.ts.
+export const metadata: Metadata = aboutPage.meta;
 
-export const metadata: Metadata = {
-  title: "About — HLAD",
-  description:
-    "Who we are, what we do, and why to join HLAD — the Hindi Literary and Debating Club: oratory, debating, writing and social media teams.",
-};
+const { hero, whatWeDo, ourTeams, whyJoin, instagramSection, callToAction } = aboutPage;
 
-// LAYOUT DRAFT — placement and information only. Colours, effects and polish come later.
 // Sections run in the order a newcomer asks: who → what → which team → why → proof → join.
 export default function AboutPage() {
   return (
@@ -35,31 +31,28 @@ export default function AboutPage() {
           {/* Text */}
           <div className="text-center md:text-left">
             <p className="inline-block rounded-full border border-border bg-card px-4 py-1.5 text-xs uppercase tracking-[0.15em]">
-              Who We Are
+              {hero.eyebrow}
             </p>
 
             <h1 className="mt-6 font-display text-5xl leading-tight text-foreground md:text-7xl">
-              HLAD is <Typewriter words={["Face", "Voice"]} className="text-primary" />
+              {hero.headlineStart} <Typewriter words={hero.typewriterWords} className="text-primary" />
             </h1>
 
             <p
               className="animate-fade-up mx-auto mt-6 max-w-xl font-body text-lg leading-relaxed text-foreground/80 md:mx-0"
               style={{ animationDelay: "0.6s" }}
             >
-              Founded in 2020, the Hindi Literary and Debating Club (HLAD) is the official
-              cultural club of NIT Kurukshetra (NIT KKR) — born from a passionate vision to
-              create a vibrant literary community that celebrates the richness of Hindi
-              language and culture.
+              {hero.story}
             </p>
             <div
               className="animate-fade-up mt-8 flex flex-wrap justify-center gap-4 md:justify-start"
               style={{ animationDelay: "0.9s" }}
             >
               <Button asChild variant="cta">
-                <Link href="/register">Join HLAD</Link>
+                <Link href="/register">{hero.primaryButton}</Link>
               </Button>
               <Button asChild variant="ctaOutline">
-                <a href="#what-we-do">See what we do</a>
+                <a href="#what-we-do">{hero.secondaryButton}</a>
               </Button>
             </div>
           </div>
@@ -67,15 +60,15 @@ export default function AboutPage() {
           <HeroCarousel />
         </div>
 
-        <LetterMarquee text={DEVANAGARI_BAND} className="mx-auto mt-12 max-w-7xl" />
+        <LetterMarquee text={aboutPage.letterBand} className="mx-auto mt-12 max-w-7xl" />
       </section>
 
       {/* 2 ── WHAT WE DO: 3 × 2 grid of six activity cards (1 column on phones) */}
       <section id="what-we-do" className="bg-background px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
-            title="What We Do"
-            description="A rich calendar of activities designed to nurture every dimension of literary talent"
+            title={whatWeDo.title}
+            description={whatWeDo.description}
             spacing="md"
           />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -107,8 +100,8 @@ export default function AboutPage() {
       <section className="bg-muted px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
-            title="Our Teams"
-            description="हमारी टीमें — Four pillars, one vision"
+            title={ourTeams.title}
+            description={ourTeams.description}
             descriptionLang="hi"
             spacing="md"
           />
@@ -145,8 +138,7 @@ export default function AboutPage() {
             ))}
           </div>
           <p className="mx-auto mt-10 max-w-3xl text-center font-body text-sm text-muted-foreground">
-            When you join HLAD, you choose a team that matches your passion. Each team is guided by
-            senior members and participates in inter-college events.
+            {ourTeams.footnote}
           </p>
         </div>
       </section>
@@ -155,8 +147,8 @@ export default function AboutPage() {
       <section className="bg-background px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
-            title="Why Join HLAD?"
-            description="Transform your literary journey with a community that challenges and celebrates you"
+            title={whyJoin.title}
+            description={whyJoin.description}
             spacing="md"
           />
           <div className="grid gap-8 md:grid-cols-3">
@@ -191,8 +183,8 @@ export default function AboutPage() {
       <section className="bg-background px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-3xl">
           <SectionHeader
-            title="Follow Our Story"
-            description="Glimpses from our events, workshops, and everyday literary life"
+            title={instagramSection.title}
+            description={instagramSection.description}
             spacing="sm"
           />
           <Reveal
@@ -201,15 +193,15 @@ export default function AboutPage() {
           >
             <div>
               <p className="font-display text-2xl text-foreground">{instagram.followers}</p>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Followers</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">{instagramSection.followersLabel}</p>
             </div>
             <div>
               <p className="font-display text-2xl text-foreground">{instagram.posts}</p>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Posts</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">{instagramSection.postsLabel}</p>
             </div>
             <div>
               <p className="font-body text-base text-primary">@{instagram.handle}</p>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Handle</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">{instagramSection.handleLabel}</p>
             </div>
           </Reveal>
           <div className="grid grid-cols-3 gap-2 md:gap-3">
@@ -219,7 +211,7 @@ export default function AboutPage() {
                   href={post.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${post.isReel ? "Reel" : "Post"} on Instagram: ${post.caption}`}
+                  aria-label={`${post.isReel ? instagramSection.reelLabel : instagramSection.postLabel} on Instagram: ${post.caption}`}
                   className="group relative block aspect-square overflow-hidden rounded-lg bg-muted active:scale-95"
                 >
                   <ImageWithFallback
@@ -245,7 +237,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg bg-secondary px-8 py-3 font-display text-secondary-foreground transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95"
             >
-              Follow @{instagram.handle} on Instagram
+              {instagramSection.followButton(instagram.handle)}
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
@@ -255,20 +247,19 @@ export default function AboutPage() {
       {/* 6 ── CALL TO ACTION */}
       <section className="bg-muted px-6 py-20 md:px-12 md:py-28">
         <Reveal className="mx-auto max-w-3xl rounded-3xl border border-border bg-card p-10 text-center md:p-14">
-          <h2 className="font-display text-4xl text-foreground md:text-5xl">Ready to find your voice?</h2>
+          <h2 className="font-display text-4xl text-foreground md:text-5xl">{callToAction.title}</h2>
           <p className="mx-auto mt-4 max-w-xl font-body text-lg text-muted-foreground">
-            No experience needed and no fluency required — just curiosity. Join a community that
-            celebrates every word.
+            {callToAction.text}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <Button asChild variant="cta" className="group">
               <Link href="/register">
-                Join HLAD
+                {callToAction.primaryButton}
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </Button>
             <Button asChild variant="ctaOutline">
-              <Link href="/#events">Explore Events</Link>
+              <Link href="/events">{callToAction.secondaryButton}</Link>
             </Button>
           </div>
         </Reveal>

@@ -6,7 +6,7 @@ import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { CountUp } from "@/src/components/text-effects/CountUp";
-import { clubStats, whatWeProvide } from "@/src/data/about";
+import { clubStats, homeAbout, whatWeProvide } from "@/src/content/home";
 
 /* ─── Main Component ────────────────────────────────────────────── */
 export function AboutSection() {
@@ -46,9 +46,9 @@ export function AboutSection() {
       <div className="container mx-auto max-w-7xl relative z-30">
         <SectionHeader
           icon={BookOpen}
-          title="About HLAD"
-          accent="HLAD"
-          description="Where tradition meets contemporary expression"
+          title={homeAbout.title}
+          accent={homeAbout.titleAccent}
+          description={homeAbout.description}
         />
 
         {/* Two Column Layout */}
@@ -57,27 +57,26 @@ export function AboutSection() {
           <Reveal x={-30} y={0} className="space-y-6">
             <div className="relative">
               <ImageWithFallback
-                src="https://images.unsplash.com/photo-1720701574961-320111f1181c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoaW5kaSUyMGNhbGxpZ3JhcGh5JTIwbWFudXNjcmlwdCUyMGFuY2llbnR8ZW58MXx8fHwxNzcyMDI0MDcwfDA&ixlib=rb-4.1.0&q=80&w=1080"
-                alt="Ancient Hindi manuscripts"
+                src={homeAbout.image.src}
+                alt={homeAbout.image.alt}
                 className="w-full h-80 object-cover rounded-lg"
               />
               <div className="absolute -bottom-4 -right-4 bg-primary p-4 rounded-lg">
                 <p lang="hi" className="text-white text-2xl font-hindi-serif">
-                  संस्कृति
+                  {homeAbout.imageBadge}
                 </p>
               </div>
             </div>
 
             <div className="bg-muted p-8 rounded-lg border-l-4 border-primary">
               <h3 className="text-2xl font-display text-foreground mb-4">
-                Our Heritage
+                {homeAbout.heritageTitle}
               </h3>
-              <p className="text-foreground/80 font-body leading-relaxed mb-4">
-                Founded in 2020, HLAD has been a beacon for Hindi literature enthusiasts. We celebrate the rich tapestry of Hindi literary tradition while embracing contemporary voices and experimental forms.
-              </p>
-              <p className="text-foreground/80 font-body leading-relaxed">
-                Our mission is to preserve, promote, and evolve the beautiful Hindi language through poetry, prose, and passionate discourse.
-              </p>
+              {homeAbout.heritageParagraphs.map((paragraph, i) => (
+                <p key={i} className="text-foreground/80 font-body leading-relaxed mb-4 last:mb-0">
+                  {paragraph}
+                </p>
+              ))}
             </div>
           </Reveal>
 
@@ -85,8 +84,8 @@ export function AboutSection() {
           <Reveal x={30} y={0} className="space-y-6">
             <div className="bg-card p-8 rounded-lg border border-border">
               <div className="pb-4 border-primary/10">
-                <h3 className="text-2xl font-display text-foreground">What We Offer</h3>
-                <p lang="hi" className="text-base font-hindi text-saffron mt-0.5">हमारी सेवाएँ</p>
+                <h3 className="text-2xl font-display text-foreground">{homeAbout.offerTitle}</h3>
+                <p lang="hi" className="text-base font-hindi text-saffron mt-0.5">{homeAbout.offerTitleHindi}</p>
               </div>
 
               <div className="space-y-6">

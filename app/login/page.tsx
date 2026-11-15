@@ -9,7 +9,9 @@ import { safeNext } from "@/src/lib/next-path";
 import { AuthDivider, GoogleSignInButton } from "@/src/components/auth/GoogleSignInButton";
 import { AuthFrame } from "@/src/components/auth/AuthFrame";
 import { btnPrimary, input, label } from "@/src/components/shared/styles";
+import { loginPage as t } from "@/src/content/auth";
 
+// All text on this page lives in src/content/auth.ts.
 export default function LoginPage() {
   const router = useRouter();
   const { setUser } = useAuth();
@@ -28,7 +30,7 @@ export default function LoginPage() {
         body: { email, password },
       });
       setUser(user);
-      toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
+      toast.success(t.welcomeToast(user.name.split(" ")[0]));
       router.replace(safeNext("/"));
       router.refresh();
     } catch (err) {
@@ -39,21 +41,21 @@ export default function LoginPage() {
 
   return (
     <AuthFrame
-      word="पुनः स्वागत"
-      verse={"करत करत अभ्यास के, जड़मति होत सुजान।\nरसरी आवत जात ते, सिल पर परत निसान॥"}
-      poet="वृंद"
-      title="Welcome back"
-      subtitle="Sign in to your HLAD account."
+      word={t.panelWord}
+      verse={t.panelVerse}
+      poet={t.panelPoet}
+      title={t.title}
+      subtitle={t.subtitle}
       footer={
         <>
-          Don&apos;t have an account?{" "}
+          {t.noAccount}{" "}
           <Link
             href="/register"
             // keep ?next= so new users also land back where they started
             onClick={(e) => { e.preventDefault(); router.push(`/register${window.location.search}`); }}
             className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
           >
-            Create one
+            {t.registerLink}
           </Link>
         </>
       }
@@ -63,15 +65,15 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <label className={label} htmlFor="email">Email address</label>
+          <label className={label} htmlFor="email">{t.emailLabel}</label>
           <input id="email" type="email" required autoComplete="email" value={email}
-            onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={input} />
+            onChange={(e) => setEmail(e.target.value)} placeholder={t.emailPlaceholder} className={input} />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className={label} htmlFor="password">Password</label>
+          <label className={label} htmlFor="password">{t.passwordLabel}</label>
           <input id="password" type="password" required autoComplete="current-password" value={password}
-            onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className={input} />
+            onChange={(e) => setPassword(e.target.value)} placeholder={t.passwordPlaceholder} className={input} />
         </div>
 
         {error && (
@@ -81,7 +83,7 @@ export default function LoginPage() {
         )}
 
         <button type="submit" disabled={loading} className={`${btnPrimary} mt-1 w-full`}>
-          {loading ? "Signing in…" : "Sign in"}
+          {loading ? t.submitting : t.submit}
         </button>
       </form>
     </AuthFrame>

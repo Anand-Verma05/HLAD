@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { api, type User } from "@/src/lib/api";
 import { useAuth } from "@/src/context/AuthContext";
 import { safeNext } from "@/src/lib/next-path";
+import { authFrame, googleSignIn as t } from "@/src/content/auth";
 
 type GoogleId = {
   initialize: (cfg: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; auto_select?: boolean }) => void;
@@ -45,7 +46,8 @@ export function GoogleSignInButton({ text = "continue_with" }: { text?: "signin_
         body: { credential },
       });
       setUser(user);
-      toast.success(created ? `Welcome to HLAD, ${user.name.split(" ")[0]}!` : `Welcome back, ${user.name.split(" ")[0]}!`);
+      const firstName = user.name.split(" ")[0];
+      toast.success(created ? t.welcomeNewToast(firstName) : t.welcomeBackToast(firstName));
       // New accounts complete their profile first, unless they were heading somewhere specific.
       router.replace(safeNext(created ? "/profile" : "/"));
       router.refresh();
@@ -78,7 +80,7 @@ export function GoogleSignInButton({ text = "continue_with" }: { text?: "signin_
     });
   }, [scriptReady, resolvedTheme, text]);
 
-  const label = text === "signup_with" ? "Sign up with Google" : text === "signin_with" ? "Sign in with Google" : "Continue with Google";
+  const label = text === "signup_with" ? t.signUp : text === "signin_with" ? t.signIn : t.continue;
 
   // Not configured yet: still show the option, and explain what's missing when clicked.
   if (!CLIENT_ID) {
@@ -86,9 +88,7 @@ export function GoogleSignInButton({ text = "continue_with" }: { text?: "signin_
       <GoogleLookalikeButton
         label={label}
         onClick={() =>
-          toast.error("Google sign-in isn't set up yet", {
-            description: "Add NEXT_PUBLIC_GOOGLE_CLIENT_ID to .env and restart the server.",
-          })
+          toast.error(t.notSetUpTitle, { description: t.notSetUpText })
         }
       />
     );
@@ -103,7 +103,7 @@ export function GoogleSignInButton({ text = "continue_with" }: { text?: "signin_
         <div ref={box} className={`flex w-full justify-center ${scriptReady ? "min-h-[44px]" : "h-0 overflow-hidden"} ${busy ? "pointer-events-none opacity-40" : ""}`} />
         {busy && (
           <div className="absolute inset-0 flex items-center justify-center gap-2 font-body text-sm text-charcoal">
-            <Loader2 className="h-4 w-4 animate-spin" /> Signing you in…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t.signingIn}
           </div>
         )}
       </div>
@@ -136,7 +136,7 @@ export function AuthDivider() {
   return (
     <div className="my-6 flex items-center gap-3" aria-hidden>
       <div className="h-px flex-1 bg-charcoal/10" />
-      <span className="font-body text-xs text-charcoal-muted">या / or</span>
+      <span className="font-body text-xs text-charcoal-muted">{authFrame.divider}</span>
       <div className="h-px flex-1 bg-charcoal/10" />
     </div>
   );

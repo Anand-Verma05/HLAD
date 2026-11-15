@@ -9,6 +9,7 @@ import { EventCover } from "@/src/components/shared/EventCover";
 import type { EventItem } from "@/src/types/content";
 import { api, uploadImage, type UploadedImage } from "@/src/lib/api";
 import { canManageEvents } from "@/lib/roles";
+import { adminPanel } from "@/src/content/account";
 import { EVENT_CATEGORIES, categoryInfo } from "@/lib/event-options";
 import { btnGhost, btnPrimary, card, input, label, select } from "@/src/components/shared/styles";
 
@@ -30,8 +31,8 @@ export default function AdminEventsPage() {
   return (
     <AdminShell
       allow={canManageEvents}
-      title="Events"
-      subtitle="Add, edit, reorder or hide the club's events. Featured events appear on the home page."
+      title={adminPanel.events.title}
+      subtitle={adminPanel.events.subtitle}
       actions={
         <button type="button" className={btnPrimary}
           onClick={() => setEditing(emptyDraft(((events?.at(-1)?.order ?? 0) as number) + 10))}>

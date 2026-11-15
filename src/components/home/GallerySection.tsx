@@ -6,7 +6,8 @@ import { BrushStrokes } from '@/src/components/background-effects/BrushStrokes'
 import { Reveal } from '@/src/components/shared/Reveal'
 import { SectionHeader } from '@/src/components/shared/SectionHeader'
 import { Button } from '@/src/components/ui/button'
-import { galleryItems } from '@/src/data/gallery'
+import { galleryItems } from '@/src/content/gallery'
+import { homeGallery } from '@/src/content/home'
 import { sizedUrl } from '@/src/lib/api'
 import type { AlbumSummary } from '@/src/types/content'
 
@@ -15,7 +16,7 @@ const HEIGHTS = galleryItems.map((it) => it.height)
 
 /**
  * Album folders from the database when there are any (cover photo + title, linking to the
- * album); otherwise the static collage from src/data/gallery.ts.
+ * album); otherwise the static collage from src/content/gallery.ts. Text: src/content/home.ts.
  */
 export function GallerySection({ albums = [] }: { albums?: AlbumSummary[] }) {
   const tiles = albums.length
@@ -37,9 +38,9 @@ export function GallerySection({ albums = [] }: { albums?: AlbumSummary[] }) {
       <div className="mx-auto max-w-6xl px-4 md:px-6 relative z-10">
         <SectionHeader
           icon={Images}
-          eyebrow="Visual archive"
-          title="Gallery"
-          description="Masonry collage of evenings, artefacts, and textures from our literary life together."
+          eyebrow={homeGallery.eyebrow}
+          title={homeGallery.title}
+          description={homeGallery.description}
         />
 
         <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
@@ -61,7 +62,7 @@ export function GallerySection({ albums = [] }: { albums?: AlbumSummary[] }) {
                   />
                   {it.count != null && (
                     <span className="font-body absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white">
-                      {it.count} photos
+                      {homeGallery.photoCount(it.count)}
                     </span>
                   )}
                   {/* Solid caption band (black, not `charcoal`, which flips light in dark mode) */}
@@ -87,7 +88,7 @@ export function GallerySection({ albums = [] }: { albums?: AlbumSummary[] }) {
         <div className="mt-12 text-center">
           <Button asChild variant="ctaOutline" className="group">
             <Link href="/gallery">
-              Open the gallery
+              {homeGallery.button}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </Button>

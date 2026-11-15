@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
-import type { Quote } from "@/src/data/quotes";
+import type { Quote } from "@/src/content/quotes";
 import { SplitText } from "./SplitText";
 
 type RotatingQuoteProps = {

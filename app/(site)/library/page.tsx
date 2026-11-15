@@ -40,7 +40,11 @@ import {
   UserResponse,
   OwnerInfo,
 } from '@/src/types/library';
+import { libraryPage } from '@/src/content/library';
 
+const { tabs, offline } = libraryPage;
+
+// The page's headings, tabs and notices live in src/content/library.ts.
 export default function LibraryPage() {
   const { user: authUser } = useAuth();
   // Browsing the catalog is public; borrowing/sharing and personal dashboards need a login.
@@ -225,10 +229,10 @@ export default function LibraryPage() {
         {serviceOffline && (
           <Alert variant="destructive" className="rounded-xl border-red-500/30 bg-red-500/10 dark:bg-red-950/40 text-red-700 dark:text-red-300">
             <ShieldAlert className="h-5 w-5" />
-            <AlertTitle className="font-display font-bold">Library Service Temporarily Offline</AlertTitle>
+            <AlertTitle className="font-display font-bold">{offline.title}</AlertTitle>
             <AlertDescription className="flex items-center justify-between text-xs mt-1">
               <span>
-                The community bookshelf is currently unreachable. Please check your connection or retry in a moment.
+                {offline.text}
               </span>
               <Button
                 size="sm"
@@ -238,7 +242,7 @@ export default function LibraryPage() {
                 className="ml-4 rounded-xl text-xs border-red-500/30 hover:bg-red-500/20"
               >
                 <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                Retry Connection
+                {offline.retry}
               </Button>
             </AlertDescription>
           </Alert>
@@ -267,7 +271,7 @@ export default function LibraryPage() {
                 className="relative h-auto flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-3 font-body text-sm font-semibold text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:text-muted-foreground dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
               >
                 <BookOpen className="mr-2 h-4 w-4" />
-                Explore Books <span className="ml-1.5 font-hindi text-[11px] opacity-75">| पुस्तक सूची</span>
+                {tabs.catalog.label} <span lang="hi" className="ml-1.5 font-hindi text-[11px] opacity-75">| {tabs.catalog.hi}</span>
               </TabsTrigger>
 
               {loggedIn && (<>
@@ -276,7 +280,7 @@ export default function LibraryPage() {
                 className="relative h-auto flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-3 font-body text-sm font-semibold text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:text-muted-foreground dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
               >
                 <UserCheck className="mr-2 h-4 w-4" />
-                My Reading List <span className="ml-1.5 font-hindi text-[11px] opacity-75">| पढ़ रहा हूँ</span>
+                {tabs.borrowed.label} <span lang="hi" className="ml-1.5 font-hindi text-[11px] opacity-75">| {tabs.borrowed.hi}</span>
                 {activeLoans.length > 0 && (
                   <Badge className="ml-2 bg-saffron text-white text-[10px] px-1.5 py-0 h-4">
                     {activeLoans.length}
@@ -289,7 +293,7 @@ export default function LibraryPage() {
                 className="relative h-auto flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-3 font-body text-sm font-semibold text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:text-muted-foreground dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
               >
                 <Inbox className="mr-2 h-4 w-4" />
-                My Shared Books & Requests <span className="ml-1.5 font-hindi text-[11px] opacity-75">| मेरी साझा शेल्फ़</span>
+                {tabs.owner.label} <span lang="hi" className="ml-1.5 font-hindi text-[11px] opacity-75">| {tabs.owner.hi}</span>
                 {pendingOwnerReqCount > 0 && (
                   <Badge className="ml-2 bg-amber-600 text-white text-[10px] px-1.5 py-0 h-4 animate-pulse">
                     {pendingOwnerReqCount}
@@ -299,7 +303,7 @@ export default function LibraryPage() {
               </>)}
             </TabsList>
 
-            <p className="pb-3 font-body text-xs text-muted-foreground">Community book sharing for HLAD members</p>
+            <p className="pb-3 font-body text-xs text-muted-foreground">{tabs.note}</p>
           </div>
 
           {/* Tab 1: Book Catalog */}
@@ -308,7 +312,7 @@ export default function LibraryPage() {
               books={books}
               ownersMap={ownersMap}
               currentUserId={user?.id}
-              onRequestBorrow={(book) => requireLogin("Log in to borrow books") && setSelectedBorrowBook(book)}
+              onRequestBorrow={(book) => requireLogin(libraryPage.loginToBorrow) && setSelectedBorrowBook(book)}
               onOpenAddBook={loggedIn ? () => setIsAddBookOpen(true) : undefined}
               onUpdateBookCover={handleUpdateBookCover}
               onDeleteBook={handleDeleteBook}

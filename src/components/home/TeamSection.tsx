@@ -7,7 +7,8 @@ import { MemberCard } from "@/src/components/home/MemberCard";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { Button } from "@/src/components/ui/button";
-import type { TeamMember } from "@/src/data/team";
+import type { TeamMember } from "@/src/content/team";
+import { homeTeam } from "@/src/content/home";
 
 /** Home-page preview: the leadership (from the database), and a link to the full /team page. */
 export function TeamSection({ members }: { members: TeamMember[] }) {
@@ -19,8 +20,8 @@ export function TeamSection({ members }: { members: TeamMember[] }) {
       <div className="container mx-auto max-w-7xl relative z-10">
         <SectionHeader
           icon={Users}
-          title="Meet Our Team"
-          description="Dedicated individuals preserving and promoting Hindi literature"
+          title={homeTeam.title}
+          description={homeTeam.description}
         />
 
         {members.length > 0 ? (
@@ -32,13 +33,13 @@ export function TeamSection({ members }: { members: TeamMember[] }) {
             ))}
           </div>
         ) : (
-          <p className="text-center font-body text-muted-foreground">Our team is being assembled — check back soon.</p>
+          <p className="text-center font-body text-muted-foreground">{homeTeam.empty}</p>
         )}
 
         <div className="mt-14 text-center">
           <Button asChild variant="ctaOutline" className="group">
             <Link href="/team">
-              Meet the full team
+              {homeTeam.button}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </Button>

@@ -1,3 +1,7 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// QUOTES — the Hindi lines that rotate in the card on the home-page hero.
+// ─────────────────────────────────────────────────────────────────────────────
+
 /** A Hindi line with its English translation, shown by `text-effects/RotatingQuote`. */
 export type Quote = {
   hindi: string;

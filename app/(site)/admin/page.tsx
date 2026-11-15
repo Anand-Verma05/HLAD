@@ -11,6 +11,7 @@ import { api, type User } from "@/src/lib/api";
 import { ROLES, ROLE_LABELS, ROLE_RANK, assignableRoles, isAdminRole } from "@/lib/roles";
 import { branchLabel, departmentLabel } from "@/lib/profile-options";
 import { card, eyebrow, input, pageShell, roleBadge } from "@/src/components/shared/styles";
+import { adminPanel } from "@/src/content/account";
 
 type Role = User["role"];
 
@@ -88,8 +89,8 @@ export default function AdminPage() {
       <main className={pageShell}>
         <div className={`${card} mx-auto mt-10 max-w-md p-8 text-center`}>
           <ShieldAlert className="mx-auto h-10 w-10 text-saffron" />
-          <h1 className="font-display mt-4 text-2xl font-semibold text-charcoal">Admins only</h1>
-          <p className="font-body mt-2 text-sm text-charcoal-muted">This page is only available to club admins.</p>
+          <h1 className="font-display mt-4 text-2xl font-semibold text-charcoal">{adminPanel.adminsOnly.title}</h1>
+          <p className="font-body mt-2 text-sm text-charcoal-muted">{adminPanel.adminsOnly.text}</p>
         </div>
       </main>
     );
@@ -100,12 +101,10 @@ export default function AdminPage() {
       <div className="relative mx-auto max-w-6xl">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className={eyebrow}>Admin panel</p>
-            <h1 className="font-display mt-2 text-4xl text-foreground md:text-5xl">Manage members</h1>
+            <p className={eyebrow}>{adminPanel.eyebrow}</p>
+            <h1 className="font-display mt-2 text-4xl text-foreground md:text-5xl">{adminPanel.members.title}</h1>
             <p className="font-body mt-1 text-sm text-charcoal-muted">
-              {me.role === "owner"
-                ? "As owner you can promote or demote anyone to User, Member or Admin."
-                : "As admin you can move users and members between User and Member."}
+              {me.role === "owner" ? adminPanel.members.ownerHelp : adminPanel.members.adminHelp}
             </p>
           </div>
         </header>

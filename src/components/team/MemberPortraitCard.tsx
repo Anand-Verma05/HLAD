@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Portrait } from "@/src/components/shared/Portrait";
 import { SocialIcons } from "@/src/components/shared/SocialIcons";
 import { cn } from "@/src/components/ui/utils";
-import type { TeamMember } from "@/src/data/team";
+import type { TeamMember } from "@/src/content/team";
 
 /**
  * A member's photo filling the card, with name, role and socials pinned to the bottom

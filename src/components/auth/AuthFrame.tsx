@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen } from "lucide-react";
+import { authFrame } from "@/src/content/auth";
+import { club } from "@/src/content/site";
 
 /**
  * The page frame shared by /login and /register: a saffron page on the left carrying one
@@ -33,12 +35,12 @@ export function AuthFrame({
         <Link
           href="/"
           className="inline-flex w-fit items-center gap-3 font-display text-xl text-secondary no-underline"
-          aria-label="HLAD — home"
+          aria-label={authFrame.homeLinkLabel}
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
             <BookOpen className="h-5 w-5" />
           </span>
-          HLAD
+          {club.short}
         </Link>
 
         <div className="mt-10 lg:mt-0">
@@ -55,7 +57,7 @@ export function AuthFrame({
         </div>
 
         <p className="mt-10 hidden font-body text-sm text-secondary/80 lg:block">
-          Hindi Literary and Debating Club · NIT Kurukshetra
+          {authFrame.panelFooter}
         </p>
       </section>
 
@@ -65,7 +67,7 @@ export function AuthFrame({
             href="/"
             className="mb-10 inline-flex items-center gap-1.5 font-body text-sm text-muted-foreground no-underline transition-colors hover:text-primary"
           >
-            <ArrowLeft className="h-4 w-4" /> Back to site
+            <ArrowLeft className="h-4 w-4" /> {authFrame.backToSite}
           </Link>
 
           <h1 className="font-display text-4xl text-foreground">{title}</h1>

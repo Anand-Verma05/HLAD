@@ -4,6 +4,9 @@ import React from 'react';
 import { PlusCircle, ShieldCheck, RefreshCw } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
+import { libraryPage } from '@/src/content/library';
+
+const { header: text, stats: statLabels } = libraryPage;
 
 interface LibraryHeaderProps {
   totalBooks: number;
@@ -34,12 +37,12 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
   isRefreshing = false,
 }) => {
   const stats = [
-    { value: totalBooks, label: "Books on the shelf", tone: "text-foreground" },
-    { value: availableBooks, label: "Available now", tone: "text-emerald-700 dark:text-emerald-400" },
+    { value: totalBooks, label: statLabels.total, tone: "text-foreground" },
+    { value: availableBooks, label: statLabels.available, tone: "text-emerald-700 dark:text-emerald-400" },
     ...(showPersonal
       ? [
-          { value: activeBorrowedCount, label: "Currently reading", tone: "text-primary" },
-          { value: activeLentCount, label: "Books I've shared", tone: "text-foreground" },
+          { value: activeBorrowedCount, label: statLabels.reading, tone: "text-primary" },
+          { value: activeLentCount, label: statLabels.shared, tone: "text-foreground" },
         ]
       : []),
   ];
@@ -51,16 +54,15 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
       <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <h1 lang="hi" className="font-hindi-serif text-[clamp(3.5rem,11vw,7.5rem)] leading-[1.2] text-foreground">
-            पुस्तकालय
+            {text.titleHindi}
           </h1>
-          <p className="mt-2 font-display text-2xl italic text-foreground/70">HLAD Book Exchange</p>
+          <p className="mt-2 font-display text-2xl italic text-foreground/70">{text.title}</p>
           <p className="mt-4 max-w-lg font-body text-lg leading-relaxed text-muted-foreground">
-            Discover, borrow and share Hindi literature, poetry, academic books and rare classics with
-            fellow HLAD members.
+            {text.description}
           </p>
           {userTrustScore !== null && userTrustScore !== undefined && (
             <Badge variant="outline" className="mt-5 border-primary/40 text-saffron-deep dark:text-primary">
-              <ShieldCheck className="mr-1 h-3.5 w-3.5" /> Member standing: {userTrustScore >= 80 ? 'Good' : 'Active'} ({userTrustScore})
+              <ShieldCheck className="mr-1 h-3.5 w-3.5" /> {text.standing(userTrustScore)}
             </Badge>
           )}
         </div>
@@ -69,11 +71,11 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
           {onOpenAddBook ? (
             <Button onClick={onOpenAddBook} variant="cta">
               <PlusCircle className="h-5 w-5" />
-              Share a book
+              {text.shareButton}
             </Button>
           ) : loginHref ? (
             <Button asChild variant="ctaOutline">
-              <a href={loginHref}>Log in to borrow &amp; share</a>
+              <a href={loginHref}>{text.loginButton}</a>
             </Button>
           ) : null}
 
@@ -85,7 +87,7 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
             className="text-xs text-muted-foreground hover:text-primary"
           >
             <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            Refresh bookshelf
+            {text.refreshButton}
           </Button>
         </div>
       </div>

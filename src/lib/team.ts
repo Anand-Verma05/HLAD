@@ -1,4 +1,4 @@
-import type { TeamMember } from "@/src/data/team";
+import type { TeamMember } from "@/src/content/team";
 import type { PublicMember } from "@/src/types/content";
 import { ROLE_LABELS } from "@/lib/roles";
 import { avatarUrl } from "@/src/lib/api";

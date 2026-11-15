@@ -1,4 +1,4 @@
-import type { TeamMember } from "@/src/data/team";
+import { teamPage, type TeamMember } from "@/src/content/team";
 import { cn } from "@/src/components/ui/utils";
 
 // lucide-react has no brand icons, so Instagram and LinkedIn are drawn here.
@@ -47,12 +47,12 @@ export function SocialIcons({ member, tone = "default", className }: SocialIcons
   return (
     <div className={cn("flex gap-2", className)}>
       {social.instagram && (
-        <a href={social.instagram} className={iconLink} aria-label={`${member.name} on Instagram`}>
+        <a href={social.instagram} className={iconLink} aria-label={teamPage.socialLabel.instagram(member.name)}>
           <InstagramIcon />
         </a>
       )}
       {social.linkedin && (
-        <a href={social.linkedin} className={iconLink} aria-label={`${member.name} on LinkedIn`}>
+        <a href={social.linkedin} className={iconLink} aria-label={teamPage.socialLabel.linkedin(member.name)}>
           <LinkedInIcon />
         </a>
       )}

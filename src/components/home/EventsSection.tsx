@@ -9,6 +9,7 @@ import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { Button } from "@/src/components/ui/button";
 import type { EventItem } from "@/src/types/content";
+import { homeEvents } from "@/src/content/home";
 
 export function EventsSection({ events }: { events: EventItem[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -30,12 +31,12 @@ export function EventsSection({ events }: { events: EventItem[] }) {
       <div className="container mx-auto max-w-7xl relative z-10">
         <SectionHeader
           icon={Calendar}
-          title="Recent Updates & Events"
-          description="Join us in celebrating the art of Hindi literature"
+          title={homeEvents.title}
+          description={homeEvents.description}
         />
 
         {events.length === 0 ? (
-          <p className="text-center font-body text-muted-foreground">Events will be announced soon.</p>
+          <p className="text-center font-body text-muted-foreground">{homeEvents.empty}</p>
         ) : (
           /* Horizontal Scrolling Cards */
           <div className="relative">
@@ -43,14 +44,14 @@ export function EventsSection({ events }: { events: EventItem[] }) {
             <button
               onClick={() => scroll('left')}
               className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-card border border-border hover:border-primary hover:text-primary p-3 rounded-full transition-colors duration-300 -translate-x-1/2 hidden md:block"
-              aria-label="Scroll left"
+              aria-label={homeEvents.scrollLeft}
             >
               <ArrowRight className="w-6 h-6 rotate-180" />
             </button>
             <button
               onClick={() => scroll('right')}
               className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-card border border-border hover:border-primary hover:text-primary p-3 rounded-full transition-colors duration-300 translate-x-1/2 hidden md:block"
-              aria-label="Scroll right"
+              aria-label={homeEvents.scrollRight}
             >
               <ArrowRight className="w-6 h-6" />
             </button>
@@ -75,7 +76,7 @@ export function EventsSection({ events }: { events: EventItem[] }) {
         <div className="mt-10 text-center">
           <Button asChild variant="ctaOutline" className="group">
             <Link href="/events">
-              Explore all events
+              {homeEvents.button}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </Button>

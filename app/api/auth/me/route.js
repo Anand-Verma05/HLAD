@@ -6,14 +6,17 @@ import {
 
 const AVATAR_FOLDER = `${CLOUDINARY_ROOT}/avatars/`;
 
-// GET → the logged-in user's own profile (fresh from the DB).
-// The site calls this on every page load, so it also re-issues the token when its claims are
-// outdated (old token format, or role changed by a promotion/demotion). That keeps the token the
-// library microservice reads (sub / email / role) in sync without forcing users to log in again.
+// GET → the logged-in user's own profile (fresh from the DB), or { user: null } for visitors.
+// The site calls this on every page load. Being logged out is normal, not an error, so it
+// answers 200 with user: null — a 401 here printed an error line in the dev terminal and the
+// browser console on every page for every visitor.
+// It also re-issues the token when its claims are outdated (old token format, or role changed
+// by a promotion/demotion). That keeps the token the library microservice reads
+// (sub / email / role) in sync without forcing users to log in again.
 export async function GET() {
   try {
     const session = await getSession();
-    if (!session) return jsonError("Please log in", 401);
+    if (!session) return NextResponse.json({ user: null });
     const { user, payload } = session;
 
     const response = NextResponse.json({ user: user.toPrivateJSON() });

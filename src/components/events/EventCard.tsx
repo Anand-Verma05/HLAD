@@ -3,6 +3,7 @@ import { ArrowRight, Calendar, Tag } from "lucide-react";
 import { EventCover } from "@/src/components/shared/EventCover";
 import { categoryInfo } from "@/lib/event-options";
 import type { EventItem } from "@/src/types/content";
+import { eventCard } from "@/src/content/events";
 
 /**
  * An event card — the home-page Events design (cover, category pill, English + Hindi title,
@@ -63,7 +64,7 @@ export function EventCard({ event }: { event: EventItem }) {
           href={`/events/${event.slug}`}
           className="mt-auto w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display font-medium transition-all duration-300 flex items-center justify-center gap-2 group/btn"
         >
-          <span>Learn More</span>
+          <span>{eventCard.button}</span>
           <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
         </Link>
       </div>

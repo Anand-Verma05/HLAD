@@ -11,6 +11,7 @@ import { api, uploadImage, type User } from "@/src/lib/api";
 import { BRANCHES, DEPARTMENTS } from "@/lib/profile-options";
 import { ROLE_LABELS, TEAM_ROLES } from "@/lib/roles";
 import { btnGhost, btnPrimary, card, eyebrow, input, label, pageShell, roleBadge, select } from "@/src/components/shared/styles";
+import { profilePage as t } from "@/src/content/account";
 
 type Form = {
   name: string; phone: string; batch: string; branch: string; department: string;
@@ -73,7 +74,7 @@ export default function ProfilePage() {
       });
       setUser(updated);
       setForm(toForm(updated));
-      toast.success("Profile saved");
+      toast.success(t.savedToast);
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -88,7 +89,7 @@ export default function ProfilePage() {
       const photo = await uploadImage(file, "avatars");
       const { user: updated } = await api<{ user: User }>("/api/auth/me", { method: "PATCH", body: { photo } });
       setUser(updated);
-      toast.success("Photo updated");
+      toast.success(t.photoUpdatedToast);
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -102,7 +103,7 @@ export default function ProfilePage() {
     try {
       const { user: updated } = await api<{ user: User }>("/api/auth/me", { method: "PATCH", body: { photo: null } });
       setUser(updated);
-      toast.success("Photo removed");
+      toast.success(t.photoRemovedToast);
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -117,9 +118,9 @@ export default function ProfilePage() {
     <div className={pageShell}>
       <div className="relative mx-auto max-w-5xl">
         <header className="mb-8">
-          <p className={eyebrow}>Your account</p>
-          <h1 className="font-display mt-2 text-4xl text-foreground md:text-5xl">My Profile</h1>
-          <p className="font-hindi mt-1 text-charcoal-muted">मेरी प्रोफ़ाइल</p>
+          <p className={eyebrow}>{t.eyebrow}</p>
+          <h1 className="font-display mt-2 text-4xl text-foreground md:text-5xl">{t.title}</h1>
+          <p lang="hi" className="font-hindi mt-1 text-charcoal-muted">{t.titleHindi}</p>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
@@ -132,7 +133,7 @@ export default function ProfilePage() {
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
                 className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full bg-saffron text-white transition-transform hover:scale-105 disabled:opacity-70"
-                aria-label="Change photo"
+                aria-label={t.changePhoto}
               >
                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
               </button>
@@ -141,7 +142,7 @@ export default function ProfilePage() {
             {user.photo && (
               <button type="button" onClick={removePhoto} disabled={uploading}
                 className="font-body mt-3 inline-flex items-center gap-1 text-xs text-charcoal-muted hover:text-destructive">
-                <Trash2 className="h-3 w-3" /> Remove photo
+                <Trash2 className="h-3 w-3" /> {t.removePhoto}
               </button>
             )}
 
@@ -155,19 +156,19 @@ export default function ProfilePage() {
               {onTeam ? (
                 <>
                   <Users className="mb-1 h-4 w-4 text-saffron" />
-                  You appear on the{" "}
-                  <Link href="/team" className="font-semibold text-saffron hover:underline">Team page</Link>.
-                  Your photo, batch, branch, department, email and social links are public; your phone number is not.
+                  {t.onTeamNote.before}{" "}
+                  <Link href="/team" className="font-semibold text-saffron hover:underline">{t.onTeamNote.link}</Link>
+                  {t.onTeamNote.after}
                 </>
               ) : (
-                <>Once an admin makes you a <b>Member</b>, you&apos;ll appear on the Team page. Fill in your details now so you&apos;re ready.</>
+                <>{t.notOnTeamNote.before} <b>{t.notOnTeamNote.role}</b>{t.notOnTeamNote.after}</>
               )}
             </div>
           </aside>
 
           {/* ── Edit form ── */}
           <form onSubmit={save} className={`${card} p-6 md:p-8`}>
-            <h3 className="font-display text-lg font-semibold text-charcoal">Details</h3>
+            <h3 className="font-display text-lg font-semibold text-charcoal">{t.detailsHeading}</h3>
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <Field id="name" label="Full name">

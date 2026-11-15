@@ -6,11 +6,10 @@ import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { AlbumCard } from "@/src/components/gallery/AlbumCard";
 import { getAlbums } from "@/lib/queries";
 import type { AlbumSummary } from "@/src/types/content";
+import { galleryPage } from "@/src/content/gallery";
 
-export const metadata: Metadata = {
-  title: "Gallery — HLAD",
-  description: "Moments from HLAD's events — Kavyanjali, Kavi Sammelan, Aap Ki Sansad and more.",
-};
+// All text on this page lives in src/content/gallery.ts.
+export const metadata: Metadata = galleryPage.meta;
 
 /** Album "folders" — each a cover photo that opens the album. */
 export default async function GalleryPage() {
@@ -23,9 +22,9 @@ export default async function GalleryPage() {
       <div className="container relative z-10 mx-auto max-w-6xl">
         <SectionHeader
           icon={Images}
-          eyebrow="Visual archive"
-          title="Gallery"
-          description="स्मृतियाँ — evenings of poetry, afternoons of debate, the moments that make HLAD."
+          eyebrow={galleryPage.eyebrow}
+          title={galleryPage.title}
+          description={galleryPage.description}
           spacing="md"
         />
         {albums.length ? (
@@ -35,7 +34,7 @@ export default async function GalleryPage() {
             ))}
           </div>
         ) : (
-          <p className="py-16 text-center font-body text-muted-foreground">Albums are on their way — check back soon.</p>
+          <p className="py-16 text-center font-body text-muted-foreground">{galleryPage.empty}</p>
         )}
       </div>
     </main>

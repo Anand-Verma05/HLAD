@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Menu, X, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "@/src/components/layout/ThemeToggle";
-import { navItems, hrefFor, contactDetails, type NavItem } from "@/src/data/navigation";
+import { navItems, hrefFor, type NavItem } from "@/src/content/navigation";
+import { club, contactDetails, headerText as t } from "@/src/content/site";
 import { AccountMenu, UserAvatar, useLogout } from "@/src/components/layout/AccountMenu";
 import { useAuth } from "@/src/context/AuthContext";
 import { loginUrl } from "@/src/lib/next-path";
@@ -126,7 +127,7 @@ export function Header() {
             <MotionLink
               href="/"
               whileHover={{ scale: 1.05 }}
-              aria-label="HLAD — home"
+              aria-label={t.homeLinkLabel}
               className="flex items-center gap-3"
             >
               <div className="relative">
@@ -137,13 +138,13 @@ export function Header() {
               </div>
               <div>
                 <span className="block text-2xl font-medium font-display text-foreground transition-colors">
-                  HLAD
+                  {club.short}
                 </span>
                 <span
                   lang="hi"
                   className="block text-xs font-hindi-devanagari text-primary transition-colors"
                 >
-                  हिंदी साहित्य
+                  {club.logoTaglineHindi}
                 </span>
               </div>
             </MotionLink>
@@ -195,7 +196,7 @@ export function Header() {
                 type="button"
                 onClick={() => setIsMobileMenuOpen((open) => !open)}
                 className="lg:hidden p-2 rounded-lg hover:bg-muted transition-colors"
-                aria-label="Toggle menu"
+                aria-label={t.toggleMenu}
                 aria-expanded={isMobileMenuOpen}
                 aria-controls="mobile-menu"
               >
@@ -228,7 +229,7 @@ export function Header() {
               id="mobile-menu"
               role="dialog"
               aria-modal="true"
-              aria-label="Site menu"
+              aria-label={t.siteMenu}
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
@@ -242,9 +243,9 @@ export function Header() {
                       <BookOpen className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <span className="block text-xl font-medium font-display text-foreground">HLAD</span>
+                      <span className="block text-xl font-medium font-display text-foreground">{club.short}</span>
                       <span lang="hi" className="block text-xs font-hindi-devanagari text-primary">
-                        हिंदी साहित्य
+                        {club.logoTaglineHindi}
                       </span>
                     </div>
                   </div>
@@ -252,7 +253,7 @@ export function Header() {
                     type="button"
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="p-2 rounded-lg hover:bg-background transition-colors"
-                    aria-label="Close menu"
+                    aria-label={t.closeMenu}
                   >
                     <X className="w-6 h-6 text-foreground" />
                   </button>
@@ -260,7 +261,7 @@ export function Header() {
 
                 <div className="bg-background/80 p-4 rounded-lg border-l-4 border-primary">
                   <p lang="hi" className="text-sm font-hindi-devanagari text-foreground">
-                    निज भाषा उन्नति अहै
+                    {t.mobileMenuVerse}
                   </p>
                 </div>
               </div>
@@ -330,7 +331,7 @@ export function Header() {
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
                       >
-                        My Profile
+                        {t.myProfile}
                       </Link>
                       {isAdminRole(user.role) && (
                         <Link
@@ -338,7 +339,7 @@ export function Header() {
                           onClick={() => setIsMobileMenuOpen(false)}
                           className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
                         >
-                          Admin Panel
+                          {t.adminPanel}
                         </Link>
                       )}
                       <button
@@ -346,7 +347,7 @@ export function Header() {
                         onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}
                         className="block w-full text-center text-destructive py-3 rounded-lg font-display font-medium transition-colors hover:bg-muted"
                       >
-                        Log out
+                        {t.logOut}
                       </button>
                     </>
                   ) : (
@@ -356,21 +357,21 @@ export function Header() {
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
                       >
-                        Join HLAD
+                        {t.joinHlad}
                       </Link>
                       <Link
                         href={loginUrl(pathname)}
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
                       >
-                        Login
+                        {t.login}
                       </Link>
                       <a
                         href={`mailto:${contactDetails.email}`}
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="block w-full text-center text-muted-foreground py-2 font-body text-sm hover:text-primary"
                       >
-                        Contact Us
+                        {t.contactUs}
                       </a>
                     </>
                   )}
@@ -381,7 +382,7 @@ export function Header() {
                     ❀
                   </div>
                   <p className="text-sm font-body text-muted-foreground">
-                    Celebrating Hindi Literature
+                    {t.mobileMenuFooter}
                   </p>
                 </div>
               </nav>

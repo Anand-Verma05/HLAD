@@ -5,6 +5,7 @@ import { EventCard } from "@/src/components/events/EventCard";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { EVENT_CATEGORIES } from "@/lib/event-options";
 import type { EventItem } from "@/src/types/content";
+import { eventsPage } from "@/src/content/events";
 
 /** /events grid with category chips (only categories that have events are offered). */
 export function EventsExplorer({ events }: { events: EventItem[] }) {
@@ -16,13 +17,13 @@ export function EventsExplorer({ events }: { events: EventItem[] }) {
   const shown = category ? events.filter((e) => e.category === category) : events;
 
   if (!events.length) {
-    return <p className="py-16 text-center font-body text-muted-foreground">Events will be announced soon.</p>;
+    return <p className="py-16 text-center font-body text-muted-foreground">{eventsPage.empty}</p>;
   }
 
   return (
     <>
       <div className="mb-12 flex flex-wrap justify-center gap-2">
-        {[{ value: "", label: "All", hi: "सभी" }, ...present].map((c) => (
+        {[{ value: "", ...eventsPage.allFilter }, ...present].map((c) => (
           <button
             key={c.value || "all"}
             type="button"

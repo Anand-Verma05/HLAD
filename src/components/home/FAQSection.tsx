@@ -10,8 +10,9 @@ import { GhostGlyph } from "@/src/components/background-effects/GhostGlyph";
 import { Button } from "@/src/components/ui/button";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
-import { faqs } from "@/src/data/faqs";
-import { contactDetails } from "@/src/data/navigation";
+import { faqs } from "@/src/content/faqs";
+import { homeFaq } from "@/src/content/home";
+import { contactDetails } from "@/src/content/site";
 
 
 export function FAQSection() {
@@ -24,9 +25,9 @@ export function FAQSection() {
       <div className="mx-auto max-w-3xl px-4 md:px-6 relative z-10">
         <SectionHeader
           icon={HelpCircle}
-          eyebrow="FAQ"
-          title="Frequently Asked Questions"
-          description="Everything you need to know about HLAD"
+          eyebrow={homeFaq.eyebrow}
+          title={homeFaq.title}
+          description={homeFaq.description}
         />
 
         {/* Accordion */}
@@ -63,14 +64,14 @@ export function FAQSection() {
         <Reveal className="mt-16 text-center mx-auto max-w-3xl">
           <div className="bg-card p-10 rounded-2xl shadow-lg border-2 border-primary/20">
             <h3 className="text-2xl font-display text-foreground mb-3">
-              Still Have Questions?
+              {homeFaq.contactTitle}
             </h3>
             <p className="text-muted-foreground font-body mb-6">
-              We&apos;re here to help! Reach out to us and we&apos;ll get back to you promptly.
+              {homeFaq.contactText}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild variant="cta">
-                <a href={`mailto:${contactDetails.email}`}>Contact Us</a>
+                <a href={`mailto:${contactDetails.email}`}>{homeFaq.contactButton}</a>
               </Button>
             </div>
           </div>

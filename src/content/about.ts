@@ -10,14 +10,81 @@ import {
   Calendar,
   Users,
   TrendingUp,
-  BookOpen,
-  Sparkles,
-  Heart,
   type LucideIcon,
 } from "lucide-react";
 
-// All About-page content. Names, counts, links and photos are PLACEHOLDERS.
+// ─────────────────────────────────────────────────────────────────────────────
+// ABOUT PAGE TEXT (/about) — every heading, paragraph, button and list on the page.
+// Names, counts, links and photos marked as placeholders should be replaced with real ones.
+// ─────────────────────────────────────────────────────────────────────────────
 
+export const aboutPage = {
+  meta: {
+    title: "About — HLAD",
+    description:
+      "Who we are, what we do, and why to join HLAD — the Hindi Literary and Debating Club: oratory, debating, writing and social media teams.",
+  },
+
+  /** Top of the page: headline, story paragraph and two buttons. */
+  hero: {
+    eyebrow: "Who We Are",
+    /** The headline reads "<headlineStart> <one of typewriterWords>". */
+    headlineStart: "HLAD is",
+    typewriterWords: ["Face", "Voice"],
+    story:
+      "Founded in 2020, the Hindi Literary and Debating Club (HLAD) is the official cultural club of NIT Kurukshetra (NIT KKR) — born from a passionate vision to create a vibrant literary community that celebrates the richness of Hindi language and culture.",
+    primaryButton: "Join HLAD",
+    secondaryButton: "See what we do",
+  },
+
+  /** Letters that drift across the band under the hero. */
+  letterBand: "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म",
+
+  whatWeDo: {
+    title: "What We Do",
+    description: "A rich calendar of activities designed to nurture every dimension of literary talent",
+  },
+
+  ourTeams: {
+    title: "Our Teams",
+    description: "हमारी टीमें — Four pillars, one vision",
+    footnote:
+      "When you join HLAD, you choose a team that matches your passion. Each team is guided by senior members and participates in inter-college events.",
+  },
+
+  whyJoin: {
+    title: "Why Join HLAD?",
+    description: "Transform your literary journey with a community that challenges and celebrates you",
+  },
+
+  instagramSection: {
+    title: "Follow Our Story",
+    description: "Glimpses from our events, workshops, and everyday literary life",
+    followersLabel: "Followers",
+    postsLabel: "Posts",
+    handleLabel: "Handle",
+    /** Button text; the handle is added after it, e.g. "Follow @hlad_official on Instagram". */
+    followButton: (handle: string) => `Follow @${handle} on Instagram`,
+    reelLabel: "Reel",
+    postLabel: "Post",
+  },
+
+  callToAction: {
+    title: "Ready to find your voice?",
+    text: "No experience needed and no fluency required — just curiosity. Join a community that celebrates every word.",
+    primaryButton: "Join HLAD",
+    secondaryButton: "Explore Events",
+  },
+
+  carousel: {
+    label: "Event and club highlights",
+    previous: "Previous highlight",
+    next: "Next highlight",
+    showSlide: (n: number, title: string) => `Show highlight ${n}: ${title}`,
+  },
+};
+
+/** "What We Do" — six activity cards. */
 export const activities: { icon: LucideIcon; title: string; titleHindi: string; description: string }[] = [
   {
     icon: Mic,
@@ -63,6 +130,7 @@ export const activities: { icon: LucideIcon; title: string; titleHindi: string; 
   },
 ];
 
+/** "Our Teams" — the four wings. */
 export const wings: {
   icon: LucideIcon;
   name: string;
@@ -109,6 +177,7 @@ export const wings: {
   },
 ];
 
+/** "Why Join HLAD?" — three benefit cards. */
 export const benefits: { icon: LucideIcon; title: string; description: string; points: string[] }[] = [
   {
     icon: Mic,
@@ -134,7 +203,7 @@ export const benefits: { icon: LucideIcon; title: string; description: string; p
 ];
 
 // Hero carousel: a mix of flagship events and general club highlights —
-// the four wings each get at least one slide so no team feels left out.
+// the four wings each get at least one slide so no team feels left out. (Placeholder photos.)
 export const heroHighlights: { src: string; alt: string; title: string; tag: string }[] = [
   {
     src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&q=80",
@@ -168,6 +237,7 @@ export const heroHighlights: { src: string; alt: string; title: string; tag: str
   },
 ];
 
+/** Instagram profile numbers (placeholders). */
 export const instagram = {
   handle: "hlad_official",
   url: "https://instagram.com/hlad_official",
@@ -175,7 +245,7 @@ export const instagram = {
   posts: "120+",
 };
 
-// `href` should be each post's / reel's own Instagram URL.
+// `href` should be each post's / reel's own Instagram URL. (Placeholders.)
 export const socialPosts: {
   src: string;
   alt: string;
@@ -193,43 +263,4 @@ export const socialPosts: {
   { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80", alt: "Festive celebration event", caption: "हिंदी दिवस 2025 — Let's celebrate our language 🇮🇳", tag: "#HindiDiwas", isReel: true, href: instagram.url },
   { src: "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?w=600&q=80", alt: "Writing desk with notebook", caption: "Behind the scenes — editing our annual anthology 📖", tag: "#WritingTeam", isReel: false, href: instagram.url },
   { src: "https://images.unsplash.com/photo-1491841573634-28140fc7ced7?w=600&q=80", alt: "Performance stage lights", caption: "Kalam se Dil Tak — Open Mic Night Highlights ✨", tag: "#OpenMic", isReel: true, href: instagram.url },
-];
-
-// Home-page About section: the "What We Offer" list and the stats bar.
-export const whatWeProvide: {
-  icon: LucideIcon;
-  title: string;
-  hindi: string;
-  desc: string;
-}[] = [
-  {
-    icon: BookOpen,
-    title: "Literary Workshops",
-    hindi: "साहित्यिक कार्यशालाएँ",
-    desc: "Master the art of Hindi poetry and prose with expert guidance.",
-  },
-  {
-    icon: Users,
-    title: "Community Events",
-    hindi: "सामुदायिक कार्यक्रम",
-    desc: "Connect with fellow literature enthusiasts at our regular meetups.",
-  },
-  {
-    icon: Sparkles,
-    title: "Poetry Slams",
-    hindi: "काव्य प्रतियोगिताएँ",
-    desc: "Showcase your talent in our vibrant open-mic sessions.",
-  },
-  {
-    icon: Heart,
-    title: "Cultural Preservation",
-    hindi: "सांस्कृतिक संरक्षण",
-    desc: "Archiving and celebrating the timeless works of Hindi masters.",
-  },
-];
-
-export const clubStats: { value: number; suffix: string; label: string; hindiLabel: string }[] = [
-  { value: 500, suffix: "+", label: "Members", hindiLabel: "सदस्य" },
-  { value: 100, suffix: "+", label: "Events", hindiLabel: "कार्यक्रम" },
-  { value: 50, suffix: "+", label: "Publications", hindiLabel: "प्रकाशन" },
 ];

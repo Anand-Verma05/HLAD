@@ -9,6 +9,7 @@ import { useAuth } from "@/src/context/AuthContext";
 import { avatarUrl, initials } from "@/src/lib/api";
 import { loginUrl } from "@/src/lib/next-path";
 import { isAdminRole, ROLE_LABELS } from "@/lib/roles";
+import { headerText as t } from "@/src/content/site";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,7 +47,7 @@ export function useLogout() {
   const router = useRouter();
   return async () => {
     await logout();
-    toast.success("Logged out");
+    toast.success(t.loggedOutToast);
     router.push("/");
     router.refresh();
   };
@@ -67,7 +68,7 @@ export function AccountMenu() {
           href={loginUrl(pathname)}
           className="hidden font-display font-medium text-foreground transition-colors hover:text-primary md:block"
         >
-          Login
+          {t.login}
         </Link>
         {/* Ram's original CTA, unchanged apart from keeping the visitor's place */}
         <MotionLink
@@ -76,7 +77,7 @@ export function AccountMenu() {
           whileTap={{ scale: 0.95 }}
           className="hidden md:flex items-center gap-2 bg-primary hover:bg-saffron-dark text-white px-6 py-3 rounded-lg font-display font-medium transition-all duration-300 shadow-md hover:shadow-lg"
         >
-          Join Now
+          {t.joinNow}
         </MotionLink>
       </>
     );
@@ -86,7 +87,7 @@ export function AccountMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         className="hidden items-center gap-2 rounded-lg py-1 pl-1 pr-3 transition-colors hover:bg-muted md:flex outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        aria-label="Account menu"
+        aria-label={t.accountMenu}
       >
         <UserAvatar name={user.name} photo={user.photo} />
         <span className="max-w-[8rem] truncate font-display font-medium text-foreground">
@@ -104,19 +105,19 @@ export function AccountMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/profile" className="cursor-pointer font-body">
-            <UserRound className="h-4 w-4" /> My profile
+            <UserRound className="h-4 w-4" /> {t.myProfile}
           </Link>
         </DropdownMenuItem>
         {isAdminRole(user.role) && (
           <DropdownMenuItem asChild>
             <Link href="/admin" className="cursor-pointer font-body">
-              <ShieldCheck className="h-4 w-4" /> Admin panel
+              <ShieldCheck className="h-4 w-4" /> {t.adminPanel}
             </Link>
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={handleLogout} className="cursor-pointer font-body text-destructive focus:text-destructive">
-          <LogOut className="h-4 w-4" /> Log out
+          <LogOut className="h-4 w-4" /> {t.logOut}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -6,35 +6,27 @@ import { SocialIcons } from "@/src/components/shared/SocialIcons";
 import { MemberPortraitCard } from "@/src/components/team/MemberPortraitCard";
 import { SplitText } from "@/src/components/text-effects/SplitText";
 import { TeamFilters } from "@/src/components/team/TeamFilters";
-import { alumni, developers, teamGroups, type TeamGroup, type TeamMember } from "@/src/data/team";
+import {
+  alumni,
+  developers,
+  teamGroupInfo,
+  teamPage,
+  type TeamGroup,
+  type TeamMember,
+} from "@/src/content/team";
 import { getTeam } from "@/lib/queries";
 import { byRank, toTeamMember } from "@/src/lib/team";
 import type { PublicMember } from "@/src/types/content";
 
-export const metadata: Metadata = {
-  title: "Team — HLAD",
-  description:
-    "Meet the people behind HLAD — the core team, the oratory, debating, writing and social media wings, our alumni and the developers who built this site.",
-};
+// All text on this page lives in src/content/team.ts.
+export const metadata: Metadata = teamPage.meta;
 
-// Group headings and descriptions are Ram's copy from src/data/team.ts; the people in each
-// group now come from the database (owner/admins → core team, everyone else by department).
-type GroupMeta = Omit<TeamGroup, "members">;
-const GROUP_META: Record<string, GroupMeta> = {
-  ...Object.fromEntries(teamGroups.map(({ members: _m, ...meta }) => [meta.id, meta])), // eslint-disable-line @typescript-eslint/no-unused-vars
-  editing: {
-    id: "editing",
-    name: "Editing",
-    nameHindi: "संपादन दल",
-    description: "Every word in its place — editing, proofreading and the club's publications.",
-  },
-  members: {
-    id: "members",
-    name: "Members",
-    nameHindi: "सदस्य",
-    description: "The readers, writers and speakers who fill every HLAD evening.",
-  },
-};
+const { alumniSection, developersSection } = teamPage;
+
+// Group names and descriptions come from src/content/team.ts; the people in each group come
+// from the database (owner/admins → core team, everyone else by department).
+const GROUP_META = Object.fromEntries(teamGroupInfo.map((group) => [group.id, group]));
+const GROUP_ORDER = teamGroupInfo.map((group) => group.id);
 /** Profile department → wing on this page. */
 const WING_FOR_DEPARTMENT: Record<string, string> = {
   oratory: "oratory",
@@ -43,7 +35,6 @@ const WING_FOR_DEPARTMENT: Record<string, string> = {
   editing: "editing",
   media: "social-media",
 };
-const GROUP_ORDER = ["core", "oratory", "debating", "writing", "editing", "social-media", "members"];
 
 function buildGroups(members: PublicMember[]): TeamGroup[] {
   const buckets: Record<string, TeamMember[]> = {};
@@ -102,9 +93,9 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
   const contents = [
     ...groups.map(({ id, name, nameHindi, members }) => ({ id, name, nameHindi, count: members.length })),
     ...(alumni.length
-      ? [{ id: "alumni", name: "Alumni", nameHindi: "पूर्व सदस्य", count: alumni.length }]
+      ? [{ id: "alumni", name: alumniSection.title, nameHindi: alumniSection.titleHindi, count: alumni.length }]
       : []),
-    { id: "developers", name: "Developers", nameHindi: "रचनाकार", count: developers.length },
+    { id: "developers", name: developersSection.title, nameHindi: developersSection.titleHindi, count: developers.length },
   ];
 
   return (
@@ -116,22 +107,21 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
             <div lang="hi">
               <SplitText
                 tag="h1"
-                text="हाज़िर हैं"
+                text={teamPage.headline}
                 animateOnMount
                 delay={70}
                 className="font-hindi-serif text-[clamp(4.5rem,15vw,11rem)] leading-[1.2] text-foreground"
               />
             </div>
             <p className="mt-6 max-w-md font-body text-lg leading-relaxed text-muted-foreground">
-              {memberCount} {memberCount === 1 ? "member" : "members"} across {groups.length}{" "}
-              {groups.length === 1 ? "team" : "teams"}, each with a line of Hindi verse they chose to stand behind.
+              {teamPage.intro(memberCount, groups.length)}
             </p>
             <Suspense fallback={null}>
               <TeamFilters batches={batches} />
             </Suspense>
           </div>
 
-          <nav aria-label="On this page">
+          <nav aria-label={teamPage.contentsLabel}>
             <ul>
               {contents.map(({ id, name, nameHindi, count }) => (
                 <li key={id}>
@@ -160,9 +150,11 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
 
       {memberCount === 0 && (
         <section className="border-t border-border px-6 py-24 text-center md:px-12">
-          <p lang="hi" className="font-hindi-serif text-5xl text-foreground">{isFiltered ? "कोई नहीं मिला" : "जल्द आ रहे हैं"}</p>
+          <p lang="hi" className="font-hindi-serif text-5xl text-foreground">
+            {isFiltered ? teamPage.noMatches.titleHindi : teamPage.empty.titleHindi}
+          </p>
           <p className="mt-4 font-body text-muted-foreground">
-            {isFiltered ? "No members match these filters." : "Our team is being assembled — check back soon."}
+            {isFiltered ? teamPage.noMatches.text : teamPage.empty.text}
           </p>
         </section>
       )}
@@ -251,11 +243,11 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
         <section id="alumni" className="scroll-mt-20 bg-muted px-6 py-20 md:px-12 md:py-28">
           <div className="mx-auto max-w-7xl">
             <h2 lang="hi" className={`${sectionTitle} text-foreground`}>
-              पूर्व सदस्य
+              {alumniSection.titleHindi}
             </h2>
-            <p className="mt-2 font-display text-2xl italic text-foreground/70">Alumni</p>
+            <p className="mt-2 font-display text-2xl italic text-foreground/70">{alumniSection.title}</p>
             <p className="mt-4 max-w-md font-body leading-relaxed text-muted-foreground">
-              Those who built HLAD before us, and carry it with them wherever they go.
+              {alumniSection.description}
             </p>
 
             <div className="mt-14 border-t border-foreground/20">
@@ -277,12 +269,12 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
                         <p className="mt-2 font-body text-sm text-foreground">{person.role}</p>
                         {person.now && (
                           <p className="font-body text-sm text-muted-foreground">
-                            Now: {person.now}
+                            {alumniSection.nowLabel} {person.now}
                           </p>
                         )}
                         {person.linkedin && (
                           <a href={person.linkedin} className={`${link} mt-2 inline-block`}>
-                            LinkedIn
+                            {alumniSection.linkedin}
                           </a>
                         )}
                       </li>
@@ -299,10 +291,10 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
       <section id="developers" className="scroll-mt-20 px-6 py-24 md:px-12 md:py-32">
         <div className="mx-auto max-w-5xl text-center">
           <h2 lang="hi" className={`${sectionTitle} text-foreground`}>
-            रचनाकार
+            {developersSection.titleHindi}
           </h2>
           <p className="mx-auto mt-3 max-w-md font-body text-lg text-muted-foreground">
-            This website was designed and built by
+            {developersSection.intro}
           </p>
 
           <div className="mt-14 grid gap-14 md:grid-cols-2 md:gap-0 md:divide-x md:divide-border">
@@ -319,18 +311,18 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
                   {dev.bio}
                 </p>
                 <p className="mx-auto mt-4 max-w-xs font-body text-sm text-muted-foreground">
-                  Built with {dev.stack.join(", ")}.
+                  {developersSection.builtWith(dev.stack)}
                 </p>
                 {(dev.github || dev.linkedin) && (
                   <div className="mt-5 flex justify-center gap-6">
                     {dev.github && (
                       <a href={dev.github} className={link}>
-                        GitHub
+                        {developersSection.github}
                       </a>
                     )}
                     {dev.linkedin && (
                       <a href={dev.linkedin} className={link}>
-                        LinkedIn
+                        {developersSection.linkedin}
                       </a>
                     )}
                   </div>
@@ -340,7 +332,7 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
           </div>
 
           <p className="mt-20 font-body text-sm italic text-muted-foreground">
-            Set in Playfair Display, Lora, Rozha One and Tiro Devanagari Hindi.
+            {developersSection.colophon}
           </p>
         </div>
       </section>

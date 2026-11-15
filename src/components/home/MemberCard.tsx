@@ -1,6 +1,6 @@
 import { Portrait } from "@/src/components/shared/Portrait";
 import { SocialIcons } from "@/src/components/shared/SocialIcons";
-import type { TeamMember } from "@/src/data/team";
+import type { TeamMember } from "@/src/content/team";
 
 /**
  * A team member: circular portrait, bilingual name and role, optional bio and social

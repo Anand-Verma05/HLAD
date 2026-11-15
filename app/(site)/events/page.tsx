@@ -6,11 +6,10 @@ import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { EventsExplorer } from "@/src/components/events/EventsExplorer";
 import { getEvents } from "@/lib/queries";
 import type { EventItem } from "@/src/types/content";
+import { eventsPage } from "@/src/content/events";
 
-export const metadata: Metadata = {
-  title: "Events — HLAD",
-  description: "Kavyanjali, Kavi Sammelan, Aap Ki Sansad and more — explore HLAD's events.",
-};
+// All text on this page lives in src/content/events.ts.
+export const metadata: Metadata = eventsPage.meta;
 
 // Same surface as the home Events section: muted background with the plus pattern.
 export default async function EventsPage() {
@@ -24,9 +23,9 @@ export default async function EventsPage() {
       <div className="container relative z-10 mx-auto max-w-7xl">
         <SectionHeader
           icon={Calendar}
-          eyebrow="What we do"
-          title="Our Events"
-          description="From the grand stage of Kavyanjali to the benches of Aap Ki Sansad — every event celebrates the Hindi word."
+          eyebrow={eventsPage.eyebrow}
+          title={eventsPage.title}
+          description={eventsPage.description}
           spacing="md"
         />
         <EventsExplorer events={events} />

@@ -5,7 +5,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
-import { heroHighlights } from "@/src/data/about";
+import { aboutPage, heroHighlights } from "@/src/content/about";
 
 const AUTOPLAY_MS = 4200;
 
@@ -78,7 +78,7 @@ export function HeroCarousel() {
           className="overflow-hidden"
           role="region"
           aria-roledescription="carousel"
-          aria-label="Event and club highlights"
+          aria-label={aboutPage.carousel.label}
         >
           <div className="flex">
             {heroHighlights.map((item) => (
@@ -97,7 +97,7 @@ export function HeroCarousel() {
 
         <button
           type="button"
-          aria-label="Previous highlight"
+          aria-label={aboutPage.carousel.previous}
           onClick={() => emblaApi?.scrollPrev()}
           className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/75 hover:scale-110 active:scale-90"
         >
@@ -105,7 +105,7 @@ export function HeroCarousel() {
         </button>
         <button
           type="button"
-          aria-label="Next highlight"
+          aria-label={aboutPage.carousel.next}
           onClick={() => emblaApi?.scrollNext()}
           className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/75 hover:scale-110 active:scale-90"
         >
@@ -118,7 +118,7 @@ export function HeroCarousel() {
           <button
             key={item.title}
             type="button"
-            aria-label={`Show highlight ${index + 1}: ${item.title}`}
+            aria-label={aboutPage.carousel.showSlide(index + 1, item.title)}
             aria-current={index === selected}
             onClick={() => emblaApi?.scrollTo(index)}
             className={`h-1.5 rounded-full transition-all active:scale-90 ${

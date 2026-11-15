@@ -8,11 +8,12 @@ import { useAuth } from "@/src/context/AuthContext";
 import { canManageEvents, canManageGallery, isAdminRole } from "@/lib/roles";
 import { card, eyebrow, pageShell } from "@/src/components/shared/styles";
 import type { User } from "@/src/lib/api";
+import { adminPanel } from "@/src/content/account";
 
 const TABS = [
-  { href: "/admin", label: "Members", icon: Users, allowed: isAdminRole },
-  { href: "/admin/gallery", label: "Gallery", icon: Images, allowed: canManageGallery },
-  { href: "/admin/events", label: "Events", icon: CalendarDays, allowed: canManageEvents },
+  { href: "/admin", label: adminPanel.tabs.members, icon: Users, allowed: isAdminRole },
+  { href: "/admin/gallery", label: adminPanel.tabs.gallery, icon: Images, allowed: canManageGallery },
+  { href: "/admin/events", label: adminPanel.tabs.events, icon: CalendarDays, allowed: canManageEvents },
 ];
 
 export function AdminTabs() {
@@ -60,8 +61,8 @@ export function AdminShell({ allow, title, subtitle, actions, children }: {
       <main className={pageShell}>
         <div className={`${card} mx-auto mt-10 max-w-md p-8 text-center`}>
           <ShieldAlert className="mx-auto h-10 w-10 text-saffron" />
-          <h1 className="font-display mt-4 text-2xl font-semibold text-charcoal">No access</h1>
-          <p className="font-body mt-2 text-sm text-charcoal-muted">You don&apos;t have permission to manage this section.</p>
+          <h1 className="font-display mt-4 text-2xl font-semibold text-charcoal">{adminPanel.noAccess.title}</h1>
+          <p className="font-body mt-2 text-sm text-charcoal-muted">{adminPanel.noAccess.text}</p>
         </div>
       </main>
     );
@@ -72,7 +73,7 @@ export function AdminShell({ allow, title, subtitle, actions, children }: {
       <div className="relative mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className={eyebrow}>Admin panel</p>
+            <p className={eyebrow}>{adminPanel.eyebrow}</p>
             <h1 className="font-display mt-2 text-4xl text-foreground md:text-5xl">{title}</h1>
             {subtitle && <p className="font-body mt-1 text-sm text-charcoal-muted">{subtitle}</p>}
           </div>

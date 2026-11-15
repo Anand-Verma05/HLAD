@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AdminShell } from "@/src/components/admin/AdminShell";
 import { api, sizedUrl } from "@/src/lib/api";
 import { canManageGallery } from "@/lib/roles";
+import { adminPanel } from "@/src/content/account";
 import { btnGhost, btnPrimary, card, input, label, select } from "@/src/components/shared/styles";
 import { formatAlbumDate, type AlbumSummary } from "@/src/components/gallery/AlbumCard";
 
@@ -19,8 +20,8 @@ export default function AdminGalleryPage() {
   return (
     <AdminShell
       allow={canManageGallery}
-      title="Gallery"
-      subtitle="Create albums for each event and upload photos. Click an album to manage it."
+      title={adminPanel.gallery.title}
+      subtitle={adminPanel.gallery.subtitle}
       actions={
         <button type="button" onClick={() => setCreating(true)} className={btnPrimary}>
           <FolderPlus className="h-4 w-4" /> New album

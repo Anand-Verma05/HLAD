@@ -1,3 +1,8 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// FAQ — the questions and answers on the home page (heading text is in home.ts).
+// Add, remove or reorder entries freely; `id` just needs to be unique.
+// ─────────────────────────────────────────────────────────────────────────────
+
 export type Faq = {
   id: number;
   question: string;

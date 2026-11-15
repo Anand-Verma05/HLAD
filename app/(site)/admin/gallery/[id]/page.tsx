@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AdminShell } from "@/src/components/admin/AdminShell";
 import { api, getUploadSignature, sizedUrl, uploadImage, type UploadedImage } from "@/src/lib/api";
 import { canManageGallery } from "@/lib/roles";
+import { adminPanel } from "@/src/content/account";
 import { btnGhost, btnPrimary, card, input, label, select } from "@/src/components/shared/styles";
 import type { AlbumSummary } from "@/src/components/gallery/AlbumCard";
 import type { Photo } from "@/src/components/gallery/PhotoGrid";
@@ -20,7 +21,7 @@ const SAVE_BATCH = 10;
 
 export default function ManageAlbumPage() {
   return (
-    <AdminShell allow={canManageGallery} title="Manage album">
+    <AdminShell allow={canManageGallery} title={adminPanel.gallery.albumTitle}>
       {() => <AlbumEditor />}
     </AdminShell>
   );

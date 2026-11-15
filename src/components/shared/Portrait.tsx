@@ -1,6 +1,6 @@
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { cn } from "@/src/components/ui/utils";
-import type { TeamMember } from "@/src/data/team";
+import type { TeamMember } from "@/src/content/team";
 
 const graphemes = new Intl.Segmenter("hi", { granularity: "grapheme" });
 

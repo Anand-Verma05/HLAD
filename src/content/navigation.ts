@@ -1,7 +1,11 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// NAVIGATION — the menu in the header (and mobile menu) and the footer's quick links.
+// Contact details and the rest of the header/footer text are in site.ts.
+// ─────────────────────────────────────────────────────────────────────────────
+
 /**
- * Site navigation. Each item maps to a home-page section; set `route` once its own
- * page exists and the header, footer and active state follow. Until then it links to
- * `/#<sectionId>`, so the nav never points at a 404.
+ * Each item maps to a home-page section; `route` sends it to its own page instead. Without
+ * a route it links to `/#<sectionId>`, so the nav never points at a 404.
  */
 export type NavItem = {
   id: string;
@@ -9,7 +13,7 @@ export type NavItem = {
   labelHindi: string;
   /** id of the matching <section> on the home page */
   sectionId: string;
-  /** set this once the dedicated page is built, e.g. "/about" */
+  /** the item's own page, e.g. "/about" */
   route?: string;
 };
 
@@ -36,9 +40,3 @@ export const footerLinks: { label: string; href: string }[] = [
     .map((item) => ({ label: item.label, href: hrefFor(item) })),
   { label: "Membership", href: "/register" },
 ];
-
-export const contactDetails = {
-  address: "HLAD, NIT Kurukshetra, Haryana, India - 136119",
-  email: "hladnitkkr@nitkkr.ac.in",
-  phone: "+91 123 456 7890",
-};

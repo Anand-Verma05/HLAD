@@ -11,19 +11,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
+import { heroAlphabet, heroInkWords } from "@/src/content/home";
 
 gsap.registerPlugin(useGSAP);
 
-// Words are pre-split into grapheme clusters so conjuncts and matras never break apart.
-const WORDS = [
-  { parts: ["सा", "हि", "त्य"], en: "Literature" },
-  { parts: ["क", "वि", "ता"], en: "Poetry" },
-  { parts: ["सं", "वा", "द"], en: "Dialogue" },
-  { parts: ["अ", "भि", "व्य", "क्ति"], en: "Expression" },
-  { parts: ["श", "ब्द"], en: "The Word" },
-];
-
-const VARNAMALA = "अ आ इ ई उ ऊ ए ऐ ओ औ क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ");
+// The words (pre-split into grapheme clusters so conjuncts and matras never break apart)
+// and the drifting alphabet are text — they live in src/content/home.ts.
+const WORDS = heroInkWords;
+const VARNAMALA = heroAlphabet;
 
 // Deterministic pseudo-random so server and client render the same positions.
 const rand = (i: number, salt: number) => {

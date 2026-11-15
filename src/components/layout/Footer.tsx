@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { BookOpen, Mail, Phone, MapPin, MessageCircleMore, Camera, BriefcaseBusiness, Globe } from "lucide-react";
-import { footerLinks, contactDetails } from "@/src/data/navigation";
+import { footerLinks } from "@/src/content/navigation";
+import { club, contactDetails, footerText, socialLinks } from "@/src/content/site";
+
+// The footer's words, links and contact details all live in src/content/site.ts.
+const SOCIAL_ICONS = { twitter: MessageCircleMore, instagram: Camera, linkedin: BriefcaseBusiness, facebook: Globe };
 
 export function Footer() {
   return (
@@ -18,52 +22,37 @@ export function Footer() {
               </div>
               <div>
                 <h3 className="text-2xl font-display text-secondary-foreground">
-                  HLAD
+                  {club.short}
                 </h3>
                 <p lang="hi" className="text-sm font-hindi-devanagari text-secondary-foreground/70">
-                  हिंदी साहित्य और वाद-विवाद क्लब
+                  {club.nameHindi}
                 </p>
               </div>
             </div>
             <p className="font-body text-secondary-foreground/70 mb-6 leading-relaxed max-w-md">
-              Celebrating the richness of Hindi literature and fostering a vibrant community of writers, poets, and literature enthusiasts since 2020.
+              {footerText.blurb}
             </p>
             <div className="flex gap-3">
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="Twitter"
-              >
-                <MessageCircleMore className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="Instagram"
-              >
-                <Camera className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="LinkedIn"
-              >
-                <BriefcaseBusiness className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="Facebook"
-              >
-                <Globe className="w-5 h-5" />
-              </a>
+              {socialLinks.map(({ label, href, icon }) => {
+                const Icon = SOCIAL_ICONS[icon];
+                return (
+                  <a
+                    key={label}
+                    href={href}
+                    className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
+                    aria-label={label}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </a>
+                );
+              })}
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
             <h4 className="text-lg font-display mb-6 text-secondary-foreground">
-              Quick Links
+              {footerText.quickLinksHeading}
             </h4>
             <ul className="space-y-3">
               {footerLinks.map((link) => (
@@ -82,7 +71,7 @@ export function Footer() {
           {/* Contact Info */}
           <div>
             <h4 className="text-lg font-display mb-6 text-secondary-foreground">
-              Contact Us
+              {footerText.contactHeading}
             </h4>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
@@ -128,27 +117,18 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-secondary-foreground/60">
           <p className="font-body">
-            © 2026 HLAD. All rights reserved.
+            {footerText.copyright}
           </p>
           <div className="flex gap-6">
-            <a
-              href="#"
-              className="hover:text-primary transition-colors duration-300 font-body"
-            >
-              Privacy Policy
-            </a>
-            <a
-              href="#"
-              className="hover:text-primary transition-colors duration-300 font-body"
-            >
-              Terms of Service
-            </a>
-            <a
-              href="#"
-              className="hover:text-primary transition-colors duration-300 font-body"
-            >
-              Cookie Policy
-            </a>
+            {footerText.legalLinks.map(({ label, href }) => (
+              <a
+                key={label}
+                href={href}
+                className="hover:text-primary transition-colors duration-300 font-body"
+              >
+                {label}
+              </a>
+            ))}
           </div>
         </div>
       </div>
