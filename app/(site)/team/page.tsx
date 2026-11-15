@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { BreathingOrb } from "@/src/components/background-effects/BreathingOrb";
 import { GhostGlyph } from "@/src/components/background-effects/GhostGlyph";
 import { PlusPattern } from "@/src/components/background-effects/PlusPattern";
@@ -6,6 +8,8 @@ import { Portrait } from "@/src/components/shared/Portrait";
 import { SocialIcons } from "@/src/components/shared/SocialIcons";
 import { Colonnade, DeveloperCards } from "@/src/components/team/TeamCards";
 import { SplitText } from "@/src/components/text-effects/SplitText";
+import { Button } from "@/src/components/ui/button";
+import { alumniBatchSummary, alumniCount, getAlumniBatch } from "@/src/data/alumni";
 import { developers, headTeams, secretaries } from "@/src/data/team";
 
 export const metadata: Metadata = {
@@ -23,15 +27,20 @@ const contents = [
     nameHindi: roleHindi,
     count: members.length,
   })),
+  { id: "alumni", name: "Alumni", nameHindi: "पूर्व सदस्य", count: alumniCount },
   { id: "developers", name: "Developers", nameHindi: "रचनाकार", count: developers.length },
 ];
+
+// A few faces from the newest batch for the Alumni strip; the full list lives on /alumni.
+const alumniFaces = getAlumniBatch(alumniBatchSummary[0].year)!.slice(0, 6);
 
 const sectionTitle = "font-hindi-serif text-6xl leading-[1.25] md:text-7xl";
 // The Hindi name that follows an English title, as on the home page.
 const hindiSub = "mt-1 font-hindi-devanagari text-2xl text-primary";
 
 // The page reads like an anthology: a roll call up front, the secretaries on a saffron page of
-// their own, one row per committee-head team, and the developers at the back.
+// their own, one row per committee-head team, a pointer to the alumni page, and the developers
+// at the back.
 export default function TeamPage() {
   return (
     <main>
@@ -167,6 +176,7 @@ export default function TeamPage() {
         </div>
       </section>
 
+    
       {/* 4 ── DEVELOPERS: the people who built this site */}
       <section id="developers" className="scroll-mt-20 bg-background px-6 py-24 md:px-12 md:py-32">
         <div className="mx-auto max-w-5xl text-center">
@@ -183,6 +193,34 @@ export default function TeamPage() {
           </div>
         </div>
       </section>
+
+      {/* 5 ── ALUMNI: only a pointer here; the full list (100+ people) is its own page */}
+      <section id="alumni" className="scroll-mt-20 bg-muted px-6 py-20 md:px-12 md:py-24">
+        <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+          <h2 className={`${sectionTitle} text-foreground`}>Alumni</h2>
+          <p lang="hi" className={hindiSub}>
+            पूर्व सदस्य
+          </p>
+          <ul aria-hidden className="mt-10 flex -space-x-3">
+            {alumniFaces.map((alumnus) => (
+              <li key={alumnus.id} className="h-14 w-14 overflow-hidden rounded-full ring-2 ring-muted">
+                <Portrait member={alumnus} />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 max-w-md font-body text-lg leading-relaxed text-muted-foreground">
+            {alumniCount} people from {alumniBatchSummary.length} batches, {alumniBatchSummary.at(-1)!.year} to{" "}
+            {alumniBatchSummary[0].year}. Open a batch or search by name.
+          </p>
+          <Button asChild variant="cta" className="group mt-8">
+            <Link href="/alumni">
+              Browse alumni
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+
     </main>
   );
 }

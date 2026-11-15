@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Portrait } from "@/src/components/shared/Portrait";
 import { SocialIcons } from "@/src/components/shared/SocialIcons";
+import { cn } from "@/src/components/ui/utils";
 import type { Developer, HeadTeam, TeamMember } from "@/src/data/team";
 
 // The photo frame for heads and developers: a leaf (opposite corners rounded); the arch is the
@@ -50,6 +51,45 @@ function LeafPhoto({
 }
 
 /**
+ * One person as a card: leaf photo, names, couplet and handles. `note` adds a line under the
+ * Hindi name (e.g. their title); `className` sizes the card. Render it inside a `<ul>`.
+ */
+export function MemberCard({
+  member,
+  lit,
+  onToggle,
+  note,
+  className,
+}: {
+  member: TeamMember;
+  lit: boolean;
+  onToggle: () => void;
+  note?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <li data-lit={lit || undefined} className={cn("group", className)}>
+      <LeafPhoto member={member} lit={lit} onToggle={onToggle} />
+      <p className="mt-7 font-display text-2xl text-foreground">{member.name}</p>
+      <p lang="hi" className="font-hindi-devanagari text-lg text-primary">
+        {member.nameHindi}
+      </p>
+      {note && <div className="mt-1 font-body text-sm text-muted-foreground">{note}</div>}
+      {member.line && (
+        <blockquote
+          lang="hi"
+          className="mt-3 border-l-2 border-primary/50 pl-3 font-hindi-devanagari text-sm leading-relaxed text-foreground/80"
+        >
+          <p className="whitespace-pre-line">{member.line.text}</p>
+          <cite className="mt-1 block not-italic text-muted-foreground">— {member.line.poet}</cite>
+        </blockquote>
+      )}
+      <SocialIcons member={member} className="mt-4" />
+    </li>
+  );
+}
+
+/**
  * The committee heads: one row per team, stacked. On desktop the team's title (Hindi large,
  * English small beneath) sits on the left, stuck under the header while its heads scroll past,
  * until the next team's title replaces it; on phones the title sits above and the row swipes
@@ -81,31 +121,13 @@ export function Colonnade({ teams }: { teams: HeadTeam[] }) {
           >
             <ul className="flex w-max gap-8">
               {team.members.map((member, i) => (
-                <li
+                <MemberCard
                   key={member.id}
-                  data-lit={lit === member.id || undefined}
-                  className={`group w-52 shrink-0 snap-start sm:w-56 ${i % 2 ? "sm:pt-10" : ""}`}
-                >
-                  <LeafPhoto
-                    member={member}
-                    lit={lit === member.id}
-                    onToggle={() => setLit(lit === member.id ? null : member.id)}
-                  />
-                  <p className="mt-7 font-display text-2xl text-foreground">{member.name}</p>
-                  <p lang="hi" className="font-hindi-devanagari text-lg text-primary">
-                    {member.nameHindi}
-                  </p>
-                  {member.line && (
-                    <blockquote
-                      lang="hi"
-                      className="mt-3 border-l-2 border-primary/50 pl-3 font-hindi-devanagari text-sm leading-relaxed text-foreground/80"
-                    >
-                      <p className="whitespace-pre-line">{member.line.text}</p>
-                      <cite className="mt-1 block not-italic text-muted-foreground">— {member.line.poet}</cite>
-                    </blockquote>
-                  )}
-                  <SocialIcons member={member} className="mt-4" />
-                </li>
+                  member={member}
+                  lit={lit === member.id}
+                  onToggle={() => setLit(lit === member.id ? null : member.id)}
+                  className={`w-52 shrink-0 snap-start sm:w-56 ${i % 2 ? "sm:pt-10" : ""}`}
+                />
               ))}
             </ul>
           </div>
