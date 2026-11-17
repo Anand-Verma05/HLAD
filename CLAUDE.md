@@ -13,9 +13,9 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 
 ## Layout
 
-- `app/(site)/` — public pages (`page.tsx` home, `about/`, `team/`) sharing `app/(site)/layout.tsx`
+- `app/(site)/` — public pages (`page.tsx` home, `about/`, `team/`, `alumni/`, `login/`, `register/`) sharing `app/(site)/layout.tsx`
 - `app/kavyanjali/` — the Kavyanjali experience page. Deliberately outside `(site)` (no site header/footer; it links back to `/`). Ignores the site's light/dark toggle: it alternates three tones — charcoal (`--tone-ink`), parchment (`--tone-paper`) and black — via `data-scene` (night/paper/ink), using the fixed `--tone-*` tokens in `theme.css` (which `.dark` never overrides) and the `next/font` variables; black is the only page-specific colour. Code in `src/components/kavyanjali/` (markup `KavyanjaliPage.tsx`, behaviour `kavyanjali-motion.ts` with GSAP + Lenis, canvas `night-sky.ts`, styles `kavyanjali.css` scoped under `.kv`), yearly content in `src/data/kavyanjali.ts`, media in `public/kavyanjali/media/`. `startKavyanjali()` must keep returning a full cleanup (tickers, listeners, Lenis, ScrollTriggers) or client navigation away will leak.
-- `app/login`, `app/register` — auth pages; `app/api/auth/*`, `app/api/users/*` — route handlers (register, login, logout, me, users, promote, demote)
+- `app/(site)/login`, `app/(site)/register` — auth pages on the home hero's backdrop via `src/components/auth/AuthShell` (headline + desktop-only aside left, form card inside the hero's two tilted frames right); `LoginForm`/`RegisterForm` call the auth API (register → `/login?registered=1`); `AuthField` = label + `ui/input` + password show/hide. `app/not-found.tsx` uses the same backdrop. `app/api/auth/*`, `app/api/users/*` — route handlers (register, login, logout, me, users, promote, demote)
 - `src/components/` — organised as a component library: `ui/`, `shared/`, `text-effects/`, `background-effects/`, `layout/`, `home/`, `about/` (see "Component library" below)
 - `src/data/*.ts` — static content (events, faqs, team, gallery, navigation, about, quotes). Edit content here, not inside components. Section headings are design and stay inline in the section (passed to `SectionHeader`).
 - `lib/db.js`, `models/user.js`, `utils/verifyToken.js` — backend (root level, JS). `src/models`, `src/lib`, `src/types` are currently empty.
