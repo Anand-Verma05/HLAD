@@ -32,6 +32,7 @@ export const footerLinks: { label: string; href: string }[] = [
   ...navItems
     .filter((item) => item.sectionId !== "hero")
     .map((item) => ({ label: item.label, href: hrefFor(item) })),
+  { label: "Kavyanjali", href: "/kavyanjali" },
   { label: "Gallery", href: "/#gallery" },
   { label: "Membership", href: "/register" },
 ];

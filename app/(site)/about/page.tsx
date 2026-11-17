@@ -167,6 +167,13 @@ export default function AboutPage() {
               and shayars to campus — and it is planned, funded and run by students, down to the
               sponsorships.
             </p>
+            <Link
+              href="/kavyanjali"
+              className="group mt-8 inline-flex items-center gap-2 font-display text-lg text-foreground underline decoration-primary underline-offset-8 hover:text-primary"
+            >
+              Step into Kavyanjali
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
           </div>
 
           <div>

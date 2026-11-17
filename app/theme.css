@@ -1,17 +1,24 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* ── Fixed tones: identical in light and dark mode (.dark never overrides them).
+        The flipping tokens below point at them; pages that mix light and dark
+        surfaces regardless of the theme (e.g. /kavyanjali) use them directly. ── */
+  --tone-paper:      #faf6ee;
+  --tone-ink:        #2a221c;
+  --tone-ink-muted:  #5c534c;
+
   /* ── HLAD brand palette ── */
   --saffron:        #FF9933;
   --saffron-dark:   #E88520;
   --saffron-light:  #FFB366;
   --saffron-deep:   #c45f18;
   --saffron-soft:   #f4a862;
-  --parchment:      #faf6ee;
+  --parchment:      var(--tone-paper);
   --parchment-dark: #f0e8dc;
   --beige:          #ebe3d4;
-  --charcoal:       #2a221c;
-  --charcoal-muted: #5c534c;
+  --charcoal:       var(--tone-ink);
+  --charcoal-muted: var(--tone-ink-muted);
   --gold:           #c9a227;
   --gold-soft:      #dfc78a;
 
