@@ -9,13 +9,7 @@ export const metadata: Metadata = {
   description: "Sign in to your HLAD account.",
 };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ registered?: string }>;
-}) {
-  const { registered } = await searchParams;
-
+export default function LoginPage() {
   return (
     <AuthShell
       title="Welcome back"
@@ -23,7 +17,7 @@ export default async function LoginPage({
       intro="Sign in to pick up where you left off with the Hindi Literary and Debating Club."
       aside={<RotatingQuote quotes={heroQuotes} />}
     >
-      <LoginForm registered={registered === "1"} />
+      <LoginForm />
     </AuthShell>
   );
 }

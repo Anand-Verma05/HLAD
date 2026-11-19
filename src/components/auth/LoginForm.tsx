@@ -4,11 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthField } from "@/src/components/auth/AuthField";
+import { AuthDivider, GoogleSignInButton } from "@/src/components/auth/GoogleSignInButton";
 import { Button } from "@/src/components/ui/button";
+import { useAuth } from "@/src/context/AuthContext";
+import { safeNext } from "@/src/lib/next-path";
 
-/** Signs in through POST /api/auth/login (which sets the session cookie), then goes home. */
-export function LoginForm({ registered = false }: { registered?: boolean }) {
+/**
+ * Signs in through POST /api/auth/login (which sets the session cookie), then returns to
+ * ?next= (e.g. the library) or home.
+ */
+export function LoginForm() {
   const router = useRouter();
+  const { setUser } = useAuth();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -24,14 +31,16 @@ export function LoginForm({ registered = false }: { registered?: boolean }) {
         body: JSON.stringify({ email: data.get("email"), password: data.get("password") }),
       });
       if (res.ok) {
-        router.push("/");
+        const { user } = await res.json();
+        setUser(user);
+        router.replace(safeNext("/"));
         router.refresh();
         return;
       }
-      // 404 (no such user) and 401 (wrong password) get the same message on purpose.
+      // The API answers 401 for both "no such user" and "wrong password", on purpose.
       setError(
-        res.status === 401 || res.status === 404
-          ? "That email and password don't match."
+        res.status === 401
+          ? "That email and password don't match. If you signed up with Google, use the Google button."
           : "Something went wrong. Please try again.",
       );
     } catch {
@@ -45,13 +54,12 @@ export function LoginForm({ registered = false }: { registered?: boolean }) {
       <h2 className="font-display text-2xl text-foreground">Sign in</h2>
       <p lang="hi" className="font-hindi-devanagari text-sm text-primary">प्रवेश करें</p>
 
-      {registered && (
-        <p role="status" className="mt-5 rounded-lg border-l-4 border-primary bg-primary/10 px-4 py-3 font-body text-sm text-foreground">
-          Your account is ready. Sign in to continue.
-        </p>
-      )}
+      <div className="mt-6">
+        <GoogleSignInButton text="signin_with" />
+      </div>
+      <AuthDivider />
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <AuthField id="email" label="Email" type="email" required autoComplete="email" placeholder="you@example.com" />
         <AuthField id="password" label="Password" type="password" required autoComplete="current-password" />
 

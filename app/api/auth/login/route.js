@@ -1,78 +1,32 @@
-import userModel from "@/models/user";
-import mongoose from "mongoose";
-import jwt from "jsonwebtoken";
-import bcrypt from 'bcrypt';
-import { connectDB } from "@/lib/db";
 import { NextResponse } from "next/server";
-export async function POST(req){
+import bcrypt from "bcrypt";
+import { connectDB } from "@/lib/db";
+import { jsonError, setAuthCookie } from "@/lib/auth";
+import userModel from "@/models/user";
 
-    try{
-        await connectDB();
-        const body=await req.json();
+// POST { email, password }
+export async function POST(req) {
+  try {
+    const body = await req.json().catch(() => ({}));
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
 
-        const {email,password}=body;
+    if (!email || !password) return jsonError("Email and password are required", 400);
 
-        if(!email || !password){
-            return Response.json({
-                message:"All fields are required",
-            },
-        {
-            status:400,
-        });
-        }
+    await connectDB();
+    const user = await userModel.findOne({ email }).select("+password");
 
-        const user=await userModel.findOne({email});
-
-        if(!user){
-            return Response.json({
-                message:"no such user",
-            },{
-                status:404
-            });
-        }
-
-        const isCorrect = await bcrypt.compare(
-            password,user.password
-        );
-
-        if(!isCorrect){
-            return Response.json({
-                message:"email or password incorrect",
-            },{
-                status:401
-            });
-        }
-
-        const token=jwt.sign({
-            id:user._id,
-            role:user.role,
-            email:user.email,
-        },process.env.JWT_SECRET);
-
-         const response= NextResponse.json({
-            message:"login successfull",
-         },
-        {
-            status:200
-        });
-
-        response.cookies.set("token",token,{
-            httpOnly:true,
-            secure:false,
-            sameSite:"strict",
-            path:"/",
-        });
-
-        return response;
-    }catch(err){
-        console.log(err);
-
-        return Response.json({
-            message:"Something went wrong",
-        },{
-            status:500,
-        });
+    // Same message for unknown email and wrong password, so the form can't be used
+    // to discover which emails are registered.
+    // Google-only accounts have no password; give the same answer (plus a hint) rather than crashing.
+    if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
+      return jsonError("Incorrect email or password. If you signed up with Google, use “Continue with Google”.", 401);
     }
 
-
+    const response = NextResponse.json({ message: "Logged in", user: user.toPrivateJSON() });
+    return setAuthCookie(response, user);
+  } catch (err) {
+    console.error(err);
+    return jsonError("Something went wrong", 500);
+  }
 }

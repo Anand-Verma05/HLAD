@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Menu, X, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "@/src/components/layout/ThemeToggle";
+import { AccountMenu, UserAvatar, useLogout } from "@/src/components/layout/AccountMenu";
+import { useAuth } from "@/src/context/AuthContext";
+import { loginUrl } from "@/src/lib/next-path";
+import { isAdminRole } from "@/lib/roles";
 import { navItems, hrefFor, contactDetails, type NavItem } from "@/src/data/navigation";
 
 // Several of these were <button>s, which the global `button` rule renders at weight 500
@@ -63,6 +67,8 @@ export function Header() {
   const isScrolled = useIsScrolled();
   const activeSection = useActiveSection(isHome);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user } = useAuth();
+  const handleLogout = useLogout();
 
   /* Lock body scroll while the drawer is open, and close it on Escape. */
   useEffect(() => {
@@ -83,7 +89,9 @@ export function Header() {
   }, [isMobileMenuOpen]);
 
   const isActive = (item: NavItem) =>
-    item.route ? pathname === item.route : isHome && activeSection === item.sectionId;
+    item.route
+      ? pathname === item.route || pathname.startsWith(`${item.route}/`)
+      : isHome && activeSection === item.sectionId;
 
   // On the home page an anchor-only item scrolls instead of navigating; anywhere
   // else (or with a modifier key) the browser follows the href.
@@ -143,7 +151,7 @@ export function Header() {
             </MotionLink>
 
             {/* Desktop navigation */}
-            <nav className="hidden lg:flex items-center gap-8" aria-label="Main">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-8" aria-label="Main">
               {navItems.map((item) => {
                 const active = isActive(item);
                 return (
@@ -183,14 +191,8 @@ export function Header() {
             <div className="flex items-center gap-4">
               <ThemeToggle />
 
-              <MotionLink
-                href="/register"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="hidden md:flex items-center gap-2 bg-primary hover:bg-saffron-dark text-white px-6 py-3 rounded-lg font-display font-medium transition-all duration-300 shadow-md hover:shadow-lg"
-              >
-                Join Now
-              </MotionLink>
+              {/* Login + Join Now when logged out, avatar menu when logged in */}
+              <AccountMenu />
 
               <button
                 type="button"
@@ -321,13 +323,60 @@ export function Header() {
                   transition={{ duration: 0.3, delay: 0.5 }}
                   className="mt-8 space-y-3"
                 >
-                  <Link
-                    href="/register"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
-                  >
-                    Join HLAD
-                  </Link>
+                  {user ? (
+                    <>
+                      <div className="flex items-center gap-3 rounded-lg bg-muted p-4">
+                        <UserAvatar name={user.name} photo={user.photo} size={40} />
+                        <div className="min-w-0">
+                          <span className="block truncate font-display font-medium text-foreground">{user.name}</span>
+                          <span className="block truncate text-xs font-body text-muted-foreground">{user.email}</span>
+                        </div>
+                      </div>
+                      <Link
+                        href="/profile"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
+                      >
+                        My profile
+                      </Link>
+                      {isAdminRole(user.role) && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
+                        >
+                          Admin panel
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          handleLogout();
+                        }}
+                        className="block w-full text-center text-destructive py-3 rounded-lg font-display font-medium transition-colors hover:bg-muted"
+                      >
+                        Log out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href={loginUrl(pathname, "/register")}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full text-center bg-primary hover:bg-saffron-dark text-white py-4 rounded-lg font-display font-medium transition-all duration-300 shadow-lg"
+                      >
+                        Join HLAD
+                      </Link>
+                      <Link
+                        href={loginUrl(pathname)}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full text-center bg-background hover:bg-secondary hover:text-white text-foreground py-4 rounded-lg border-2 border-secondary font-display font-medium transition-all duration-300"
+                      >
+                        Sign in
+                      </Link>
+                    </>
+                  )}
                   <a
                     href={`mailto:${contactDetails.email}`}
                     onClick={() => setIsMobileMenuOpen(false)}

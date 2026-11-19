@@ -19,7 +19,9 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { id: "home", label: "Home", labelHindi: "मुख्य", sectionId: "hero" },
   { id: "about", label: "About", labelHindi: "परिचय", sectionId: "about", route: "/about" },
-  { id: "events", label: "Events", labelHindi: "कार्यक्रम", sectionId: "events" },
+  { id: "events", label: "Events", labelHindi: "कार्यक्रम", sectionId: "events", route: "/events" },
+  { id: "gallery", label: "Gallery", labelHindi: "स्मृतियाँ", sectionId: "gallery", route: "/gallery" },
+  { id: "library", label: "Library", labelHindi: "पुस्तकालय", sectionId: "library", route: "/library" },
   { id: "team", label: "Team", labelHindi: "टीम", sectionId: "team", route: "/team" },
   { id: "faq", label: "FAQ", labelHindi: "प्रश्न", sectionId: "faq" },
 ];
@@ -36,7 +38,7 @@ export const footerLinks: { label: string; href: string }[] = [
     .filter((item) => item.sectionId !== "hero")
     .map((item) => ({ label: item.label, href: hrefFor(item) })),
   { label: "Kavyanjali", href: "/kavyanjali" },
-  { label: "Gallery", href: "/#gallery" },
+  { label: "Alumni", href: "/alumni" },
   { label: "Membership", href: "/register" },
 ];
 

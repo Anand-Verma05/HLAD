@@ -9,13 +9,17 @@ const isDev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
   // Next.js injects inline bootstrap scripts; dev mode also needs eval for hot reload.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  // Remote photos must be listed here. These two serve the placeholder photos; add any new host.
-  "img-src 'self' data: blob: https://images.unsplash.com https://i.pravatar.cc",
+  // accounts.google.com: the "Sign in with Google" button (script, popup frame, styles).
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://accounts.google.com`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
+  // Remote photos must be listed here. Unsplash/pravatar serve the placeholder photos;
+  // res.cloudinary.com serves uploaded avatars, event/gallery photos and book covers.
+  "img-src 'self' data: blob: https://images.unsplash.com https://i.pravatar.cc https://res.cloudinary.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "media-src 'self'",
-  "connect-src 'self'",
+  // api.cloudinary.com: signed uploads go straight from the browser to Cloudinary.
+  "connect-src 'self' https://api.cloudinary.com https://accounts.google.com",
+  "frame-src https://accounts.google.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -32,6 +36,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  images: {
+    // Allow next/image to serve photos uploaded to Cloudinary.
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Lora, Rozha_One, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/src/components/shared/theme-provider";
+import { AuthProvider } from "@/src/context/AuthContext";
+import { Toaster } from "@/src/components/ui/sonner";
 
 // Rozha One: h1/h2 headlines. Tiro: smaller titles, names, verses, Hindi labels
 // (exposed as font-display). Lora: body. None of them get bold weights.
@@ -53,7 +55,17 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <AuthProvider>
+            {children}
+            {/* Top-right, offset to sit just below the fixed header */}
+            <Toaster
+              position="top-right"
+              richColors
+              closeButton
+              offset={{ top: 96, right: 24 }}
+              mobileOffset={{ top: 88, right: 12, left: 12 }}
+            />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
