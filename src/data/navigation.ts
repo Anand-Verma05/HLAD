@@ -1,3 +1,6 @@
+import { Camera, type LucideIcon } from "lucide-react";
+import { instagram } from "@/src/data/about";
+
 /**
  * Site navigation. Each item maps to a home-page section; set `route` once its own
  * page exists and the header, footer and active state follow. Until then it links to
@@ -42,3 +45,8 @@ export const contactDetails = {
   email: "hladnitkkr@nitkkr.ac.in",
   phone: "+91 123 456 7890",
 };
+
+/** Footer social icons. Add an entry to show one, delete it to hide it. Only list profiles that exist. */
+export const socialLinks: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: "Instagram", href: instagram.url, icon: Camera },
+];

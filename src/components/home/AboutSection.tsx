@@ -9,6 +9,7 @@ import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { CountUp } from "@/src/components/text-effects/CountUp";
 import { clubStats, whatWeProvide } from "@/src/data/about";
 
+
 /* ─── Main Component ────────────────────────────────────────────── */
 export function AboutSection() {
   return (
@@ -73,8 +74,9 @@ export function AboutSection() {
           <Reveal x={-30} y={0} className="space-y-6">
             <div className="relative">
               <ImageWithFallback
-                src="https://images.unsplash.com/photo-1720701574961-320111f1181c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoaW5kaSUyMGNhbGxpZ3JhcGh5JTIwbWFudXNjcmlwdCUyMGFuY2llbnR8ZW58MXx8fHwxNzcyMDI0MDcwfDA&ixlib=rb-4.1.0&q=80&w=1080"
+                src="https://images.unsplash.com/photo-1720701574961-320111f1181c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
                 alt="Ancient Hindi manuscripts"
+                sizes="(min-width: 768px) 50vw, 100vw"
                 className="w-full h-80 object-cover rounded-lg shadow-lg"
               />
               <div className="absolute -bottom-4 -right-2 sm:-right-4 bg-primary p-4 rounded-lg shadow-xl">
@@ -89,7 +91,7 @@ export function AboutSection() {
                 Our Heritage
               </h3>
               <p className="text-foreground/80 font-body leading-relaxed mb-4">
-                Founded in 2020, HLAD has been a beacon for Hindi literature enthusiasts. We celebrate the rich tapestry of Hindi literary tradition while embracing contemporary voices and experimental forms.
+                HLAD is the official cultural club of NIT Kurukshetra. We celebrate the rich tapestry of Hindi literary tradition while embracing contemporary voices and experimental forms.
               </p>
               <p className="text-foreground/80 font-body leading-relaxed">
                 Our mission is to preserve, promote, and evolve the beautiful Hindi language through poetry, prose, and passionate discourse.

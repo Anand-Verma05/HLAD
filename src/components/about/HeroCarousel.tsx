@@ -82,7 +82,7 @@ export function HeroCarousel() {
           <div className="flex">
             {heroHighlights.map((item) => (
               <div key={item.title} className="relative aspect-4/3 min-w-0 shrink-0 grow-0 basis-full md:aspect-4/5">
-                <ImageWithFallback src={item.src} alt={item.alt} className="h-full w-full object-cover" />
+                <ImageWithFallback src={item.src} alt={item.alt} sizes="(min-width: 768px) 40vw, 100vw" className="h-full w-full object-cover" />
                 <div
                   aria-hidden
                   className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent"

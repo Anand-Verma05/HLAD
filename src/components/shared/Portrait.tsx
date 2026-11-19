@@ -21,6 +21,7 @@ export function Portrait({
       <ImageWithFallback
         src={member.image}
         alt={member.name}
+        sizes="320px"
         className={cn("h-full w-full object-cover", className)}
       />
     );

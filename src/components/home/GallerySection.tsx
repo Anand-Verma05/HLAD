@@ -1,4 +1,5 @@
 "use client";
+import Image from 'next/image'
 import { motion } from 'motion/react'
 import { Images } from 'lucide-react'
 import { BrushStrokes } from '@/src/components/background-effects/BrushStrokes'
@@ -29,13 +30,12 @@ export function GallerySection() {
                 className={`overflow-hidden rounded-2xl border border-white/70 bg-white/60 shadow-[0_12px_40px_rgba(42,34,28,0.08)] backdrop-blur-sm`}
               >
                 <div className={`relative ${it.height} overflow-hidden`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- next/image not configured yet; see Phase 4 */}
-                  <img
+                  <Image
                     src={it.src}
                     alt={it.label}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    fill
+                    sizes="(min-width: 1024px) 384px, 50vw"
+                    className="object-cover"
                   />
                   {/* Subtle scrim so the white caption stays readable. Black, not `charcoal` —
                       that token flips to a light colour in dark mode. */}

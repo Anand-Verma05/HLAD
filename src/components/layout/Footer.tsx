@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { BookOpen, Mail, Phone, MapPin, MessageCircleMore, Camera, BriefcaseBusiness, Globe } from "lucide-react";
-import { footerLinks, contactDetails } from "@/src/data/navigation";
+import { BookOpen, Mail, Phone, MapPin } from "lucide-react";
+import { footerLinks, contactDetails, socialLinks } from "@/src/data/navigation";
 
 export function Footer() {
   return (
@@ -26,37 +26,21 @@ export function Footer() {
               </div>
             </div>
             <p className="font-body text-secondary-foreground/70 mb-6 leading-relaxed max-w-md">
-              Celebrating the richness of Hindi literature and fostering a vibrant community of writers, poets, and literature enthusiasts since 2020.
+              The official cultural club of NIT Kurukshetra, celebrating Hindi literature and building a community of speakers, writers and poets.
             </p>
             <div className="flex gap-3">
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="Twitter"
-              >
-                <MessageCircleMore className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="Instagram"
-              >
-                <Camera className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="LinkedIn"
-              >
-                <BriefcaseBusiness className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
-                aria-label="Facebook"
-              >
-                <Globe className="w-5 h-5" />
-              </a>
+              {socialLinks.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-11 h-11 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-all duration-300"
+                  aria-label={label}
+                >
+                  <Icon className="w-5 h-5" />
+                </a>
+              ))}
             </div>
           </div>
 
@@ -128,28 +112,8 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-secondary-foreground/60">
           <p className="font-body">
-            © 2026 HLAD. All rights reserved.
+            © {new Date().getFullYear()} HLAD. All rights reserved.
           </p>
-          <div className="flex gap-6">
-            <a
-              href="#"
-              className="hover:text-primary transition-colors duration-300 font-body"
-            >
-              Privacy Policy
-            </a>
-            <a
-              href="#"
-              className="hover:text-primary transition-colors duration-300 font-body"
-            >
-              Terms of Service
-            </a>
-            <a
-              href="#"
-              className="hover:text-primary transition-colors duration-300 font-body"
-            >
-              Cookie Policy
-            </a>
-          </div>
         </div>
       </div>
 

@@ -12,13 +12,14 @@ import { HeroCarousel } from "@/src/components/about/HeroCarousel";
 import { Button } from "@/src/components/ui/button";
 import { instagram, kavyanjali, pillars, socialPosts, teams } from "@/src/data/about";
 
-const DEVANAGARI_BAND = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म";
 
 export const metadata: Metadata = {
   title: "About — HLAD",
   description:
     "HLAD is the official cultural club of NIT Kurukshetra — the Hindi voice on the college's stages, the home of Kavyanjali, and four teams for oratory, debating, writing and social media.",
 };
+
+const DEVANAGARI_BAND = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म";
 
 const eyebrow = "font-body text-xs font-semibold uppercase tracking-[0.2em]";
 
@@ -302,6 +303,7 @@ export default function AboutPage() {
                 <ImageWithFallback
                   src={post.src}
                   alt={post.alt}
+                  sizes="(min-width: 768px) 25vw, 50vw"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 {post.isReel && (

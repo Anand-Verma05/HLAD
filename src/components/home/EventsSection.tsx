@@ -74,6 +74,7 @@ export function EventsSection() {
                       <ImageWithFallback
                         src={event.image}
                         alt={event.title}
+                        sizes="(min-width: 768px) 400px, 85vw"
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                       />
                       <div className="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-body">
