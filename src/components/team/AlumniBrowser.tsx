@@ -30,7 +30,7 @@ export function AlumniBrowser({ batches, initial }: { batches: { year: string; c
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState<Record<string, number>>({});
-  const [lit, setLit] = useState<number | null>(null);
+  const [lit, setLit] = useState<number | string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setQ(query.trim()), 250);

@@ -27,7 +27,9 @@ export function Portrait({
     );
   }
 
-  const initial = graphemes.segment(member.nameHindi)[Symbol.iterator]().next().value?.segment ?? "";
+  // Falls back to the English name for members who haven't added a Hindi name yet.
+  const initial =
+    graphemes.segment(member.nameHindi || member.name)[Symbol.iterator]().next().value?.segment?.toUpperCase() ?? "";
   return (
     <div
       aria-hidden
