@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +10,9 @@ const FASTAPI_URL = (
   process.env.FASTAPI_URL || (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:8000")
 ).replace(/\/+$/, "");
 
-// Only these top-level FastAPI routes are reachable through the website, so new (e.g. admin)
-// routes on the microservice are not exposed automatically. Add to this list when the site needs one.
-const ALLOWED_ROOTS = new Set(["books", "user", "request", "ledger", "health"]);
+// Only these top-level FastAPI routes are reachable through the website, so new
+// routes on the microservice are not exposed automatically.
+const ALLOWED_ROOTS = new Set(["books", "user", "request", "ledger", "health", "admin"]);
 
 // Routes in FastAPI microservice that expect a trailing slash
 const TRAILING_SLASH_ROUTES = new Set(["user", "books", "request"]);
@@ -31,6 +32,10 @@ async function handleProxy(req, { params }) {
     // "." / ".." segments would let a path like books/../admin escape the allow-list.
     if (!ALLOWED_ROOTS.has(slug[0]) || slug.some((s) => s === "." || s === "..")) {
         return NextResponse.json({ message: "Not found" }, { status: 404 });
+    }
+    if (slug[0] === "admin") {
+        const { error } = await requireUser(["admin", "owner"]);
+        if (error) return error;
     }
     let path = slug.map(encodeURIComponent).join("/");
 
