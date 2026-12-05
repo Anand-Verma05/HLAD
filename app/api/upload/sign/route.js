@@ -19,7 +19,9 @@ export async function POST(req) {
     if (error) return error;
 
     const { folder } = await req.json().catch(() => ({}));
-    if (!(folder in FOLDERS)) {
+    // Object.hasOwn, not `in`: `in` also matches inherited keys like "constructor" or "toString",
+    // which would sign uploads into hlad/constructor etc. for any logged-in user.
+    if (typeof folder !== "string" || !Object.hasOwn(FOLDERS, folder)) {
       return jsonError(`folder must be one of: ${Object.keys(FOLDERS).join(", ")}`, 400);
     }
     if (!FOLDERS[folder](user.role)) return jsonError("You don't have permission to do this", 403);

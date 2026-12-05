@@ -318,39 +318,12 @@
   );
 }
 
-.section-events {
-  background: linear-gradient(
-    to bottom,
-    var(--events-from),
-    var(--events-mid) 45%,
-    var(--events-to)
-  );
-}
-
 .section-gallery {
   background: linear-gradient(
     to bottom,
     var(--gallery-from),
     var(--gallery-mid) 45%,
     var(--gallery-to)
-  );
-}
-
-.section-team {
-  background: linear-gradient(
-    to bottom,
-    var(--team-from),
-    var(--team-mid) 45%,
-    var(--team-to)
-  );
-}
-
-.section-faq {
-  background: linear-gradient(
-    to bottom,
-    var(--faq-from),
-    var(--faq-mid) 55%,
-    var(--faq-to)
   );
 }
 

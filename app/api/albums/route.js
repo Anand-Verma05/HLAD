@@ -4,6 +4,7 @@ import { getSessionUser, jsonError, requireUser, validationErrorResponse } from 
 import { GALLERY_MANAGERS, canManageGallery } from "@/lib/roles";
 import { uniqueSlug } from "@/lib/slug";
 import albumModel from "@/models/album";
+import { resolveAlbumEvent } from "@/lib/album-access";
 
 // GET /api/albums?event=<eventId>&all=1 — album folders (summaries, no photo lists)
 export async function GET(req) {
@@ -36,13 +37,15 @@ export async function POST(req) {
 
     const title = String(body.title || "").trim();
     if (!title) return jsonError("Album title is required", 400);
+    const linked = await resolveAlbumEvent(body.event);
+    if (linked.error) return linked.error;
 
     const album = await albumModel.create({
       title,
       slug: await uniqueSlug(albumModel, title),
       description: String(body.description || "").trim(),
       date: body.date ? new Date(body.date) : null,
-      event: mongoose.isValidObjectId(body.event) ? body.event : null,
+      event: linked.event,
       published: body.published !== false,
     });
     await album.populate("event", "name slug");

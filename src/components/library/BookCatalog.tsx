@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -10,7 +10,6 @@ import {
   Clock,
   Send,
   User,
-  Mail,
   Camera,
   Loader2,
   ImagePlus,
@@ -37,12 +36,11 @@ import { BookResponse, OwnerInfo } from '@/src/types/library';
 import { updateBookCover, deleteBook } from '@/src/lib/libraryApi';
 
 // Safe cover image renderer with automatic fallback to default cover
+const DEFAULT_COVER = '/default-book-cover.svg';
 const BookCoverImage: React.FC<{ src: string | null | undefined; alt: string }> = ({ src, alt }) => {
-  const [imgSrc, setImgSrc] = useState(src || '/default-book-cover.svg');
-
-  useEffect(() => {
-    setImgSrc(src || '/default-book-cover.svg');
-  }, [src]);
+  // Remember which URL failed to load; a new `src` gets a fresh try without needing an effect.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgSrc = src && src !== failedSrc ? src : DEFAULT_COVER;
 
   return (
     <Image
@@ -51,7 +49,7 @@ const BookCoverImage: React.FC<{ src: string | null | undefined; alt: string }> 
       fill
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
       className="object-cover transition-transform duration-500 group-hover:scale-105"
-      onError={() => setImgSrc('/default-book-cover.svg')}
+      onError={() => setFailedSrc(src ?? null)}
       unoptimized
     />
   );
@@ -64,7 +62,7 @@ interface BookCatalogProps {
   onRequestBorrow: (book: BookResponse) => void;
   /** Omit when logged out: hides "Share a Book" buttons. */
   onOpenAddBook?: () => void;
-  onUpdateBookCover?: (bookId: string, coverUrl: string) => void;
+  onUpdateBookCover?: (bookId: string, coverUrl: string) => Promise<void> | void;
   onDeleteBook?: (bookId: string) => Promise<void> | void;
   isLoading?: boolean;
 }
@@ -186,12 +184,16 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
       const uploadData = await uploadRes.json();
       const secureUrl = uploadData.secure_url;
 
-      await updateBookCover(book.id, secureUrl);
-      toast.success(`"${book.title}" का कवर बदल गया!`, { id: toastId });
-      if (onUpdateBookCover) {
-        onUpdateBookCover(book.id, secureUrl);
+      if (secureUrl) {
+        if (onUpdateBookCover) {
+          await onUpdateBookCover(book.id, secureUrl);
+        } else {
+          await updateBookCover(book.id, secureUrl);
+        }
+        toast.success(`"${book.title}" का कवर बदल गया!`, { id: toastId });
       }
     } catch (err: unknown) {
+      console.error('Cover upload error:', err);
       const message = err instanceof Error ? err.message : 'कवर बदलने में दिक्कत आई।';
       toast.error(message, { id: toastId });
     } finally {

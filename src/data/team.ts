@@ -4,7 +4,8 @@
 // `line` is each member's chosen couplet.
 
 export type TeamMember = {
-  id: number;
+  /** A number for the placeholder data here; the database id (a string) for real members. */
+  id: number | string;
   name: string;
   nameHindi: string;
   role: string;

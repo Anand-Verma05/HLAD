@@ -55,6 +55,24 @@ export async function fetchAllBooks(offset = 0, limit = 100): Promise<BookRespon
   return handleResponse<BookResponse[]>(res);
 }
 
+/**
+ * The whole catalogue: keeps asking for the next page until a short page comes back
+ * (capped at 2,000 books). `fetchPage` is fetchAllBooks or fetchBooks.
+ */
+export async function fetchEveryBook(
+  fetchPage: (offset: number, limit: number) => Promise<BookResponse[]> = fetchAllBooks,
+  pageSize = 100,
+  maxBooks = 2000,
+): Promise<BookResponse[]> {
+  const books: BookResponse[] = [];
+  for (let offset = 0; offset < maxBooks; offset += pageSize) {
+    const page = await fetchPage(offset, pageSize);
+    books.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return books;
+}
+
 export async function createBook(data: BookCreate): Promise<BookResponse> {
   const res = await fetch('/api/library/books', {
     method: 'POST',
@@ -81,7 +99,8 @@ export async function deleteBook(bookId: string): Promise<BookDeleteResponse> {
 }
 
 export async function registerUser(data: UserCreate): Promise<UserResponse> {
-  const res = await fetch('/api/library/user/', {
+  // No trailing slash: Next.js would redirect it first; the proxy adds the slash FastAPI needs.
+  const res = await fetch('/api/library/user', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -90,7 +109,7 @@ export async function registerUser(data: UserCreate): Promise<UserResponse> {
 }
 
 export async function requestBookBorrow(data: BookRequestCreate): Promise<BookRequestResponse> {
-  const res = await fetch('/api/library/request/', {
+  const res = await fetch('/api/library/request', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),

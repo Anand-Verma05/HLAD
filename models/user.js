@@ -89,10 +89,11 @@ userSchema.methods.toPrivateJSON = function () {
   };
 };
 
-// Shape for the public Team page: limited contact (no phone).
+// Shape for the public Team page: limited contact (no phone, no email).
 userSchema.methods.toPublicJSON = function () {
   const data = this.toPrivateJSON();
   delete data.phone;
+  delete data.email;
   delete data.createdAt;
   return data;
 };

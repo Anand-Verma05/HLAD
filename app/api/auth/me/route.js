@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminRole } from "@/lib/roles";
 import { getCloudinary, CLOUDINARY_ROOT } from "@/lib/cloudinary";
 import {
   getSession, jsonError, requireUser, setAuthCookie, tokenIsStale, validationErrorResponse,
@@ -86,6 +87,13 @@ export async function PATCH(req) {
     }
 
     if (!user.name) return jsonError("Name is required", 400);
+
+    // The Secretaries section of /team is filled from positions mentioning Secretary / सचिव
+    // (src/lib/team.ts), so only admins and the owner may hold that title.
+    const claimsSecretary = /secretary|सचिव/i.test(`${user.position} ${user.positionHindi}`);
+    if (claimsSecretary && !isAdminRole(user.role) && (user.isModified("position") || user.isModified("positionHindi"))) {
+      return jsonError("Only an admin can hold the Secretary position. Ask an admin to make you one.", 403);
+    }
 
     await user.save();
 

@@ -97,7 +97,7 @@ export function MemberCard({
  * Usage: `<Colonnade teams={headTeams} />`
  */
 export function Colonnade({ teams }: { teams: HeadTeam[] }) {
-  const [lit, setLit] = useState<number | null>(null);
+  const [lit, setLit] = useState<TeamMember["id"] | null>(null);
 
   return (
     <div className="divide-y divide-foreground/25">

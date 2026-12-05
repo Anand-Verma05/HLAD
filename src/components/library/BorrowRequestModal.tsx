@@ -43,8 +43,8 @@ export const BorrowRequestModal: React.FC<BorrowRequestModalProps> = ({
       toast.success(`Borrow request sent for "${book.title}"! The owner will review and coordinate pickup with you.`);
       onRequestSubmitted();
       onClose();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to submit borrow request. Please make sure you are logged in.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || 'Failed to submit borrow request. Please make sure you are logged in.');
     } finally {
       setLoading(false);
     }

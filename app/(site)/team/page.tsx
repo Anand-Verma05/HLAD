@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 import { BreathingOrb } from "@/src/components/background-effects/BreathingOrb";
 import { GhostGlyph } from "@/src/components/background-effects/GhostGlyph";
@@ -10,7 +11,8 @@ import { Colonnade, DeveloperCards } from "@/src/components/team/TeamCards";
 import { SplitText } from "@/src/components/text-effects/SplitText";
 import { Button } from "@/src/components/ui/button";
 import { alumniBatchSummary, alumniCount, getAlumniBatch } from "@/src/data/alumni";
-import { developers, headTeams, secretaries } from "@/src/data/team";
+import { developers, type HeadTeam, type TeamMember } from "@/src/data/team";
+import { getTeamSections } from "@/src/lib/team";
 
 export const metadata: Metadata = {
   title: "Team — HLAD",
@@ -19,8 +21,11 @@ export const metadata: Metadata = {
 };
 
 // The contents list in the hero: the secretaries, each team, and the rest, with how many people are in each.
-const contents = [
-  { id: "secretaries", name: "Secretaries", nameHindi: "सचिव", count: secretaries.length },
+// Sections with nobody in them yet are left out.
+const contentsFor = (secretaries: TeamMember[], headTeams: HeadTeam[]) => [
+  ...(secretaries.length
+    ? [{ id: "secretaries", name: "Secretaries", nameHindi: "सचिव", count: secretaries.length }]
+    : []),
   ...headTeams.map(({ id, role, roleHindi, members }) => ({
     id,
     name: role,
@@ -41,7 +46,15 @@ const hindiSub = "mt-1 font-hindi-devanagari text-2xl text-primary";
 // The page reads like an anthology: a roll call up front, the secretaries on a saffron page of
 // their own, one row per committee-head team, a pointer to the alumni page, and the developers
 // at the back.
-export default function TeamPage() {
+export default async function TeamPage() {
+  await connection(); // always fresh from the database
+  // Secretaries and committee heads are the real members in the database (see src/lib/team.ts).
+  const { secretaries, headTeams } = await getTeamSections().catch((err) => {
+    console.error("Team page: could not load members", err);
+    return { secretaries: [] as TeamMember[], headTeams: [] as HeadTeam[] };
+  });
+  const contents = contentsFor(secretaries, headTeams);
+
   return (
     <main>
       {/* 1 ── ROLL CALL: the headline, and a contents list that doubles as the page's navigation.
@@ -93,6 +106,7 @@ export default function TeamPage() {
       </section>
 
       {/* 2 ── SECRETARIES: a full saffron page; the two arch portraits flank their info, one high and one low */}
+      {secretaries.length > 0 && (
       <section
         id="secretaries"
         className="scroll-mt-20 overflow-hidden bg-primary px-6 py-14 text-secondary md:px-12 md:py-16"
@@ -161,8 +175,10 @@ export default function TeamPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 3 ── COMMITTEE HEADS: one row per team */}
+      {headTeams.length > 0 && (
       <section id="heads" className="section-about relative overflow-clip scroll-mt-20 px-6 py-20 md:px-12 md:py-28">
         <PlusPattern />
         <div className="relative mx-auto max-w-7xl">
@@ -175,6 +191,7 @@ export default function TeamPage() {
           <Colonnade teams={headTeams} />
         </div>
       </section>
+      )}
 
     
       {/* 4 ── DEVELOPERS: the people who built this site */}

@@ -31,6 +31,9 @@ const fontVariables = [lora, rozha, tiro]
   .join(" ");
 
 export const metadata: Metadata = {
+  // Base for absolute social-share (Open Graph / Twitter) image URLs. Set NEXT_PUBLIC_SITE_URL to
+  // the live domain in production, e.g. https://hlad.example.com
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "HLAD — Hindi Literary and Debating Club",
   description:
     "A scholarly community celebrating Hindi language, literature, and culture.",

@@ -18,7 +18,6 @@ export function NavigationProvider({ children }) {
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>
 }
 
-/* eslint-disable react-refresh/only-export-components -- hook paired with provider */
 export function useNavigationSection() {
   const ctx = useContext(NavigationContext)
   if (!ctx) throw new Error('useNavigationSection must be used within NavigationProvider')

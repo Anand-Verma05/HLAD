@@ -7,9 +7,10 @@ import { MemberCard } from "@/src/components/home/MemberCard";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
 import { Button } from "@/src/components/ui/button";
-import { coreTeam } from "@/src/data/team";
+import type { TeamMember } from "@/src/data/team";
 
-export function TeamSection() {
+/** `members`: the people to show — the home page passes real club members from the database. */
+export function TeamSection({ members }: { members: TeamMember[] }) {
   return (
     <section id="team" className="py-24 px-6 md:px-12 bg-background relative overflow-hidden">
       <GhostGlyph className="top-10 right-10">❀</GhostGlyph>
@@ -23,7 +24,7 @@ export function TeamSection() {
         />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-8">
-          {coreTeam.map((member, index) => (
+          {members.map((member, index) => (
             <Reveal key={member.id} delay={index * 0.1} y={30} duration={0.5}>
               <MemberCard member={member} />
             </Reveal>

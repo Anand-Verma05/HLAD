@@ -4,9 +4,12 @@ The website of **HLAD, the Hindi Literary and Debating Club of NIT Kurukshetra**
 (App Router, React 19, TypeScript, Tailwind CSS v4) with a light and a dark theme.
 
 Pages: **Home** `/`, **About** `/about`, **Team** `/team`, **Alumni** `/alumni`, **Kavyanjali** `/kavyanjali`,
-plus `/login` and `/register` (these need the backend, which is being built separately).
+**Events** `/events`, **Gallery** `/gallery`, **Library** `/library`, plus `/login`, `/register`, `/profile`
+and the admin pages `/admin`, `/admin/events`, `/admin/gallery`.
 
-Content that changes — people, events, photos, links and contact details — lives in `src/data/`.
+Club members, events and gallery albums live in **MongoDB** and are edited on the site (profile page and admin
+pages). Other content — about-page text, alumni, Kavyanjali, home-page samples, links and contact details —
+lives in `src/data/`.
 Paragraphs, headings, buttons and short labels are part of each page and are edited in its component.
 
 ---
@@ -20,11 +23,19 @@ npm install        # once
 npm run dev        # http://localhost:3000, reloads as you edit
 npm run build      # production build; run this before every deploy
 npm run start      # serve the production build locally
-npm run lint       # code checks
+npm run lint       # code checks (should report 0 problems)
+npm run test:api   # API checks against the running dev server — see section 7
+npm run seed:events  # add the core events to the database (safe to re-run)
 ```
 
-`npm run build` must pass before you deploy. It prints the list of pages; every public page should show `○`
-(static).
+Before the first `npm run dev`, copy `.env.example` to `.env.local` and fill it in (section 7).
+
+`npm run build` must pass before you deploy. It prints the list of pages: pages that read the database
+(`/`, `/team`, `/events`, `/gallery`) show `ƒ` (rendered on each request); the rest show `○` (static).
+
+On Windows, if `npm run dev` or `npm run build` fails with `ENOENT` or "could not acquire the lockfile",
+Windows Security's Controlled Folder Access is blocking Node in `Documents`: allow `node.exe` (and `git.exe`)
+under Windows Security → Virus & threat protection → Ransomware protection → Allow an app.
 
 ---
 
@@ -129,8 +140,8 @@ Cloudflare.
 1. `npm run lint` and `npm run build` locally; fix anything that fails.
 2. Connect the GitHub repository to the host. Every push to a branch gets a **preview URL** to check before
    anything goes live; pushes to `main` go to the real site.
-3. Set environment variables in the host's dashboard, never in the code (none are needed for the front end;
-   the backend will need some, see section 7).
+3. Set environment variables in the host's dashboard, never in the code. Every variable in `.env.example` is
+   needed in production (section 7), including `FASTAPI_URL` and `NEXT_PUBLIC_SITE_URL`.
 4. Add the custom domain in the host's dashboard and follow its DNS instructions. HTTPS and the `www`
    redirect are automatic on Vercel.
 
@@ -138,7 +149,7 @@ Cloudflare.
 
 - [ ] Replace every placeholder in `src/data/` with real content (section 2) and real photos (section 3).
 - [ ] Set the real `contactDetails` and `socialLinks` in `navigation.ts`.
-- [ ] Set `metadataBase` to the real domain in `app/layout.tsx` and add a 1200×630 share image
+- [ ] Set `NEXT_PUBLIC_SITE_URL` to the real domain (used as `metadataBase` in `app/layout.tsx`) and add a 1200×630 share image
       (`app/opengraph-image.png`), so links look right on WhatsApp, LinkedIn and Discord. Test at opengraph.xyz.
 - [ ] Add `app/sitemap.ts`, `app/robots.ts` and an `app/icon.png` / `apple-icon.png`.
 - [ ] Turn the Content-Security-Policy from report-only to enforced (section 5).
@@ -148,17 +159,43 @@ Cloudflare.
 
 ---
 
-## 7. Backend (not part of the front end yet)
+## 7. Backend
 
-`app/api/`, `lib/`, `models/` and `utils/` hold the sign-in code (MongoDB + JWT) written separately. The login
-and register pages call it. Until it is merged, reviewed and given its environment variables
-(`MONGODB_URI`, `JWT_SECRET`…), treat `/login` and `/register` as not ready. If the site launches without
-accounts, point the "Join" links (Header, Footer "Membership", About page) at a form URL instead of `/register` and delete the
-two pages. `/api/alumni` is front-end code and stays.
+`app/api/` (route handlers), `lib/` (database, auth, roles, rate limiting, Cloudinary, queries) and `models/`
+(user, event, album) are the backend: MongoDB + an httpOnly JWT cookie. The library at `/library` is a separate
+FastAPI service reached through `app/api/library/[...slug]`.
 
-Known things for the backend owner to review before it goes live: role checks in `api/users/promote`, cookie
-flags (`secure`) and token expiry in `api/auth/login`, input validation and rate limiting, and
-`npm audit` findings in `mongoose`.
+**Environment** — copy `.env.example` to `.env.local`: `MONGODB_URI`, `JWT_SECRET` (shared with the library
+service), the Cloudinary keys, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (the library's book-cover account),
+`FASTAPI_URL` (required in production), `NEXT_PUBLIC_SITE_URL`, and optionally `MONGODB_DNS_SERVERS` and
+`NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+
+**Roles** — user < member < admin < owner. The owner is set by hand in the database. Rules are in
+`lib/roles.js`; only admins/owner may hold a Secretary position (it puts them in the Secretaries section of
+`/team`). Login and register are rate-limited per IP and per email (`lib/rate-limit.js`, in memory).
+
+**API routes**
+
+| Method | Route | Who |
+| --- | --- | --- |
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | anyone (register/login rate-limited) |
+| POST | `/api/auth/google` | anyone (needs `NEXT_PUBLIC_GOOGLE_CLIENT_ID`) |
+| GET / PATCH | `/api/auth/me` | GET anyone (`user: null` when logged out); PATCH logged in |
+| GET | `/api/users`, PATCH `/api/users/promote`, `/api/users/demote` | admin, owner |
+| GET | `/api/users/lookup` | logged in (names + emails for the library's "shared by") |
+| GET | `/api/team` | public (members/admins/owner, no phone or email) |
+| GET | `/api/events` · POST `/api/events` · PATCH/DELETE `/api/events/:id` | GET public (`?all=1` admins); writes admin, owner |
+| GET | `/api/albums`, `/api/albums/:id` · POST/PATCH/DELETE, `/api/albums/:id/photos` | GET public (`?all=1` admins); writes admin, owner |
+| POST | `/api/upload/sign` `{ folder: "avatars" \| "events" \| "gallery" }` | logged in; events/gallery admins only |
+| GET | `/api/alumni?batch=` / `?q=` | public (data from `src/data/alumni.ts`) |
+| any | `/api/library/{books,user,request,ledger,health}/…` | proxied to the library service with the login token |
+| GET | `/api/health` | dev only: checks MongoDB + Cloudinary |
+
+**Testing** — with the dev server running, set `TEST_OWNER_EMAIL` and `TEST_OWNER_PASSWORD` (an owner account)
+and run `npm run test:api`. It uses the real database in `.env.local`, creates its own test accounts, events,
+albums and images, and deletes them at the end.
+
+Open problems and what is left to do are listed in `FIX-LIST.txt`.
 
 ---
 

@@ -8,8 +8,9 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 
 - `npm run dev` — dev server on http://localhost:3000
 - `npm run build` — production build (run before finishing non-trivial changes; catches type and hydration-adjacent errors)
-- `npm run lint` — ESLint
-- No test runner is configured.
+- `npm run lint` — ESLint (passes with 0 problems; `src/components/ui/**` is exempt from the `any` / React-compiler rules in `eslint.config.mjs`)
+- `npm run test:api` — end-to-end API checks against the running dev server and the REAL database in `.env.local` (needs `TEST_OWNER_EMAIL` / `TEST_OWNER_PASSWORD`; creates and deletes its own test records). No unit-test runner is configured.
+- `npm run seed:events` — adds the core events to MongoDB (skips slugs that exist)
 
 ## Layout
 
@@ -18,7 +19,9 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 - `app/(site)/login`, `app/(site)/register` — auth pages on the home hero's backdrop via `src/components/auth/AuthShell` (headline + desktop-only aside left, form card inside the hero's two tilted frames right); `LoginForm`/`RegisterForm` call the auth API (register → `/login?registered=1`); `AuthField` = label + `ui/input` + password show/hide. `app/not-found.tsx` uses the same backdrop. `app/api/auth/*`, `app/api/users/*` — route handlers (register, login, logout, me, users, promote, demote)
 - `src/components/` — organised as a component library: `ui/`, `shared/`, `text-effects/`, `background-effects/`, `layout/`, `home/`, `about/` (see "Component library" below)
 - `src/data/*.ts` — static content (events, faqs, team, gallery, navigation, about, quotes). Edit content here, not inside components. Section headings are design and stay inline in the section (passed to `SectionHeader`).
-- `lib/db.js`, `models/user.js`, `utils/verifyToken.js` — backend (root level, JS). `src/models`, `src/lib`, `src/types` are currently empty.
+- `app/(site)/events`, `gallery`, `library`, `profile`, `admin` (+ `admin/events`, `admin/gallery`) — DB-backed pages. `/team` and the home "Meet Our Team" read members from MongoDB via `src/lib/team.ts` (secretaries = position mentions Secretary/सचिव; other rows grouped by position, else department, else "Members"); `/events` and `/gallery` read `lib/queries.js`. The home Events and Gallery sections still use the static `src/data/` samples.
+- `/library` talks to the separate HLAD Library FastAPI service through `app/api/library/[...slug]` (allow-listed roots: books, user, request, ledger, health; only GET is retried; needs `FASTAPI_URL` in production). Book covers are stored by that service (`cover_url`).
+- Backend (root level, JS): `lib/` (db, auth, roles, rate-limit, cloudinary, queries…), `models/` (user, event, album). `src/lib` holds client/server helpers (`api.ts`, `libraryApi.ts`, `team.ts`…), `src/types` the shared TS types.
 - Import alias: `@/*` maps to the repo root, so imports look like `@/src/components/...`, not `@/components/...`.
 
 ## Styling conventions
@@ -34,7 +37,7 @@ Website for HLAD (Hindi Literature and Debating Club). Next.js 16 App Router, Re
 
 - Hydration: a multi-line template literal in `app/layout.tsx` caused a mismatch and is intentionally kept on one line. Avoid `Date.now()`/`Math.random()`/`window` checks during render in components that SSR; use effects.
 - This Next.js is newer than training data (see AGENTS.md). Check `node_modules/next/dist/docs/` before using routing, metadata, caching, or middleware/proxy APIs.
-- Auth: JWT carries role, email, and id so role checks need no DB call. Register does not set a cookie (user must log in after registering). Owner role is set manually in the DB.
+- Auth: httpOnly JWT cookie (`token`, 7 days) carrying sub/id, email and role. The website always re-reads the role from the DB; the library service trusts the token's role. Register DOES set the cookie (the user is logged in and sent to `/`). Login and register are rate-limited in memory (`lib/rate-limit.js`). Owner role is set manually in the DB. Only admins/owner may hold a Secretary position.
 - `log.md` is the author's personal scratch notes (partly Hinglish) — treat as reference for API routes, not as a spec.
 
 ## Component library
@@ -83,7 +86,7 @@ Step log:
 - [x] Step 4 — `/team` rebuilt on the real hierarchy: 2 **Secretaries** + 17 equal **Committee Heads** (titles can be shared) + 2–3 developers. Data in `src/data/team.ts`: `secretaries`, `heads` (keep same-title people adjacent), `headTeams` (heads grouped by title, each with an anchor `id`), `developers`, `coreTeam` (= secretaries + first 2 heads, feeds the home section). Page (`app/(site)/team/page.tsx`, server): hero — big Hindi "हाज़िर हैं" (Rozha) with the home-hero gradient/orb/rings, a faint ❀ and a contents list with one row per team (links to each team's anchor) → saffron Secretaries band (arch portraits; on desktop photo 1 high-left with its info at the top of the middle, photo 2 low-right with its info at the bottom, right-aligned) → Committee Heads (`PlusPattern` background) → Developers on a plain section. `team/TeamCards.tsx` (one client file) holds `LeafPhoto` (internal), `MemberCard`, `Colonnade` (one row per team; on desktop the Hindi team title — Rozha, saffron, English small beneath — is sticky under the header until the next team replaces it) and `DeveloperCards`. Heads and developers share the look: leaf frame (opposite corners rounded; the arch is the Secretaries' own), black-and-white photo with an offset saffron outline that turns to colour with a saffron glow on hover or tap. Headings are Hindi-first for team titles, English-first elsewhere; couplets stay Hindi. `SocialIcons` renders instagram/linkedin/github/email (mailto), each only when set; `http` links open in a new tab. **All names, photos (i.pravatar.cc stand-ins), couplets (public-domain Kabir/Rahim/Bharatendu), `#` links and example emails are placeholders.** Alumni (100+ people) live on their own page, `/alumni`, reached only from an Alumni strip on `/team` (not in the header or footer): the newest batch is sent with the page, other batches are fetched on pick from `GET /api/alumni?batch=YYYY`, and the search box calls `GET /api/alumni?q=…` across all batches (debounced, capped at 24, cached in memory and by HTTP headers); cards render 12 at a time via `team/AlumniBrowser.tsx` and the shared `MemberCard` in `TeamCards.tsx`. Data is generated placeholders in `src/data/alumni.ts` (4 batches × 28; swap `getAlumniBatch`/`searchAlumni` for a database query later; never import that file from a client component — it would ship all the data). Rejected: night-stage spotlight, attendance register, yearbook wall, newspaper, book, playing cards, name index, jharokha wall, doha spotlight, arch frames for heads. Verified: tsc clean, build passes, lint unchanged (14), light/dark/mobile screenshots.
 - [ ] Next — ideas not yet built: featured event + Upcoming/Past tabs, gallery lightbox, debate-motion card, word of the day. Extract `EventCard`/`MemberCard`/`FaqList` only when real `/events`, `/team` or `/faq` pages exist (the nav already reserves those routes).
 
-Known issues (not yet fixed): `HeroSection`'s own `motion` pieces and a few raw `motion` elements (e.g. `AboutSection` progress bar) still need a reduced-motion check. `.section-events`, `.section-team`, `.section-faq` in `theme.css` are unused (FAQ uses `.section-about`); section backgrounds differing per section is an intentional contrast choice. Scroll-spy (`Header`) already exists; reuse, don't rebuild. "Learn More" on event cards is a button with no action.
+Known issues: section backgrounds differing per section is an intentional contrast choice. Scroll-spy (`Header`) already exists; reuse, don't rebuild. All `motion` elements follow the OS reduced-motion setting through `<MotionConfig reducedMotion="user">` in `shared/theme-provider.tsx`. "Learn More" on the home event cards links to `/events` (the static samples have no slug). Open problems are tracked in `FIX-LIST.txt`.
 
 ### Visual regression check for refactor steps
 
@@ -93,4 +96,5 @@ Moves/extractions should look identical. Capture full-page screenshots of `/` an
 
 - Verify UI changes in the running dev server (light and dark themes, mobile width) rather than only reading the diff.
 - Keep changes scoped; don't reformat unrelated files.
-- Don't commit unless asked. Work is on feature branches (currently `ram0609`); `main` is the PR base.
+- Don't commit unless asked. Work is on feature branches (currently `integrate-backend`); `main` is the PR base.
+- Windows: if `npm run dev`/`build` fail with ENOENT or "could not acquire the lockfile" in `.next`, Defender's Controlled Folder Access is blocking node.exe in `Documents` — allow node.exe (and git.exe) under Windows Security → Ransomware protection.
