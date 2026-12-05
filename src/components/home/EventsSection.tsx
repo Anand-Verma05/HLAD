@@ -2,6 +2,7 @@
 
 import { Calendar, MapPin, Clock, ArrowRight } from "lucide-react";
 import { useRef } from "react";
+import Link from "next/link";
 import { PlusPattern } from "@/src/components/background-effects/PlusPattern";
 import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
 import { Reveal } from "@/src/components/shared/Reveal";
@@ -112,10 +113,14 @@ export function EventsSection() {
                         {event.description}
                       </p>
 
-                      <button className="w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+                      {/* These home cards are static samples with no slug, so they open the events page. */}
+                      <Link
+                        href="/events"
+                        className="w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display transition-all duration-300 flex items-center justify-center gap-2 group/btn"
+                      >
                         <span>Learn More</span>
                         <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>

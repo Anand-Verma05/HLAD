@@ -21,6 +21,7 @@ import {
 import {
   fetchBooks,
   fetchAllBooks,
+  fetchEveryBook,
   fetchActiveBorrowedBooks,
   fetchActiveLentBooks,
   fetchMySubmittedRequests,
@@ -51,8 +52,8 @@ export default function LibraryPage() {
   const loggedIn = Boolean(authUser);
   const requireLogin = useRequireLogin();
 
-  // Current user auth state
-  const [user, setUser] = useState<{ id?: string; name?: string; email?: string } | null>(null);
+  // Current user, straight from AuthContext (it already loads /api/auth/me).
+  const user = authUser ? { id: authUser.id, name: authUser.name, email: authUser.email } : null;
   const [trustScore, setTrustScore] = useState<number | null>(null);
 
   // Microservice data state
@@ -72,78 +73,36 @@ export default function LibraryPage() {
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const [selectedBorrowBook, setSelectedBorrowBook] = useState<BookResponse | null>(null);
 
-  // Sync current user from AuthContext/API and auto-register with library microservice
+  // Register the logged-in user with the library microservice (creates their library profile
+  // on first visit) and show their trust score.
+  const authId = authUser?.id;
+  const authEmail = authUser?.email;
   useEffect(() => {
-    if (authUser?.id && authUser?.email) {
-      const u = {
-        id: authUser.id,
-        name: authUser.name,
-        email: authUser.email,
-      };
-      setUser(u);
-      registerUser({ id: u.id, email: u.email })
-        .then((resUser: UserResponse) => setTrustScore(resUser.trust_score))
-        .catch(() => {});
-      return;
-    }
+    if (!authId || !authEmail) return;
+    registerUser({ id: authId, email: authEmail })
+      .then((resUser: UserResponse) => setTrustScore(resUser.trust_score))
+      .catch(() => {});
+  }, [authId, authEmail]);
 
-    async function loadUserProfile() {
-      try {
-        const res = await fetch('/api/auth/me');
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.user) {
-            const u = {
-              id: data.user.id || data.user._id,
-              name: data.user.name,
-              email: data.user.email,
-            };
-            setUser(u);
-
-            if (u.id && u.email) {
-              registerUser({ id: u.id, email: u.email })
-                .then((resUser: UserResponse) => setTrustScore(resUser.trust_score))
-                .catch(() => {});
-            }
-          }
-        }
-      } catch {
-        // user not logged in
-      }
-    }
-    loadUserProfile();
-  }, [authUser]);
-
-  // Fetch library data from FastAPI microservice via Next.js proxy
-  const loadLibraryData = useCallback(async () => {
-    setIsRefreshing(true);
-    setServiceOffline(false);
-
+  // Fetch library data from FastAPI microservice via Next.js proxy.
+  // Starts with an await so no state is set synchronously when it runs from the effect below.
+  const fetchLibraryData = useCallback(async () => {
     try {
-      // 1. Fetch complete public book catalog (all books) and user lookup map concurrently
+      // 1. Fetch the whole public book catalog (every page) and the user lookup map concurrently.
+      // Covers come from the library database (cover_url), so every visitor sees them.
       const [booksData, lookupData] = await Promise.all([
-        fetchAllBooks(0, 100).catch(async (err) => {
+        fetchEveryBook(fetchAllBooks).catch((err) => {
           console.warn('fetchAllBooks error, falling back to fetchBooks:', err);
-          return fetchBooks(0, 100);
+          return fetchEveryBook(fetchBooks);
         }),
         fetchUserLookup().catch(() => ({})),
       ]);
-
-      // Retrieve cached cover images by book ID and title
-      let cachedCovers: Record<string, string> = {};
-      try {
-        cachedCovers = JSON.parse(localStorage.getItem('hlad_book_covers') || '{}');
-      } catch {}
-
-      const enhancedBooks = booksData.map((b) => ({
-        ...b,
-        cover_url: b.cover_url || cachedCovers[b.id] || cachedCovers[b.title.trim().toLowerCase()] || null,
-      }));
+      setServiceOffline(false);
 
       setBooks((prev) => {
-        const fetchedIds = new Set(enhancedBooks.map((b) => b.id));
+        const fetchedIds = new Set(booksData.map((b) => b.id));
         const pendingLocal = prev.filter((b) => !fetchedIds.has(b.id));
-        return [...pendingLocal, ...enhancedBooks];
+        return [...pendingLocal, ...booksData];
       });
 
       setOwnersMap(lookupData);
@@ -166,7 +125,7 @@ export default function LibraryPage() {
       } catch {
         // User might not have token cookie set
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Library data load error:', err);
       setServiceOffline(true);
     } finally {
@@ -175,9 +134,17 @@ export default function LibraryPage() {
     }
   }, [loggedIn]);
 
+  // Refresh buttons and post-action reloads: show the spinner, then fetch.
+  const loadLibraryData = useCallback(() => {
+    setIsRefreshing(true);
+    return fetchLibraryData();
+  }, [fetchLibraryData]);
+
+  // Initial load (and reload when the login state changes). Started from a promise callback, like
+  // the admin pages, so React's lint rule sees no state set synchronously inside the effect.
   useEffect(() => {
-    loadLibraryData();
-  }, [loadLibraryData]);
+    void Promise.resolve().then(fetchLibraryData);
+  }, [fetchLibraryData]);
 
   const handleUpdateBookCover = useCallback(async (bookId: string, coverUrl: string) => {
     setBooks((prev) =>
@@ -188,6 +155,7 @@ export default function LibraryPage() {
       await updateBookCover(bookId, coverUrl);
     } catch (err) {
       console.error('Failed to sync updated cover to database:', err);
+      throw err; // BookCatalog shows the error instead of "cover updated"
     }
   }, []);
 
@@ -195,15 +163,10 @@ export default function LibraryPage() {
     try {
       const res = await deleteBook(bookId);
       setBooks((prev) => prev.filter((b) => b.id !== bookId));
-      try {
-        const cached = JSON.parse(localStorage.getItem('hlad_book_covers') || '{}');
-        delete cached[bookId];
-        localStorage.setItem('hlad_book_covers', JSON.stringify(cached));
-      } catch {}
       toast.success(res.message || 'Book removed from circulation.');
       loadLibraryData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to remove book from library.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || 'Failed to remove book from library.');
       throw err;
     }
   }, [loadLibraryData]);

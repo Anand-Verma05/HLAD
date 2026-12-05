@@ -42,7 +42,6 @@ function AlbumList({ creating, onCloseCreate }: { creating: boolean; onCloseCrea
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
     api<{ events: EventOpt[] }>("/api/events").then((d) => setEvents(d.events)).catch(() => {});
   }, [load]);

@@ -45,8 +45,9 @@ export async function getTeamSections(): Promise<{ secretaries: TeamMember[]; he
   const people = [...members].sort((a, b) => ROLE_RANK[b.role] - ROLE_RANK[a.role]);
 
   const secretaries: TeamMember[] = [];
-  const titled = new Map<string, HeadTeam>();
-  const untitled = new Map<string, HeadTeam>();
+  // One row per title (case-insensitive), whether the title is a real position or a fallback
+  // department name, so "Oratory" never appears as two rows.
+  const teams = new Map<string, HeadTeam & { hasPosition: boolean }>();
 
   for (const m of people) {
     const position = m.position.trim();
@@ -55,24 +56,29 @@ export async function getTeamSections(): Promise<{ secretaries: TeamMember[]; he
       continue;
     }
     const { role, roleHindi } = position ? { role: position, roleHindi: m.positionHindi } : fallbackTitle(m);
-    const groups = position ? titled : untitled;
     const key = role.toLowerCase();
-    let team = groups.get(key);
+    let team = teams.get(key);
     if (!team) {
-      team = { id: `team-${key.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`, role, roleHindi, members: [] };
-      groups.set(key, team);
+      const id = `team-${key.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+      team = { id, role, roleHindi, members: [], hasPosition: false };
+      teams.set(key, team);
     }
+    if (position) team.hasPosition = true;
     // Several people may share a title; keep the first Hindi title someone filled in.
     if (!team.roleHindi && roleHindi) team.roleHindi = roleHindi;
     team.members.push(toCard(m, role, roleHindi));
   }
 
-  // Real positions first (alphabetically), then department groups in the profile's order, then "Members".
+  // Rows with real positions first (alphabetically), then department groups in the profile's
+  // order, then "Members".
   const deptOrder = [...DEPARTMENTS.map((d) => d.label.toLowerCase()), MEMBERS.role.toLowerCase()];
-  const headTeams = [
-    ...[...titled.values()].sort((a, b) => a.role.localeCompare(b.role)),
-    ...[...untitled.values()].sort((a, b) => deptOrder.indexOf(a.role.toLowerCase()) - deptOrder.indexOf(b.role.toLowerCase())),
-  ];
+  const all = [...teams.values()];
+  const headTeams: HeadTeam[] = [
+    ...all.filter((t) => t.hasPosition).sort((a, b) => a.role.localeCompare(b.role)),
+    ...all
+      .filter((t) => !t.hasPosition)
+      .sort((a, b) => deptOrder.indexOf(a.role.toLowerCase()) - deptOrder.indexOf(b.role.toLowerCase())),
+  ].map(({ id, role, roleHindi, members }) => ({ id, role, roleHindi, members }));
 
   return { secretaries, headTeams };
 }

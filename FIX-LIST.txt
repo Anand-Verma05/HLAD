@@ -1,0 +1,157 @@
+HLAD WEBSITE - FIX LIST
+Branch: integrate-backend          Updated: 2026-12-05
+Scope: whole app except Google sign-in (to be set up separately).
+
+CURRENT STATUS
+  npm run build     passes (no warnings)
+  npm run lint      0 problems (was 45: 33 errors, 12 warnings)
+  tsc --noEmit      clean
+  npm run test:api  75 / 75 checks pass (needs the dev server running, see README section 7)
+
+IDs: S = security, B = bug, L = build/lint, A = API, F = frontend/content, C = config/docs.
+
+
+=====================================================================
+PART 1 - FIXED
+=====================================================================
+
+Fixed earlier (committed in 4f07985 "some bug fixes in backend", 2026-12-01)
+  - Upload signing rejects folder names like "constructor" / "toString".
+      app/api/upload/sign/route.js
+  - /api/users/lookup needs login (it gave every user's name + email to anyone).
+      app/api/users/lookup/route.js
+  - /team shows the real members from MongoDB instead of placeholder people.
+      app/(site)/team/page.tsx, src/lib/team.ts
+
+Fixed on 2026-12-05 (not committed yet)
+
+  Security
+  [x] S3  Login and register are rate-limited (in memory, per server).
+          Login: 20 attempts per IP and 8 failed attempts per email per 15 min -> 429.
+          A successful login clears that email's counter. Register: 10 per IP per hour.
+          New lib/rate-limit.js; app/api/auth/login/route.js, app/api/auth/register/route.js
+  [x] S4  /api/team no longer returns members' email addresses.
+          models/user.js (toPublicJSON), src/types/content.ts
+  [x] S5  (practical version) Only admins/owner may give themselves a Secretary / सचिव position,
+          which is what puts someone in the Secretaries section of /team. Members can still set
+          other positions such as "Oratory Head". app/api/auth/me/route.js
+
+  Bugs
+  [x] B1  Library book covers: removed the browser-only localStorage cover cache. The library
+          service already stores cover_url, so every visitor now sees the same covers, and books
+          with the same title no longer share a cover. A failed cover save now shows an error
+          instead of "cover updated".
+          app/(site)/library/page.tsx, src/components/library/AddBookForm.tsx, BookCatalog.tsx
+  [x] B2  The library loads every book (pages of 100, up to 2,000) instead of only the first 100.
+          src/lib/libraryApi.ts (fetchEveryBook), app/(site)/library/page.tsx
+  [x] B3  The library proxy retries only GET requests, so a slow borrow request / approve /
+          delete can no longer run twice. app/api/library/[...slug]/route.js
+  [x] B4  Library calls no longer use a trailing slash, removing an extra redirect round trip
+          on every library visit. src/lib/libraryApi.ts, AddBookForm.tsx
+  [x] B5  "Learn More" on the home page event cards now links to /events (it did nothing).
+          The home cards are static samples without slugs, so they can't link to one event yet.
+          src/components/home/EventsSection.tsx
+  [x] B6  Albums can no longer be linked to an event that doesn't exist (400 error).
+          lib/album-access.js (resolveAlbumEvent), app/api/albums/route.js, app/api/albums/[id]/route.js
+  [x] B7  /team no longer shows two rows with the same title (e.g. a position "Oratory" and the
+          Oratory department). src/lib/team.ts
+
+  Build / lint
+  [x] L1  metadataBase is set from NEXT_PUBLIC_SITE_URL (falls back to localhost), so the build
+          warning is gone. app/layout.tsx, .env.example
+  [x] L2  All library lint errors fixed: `any` types, setState inside effects, unescaped quotes,
+          unused imports and variables. Deleted the unused RegisterUserModal.tsx (the page
+          registers users automatically).
+  [x] L3  shadcn files in src/components/ui/ are exempt from the `any` / React-compiler rules
+          (they are generated code). Removed a broken eslint-disable comment in
+          src/context/NavigationContext.jsx and two unneeded ones in the admin pages.
+
+  API
+  [x] A1  If FASTAPI_URL is missing in production, the library proxy answers 503 "library not
+          configured" instead of silently trying 127.0.0.1:8000. Local dev still defaults to it.
+  [x] A2  The library proxy only forwards books / user / request / ledger / health, and rejects
+          "." and ".." path segments, so new microservice routes aren't exposed automatically.
+  [x] A3  Library proxy timeout cut from 25 s x 2 attempts (about 51 s) to 10 s (GET: 2 attempts).
+  [x] A7  `npm run seed:events` is back, and the seed script now reads .env.local (it only read .env).
+  [x] A8  MongoDB connection timeout raised from 5 s to 10 s, so a cold start doesn't give a 503.
+          lib/db.js
+
+  Frontend
+  [x] F1  (partly) Home "Meet Our Team" shows real members from the database (secretaries first,
+          then committee heads, 4 people). app/(site)/page.tsx, src/components/home/TeamSection.tsx
+  [x] F2  The footer only ever rendered Instagram (with its real URL). Removed the unused "#"
+          Twitter/LinkedIn/Facebook and Privacy/Terms/Cookie links from src/content/site.ts.
+  [x] F4  Every `motion` animation now follows the visitor's "reduce motion" setting
+          (MotionConfig in src/components/shared/theme-provider.tsx), incl. the home hero.
+  [x] F6  Removed unused CSS classes .section-events / .section-team / .section-faq (app/theme.css).
+
+  Config / docs
+  [x] C3  .env.example: says to copy to .env.local, documents the production FASTAPI_URL, the
+          library's separate Cloudinary account, and the new NEXT_PUBLIC_SITE_URL.
+  [x] C4  CLAUDE.md updated (register does log you in, real folder layout, current branch,
+          lint/test commands, Windows folder-access note).
+  [x] C5  README updated (all pages, env setup, dynamic pages, Windows note, backend section).
+  [x] C6  README now has the complete API route table (log.md was missing most routes).
+  [x] C7  Added the API test suite: scripts/api-test.mjs, run with `npm run test:api`.
+  [x] C1  Windows Controlled Folder Access was blocking node.exe / git.exe in Documents
+          (you allowed them). Fix steps are now in the README in case it returns.
+
+
+=====================================================================
+PART 2 - NOT FIXED (needs you, needs access I don't have, or a decision)
+=====================================================================
+
+  Needs you - do these first
+  [ ] S1  Real secrets are still in the git history of the `main` branch on GitHub (MongoDB
+          user/password, JWT_SECRET, Cloudinary API secret). Anyone with JWT_SECRET can log in
+          as the owner. Rotate all of them (new MongoDB database user, new JWT_SECRET - also in
+          the library service - new Cloudinary secret), update .env.local and the hosting
+          dashboard, and replace main's .env.example with this branch's blank one.
+          Why not done: needs your MongoDB Atlas, Cloudinary and hosting accounts.
+  [ ] S2  The owner account password and the MongoDB user's password are very weak. Change both
+          to long random passwords. Why not done: only you should choose and hold them.
+  [ ] C2  Same as S1: main's .env.example still has the real values. Bring this branch's
+          blank .env.example into main (merge or PR).
+  [ ] B8  Nobody on the team has a club position yet, so /team groups people as Oratory,
+          Editing, Members. Each member fills "Club position" + "Position in Hindi" on /profile
+          (admins/owner for Secretary).
+
+  Needs access to other systems
+  [ ] S6  The library service trusts the role inside the login token for up to 7 days, so a
+          demoted admin keeps library admin rights until their token refreshes. Needs a change
+          in the FastAPI library service (check the role against the DB).
+  [ ] S7  Anyone can upload images to the library's Cloudinary account (unsigned preset
+          "hlad_book_covers" on cloud djvy5ah5w). In the Cloudinary console, limit the preset
+          (max file size ~5 MB, image formats only, fixed folder), or move book covers to signed
+          uploads via /api/upload/sign.
+
+  Needs content or a decision
+  [ ] F1  (rest) Home "Recent Updates & Events" and "Gallery" still show static samples from
+          src/data/events.ts and src/data/gallery.ts. The database events have no date / time /
+          location fields, so these cards need a small redesign (or new fields) before they can
+          use real data. Decide which.
+  [ ] F3  Placeholder content still live: alumni (112 generated people in src/data/alumni.ts),
+          the Developers on /team (src/data/team.ts), stock images and posts on /about
+          (src/data/about.ts) and /kavyanjali (src/data/kavyanjali.ts), contact phone number in
+          src/data/navigation.ts. Needs the real content.
+  [ ] -   Instagram link https://instagram.com/hlad_official (src/data/about.ts) - check it is the
+          club's real account.
+  [ ] -   Set NEXT_PUBLIC_SITE_URL and FASTAPI_URL in the hosting dashboard when you deploy.
+
+  Left on purpose (fine at an intermediate level; revisit if the club grows)
+  [ ] S8  Logout clears the cookie but doesn't cancel the token; a copied token works until it
+          expires (7 days).
+  [ ] -   Rate limiting is in memory: it resets when the server restarts and isn't shared between
+          server instances. Fine for one server; use Redis/Mongo if you scale out.
+  [ ] A4  /api/users returns at most 500 users, no paging (there are 9 today).
+  [ ] A5  /api/users/lookup sends all users' names + emails to any logged-in user (the library
+          uses them for "Shared by / Contact"). Could return only the book owners on screen.
+  [ ] A6  If a Cloudinary delete fails it is only logged; check the Cloudinary media library
+          now and then for unused hlad/ images.
+  [ ] F5  Admin pages briefly show their layout to non-admins before hiding it. No data leaks
+          (the APIs check roles).
+  [ ] -   The Content-Security-Policy in next.config.ts is report-only. Before enforcing it, add
+          the Cloudinary upload widget hosts used by the library (it is not blocked today).
+  [ ] -   Google sign-in (excluded from this list). When you set it up, also add
+          lh3.googleusercontent.com to images.remotePatterns and img-src in next.config.ts,
+          or Google profile photos won't show.

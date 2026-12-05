@@ -2,11 +2,18 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { connectDB } from "@/lib/db";
 import { jsonError, setAuthCookie, validationErrorResponse } from "@/lib/auth";
+import { clientIp, hit, tooManyRequests } from "@/lib/rate-limit";
 import userModel from "@/models/user";
+
+// At most 10 sign-up attempts per IP per hour, so accounts can't be created in bulk.
+const REGISTER_LIMIT = { limit: 10, windowMs: 60 * 60 * 1000 };
 
 // POST { name, email, password } → creates the account and logs the user in.
 export async function POST(req) {
   try {
+    const limited = hit(`register-ip:${clientIp(req)}`, REGISTER_LIMIT);
+    if (!limited.ok) return tooManyRequests(limited.retryAfter);
+
     const body = await req.json().catch(() => ({}));
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();

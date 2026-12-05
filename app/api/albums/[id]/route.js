@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { getSessionUser, jsonError, validationErrorResponse } from "@/lib/auth";
 import { canManageGallery } from "@/lib/roles";
-import { loadManagedAlbum } from "@/lib/album-access";
+import { loadManagedAlbum, resolveAlbumEvent } from "@/lib/album-access";
 import { destroyImages } from "@/lib/cloudinary";
 import { uniqueSlug } from "@/lib/slug";
 import albumModel from "@/models/album";
@@ -41,7 +41,11 @@ export async function PATCH(req, { params }) {
     }
     if ("description" in body) album.description = String(body.description || "").trim();
     if ("date" in body) album.date = body.date ? new Date(body.date) : null;
-    if ("event" in body) album.event = mongoose.isValidObjectId(body.event) ? body.event : null;
+    if ("event" in body) {
+      const linked = await resolveAlbumEvent(body.event);
+      if (linked.error) return linked.error;
+      album.event = linked.event;
+    }
     if ("published" in body) album.published = Boolean(body.published);
     if ("coverPhotoId" in body) {
       if (body.coverPhotoId && !album.photos.id(body.coverPhotoId)) return jsonError("Cover must be a photo in this album", 400);

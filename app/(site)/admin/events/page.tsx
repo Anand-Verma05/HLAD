@@ -65,7 +65,6 @@ function EventList({ events, setEvents, load, onEdit }: {
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 

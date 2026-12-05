@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, BookOpen, CheckCircle, Clock, Send, User, Mail, Camera, Loader2, ImagePlus, Trash2 } from 'lucide-react';
+import { Search, BookOpen, CheckCircle, Clock, Send, User, Mail, Camera, Loader2, Trash2 } from 'lucide-react';
 import { Input } from '@/src/components/ui/input';
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
@@ -23,12 +23,11 @@ import { BookResponse, OwnerInfo } from '@/src/types/library';
 import { updateBookCover, deleteBook } from '@/src/lib/libraryApi';
 
 // Safe cover image renderer with automatic fallback to default vintage leather cover
+const DEFAULT_COVER = '/default-book-cover.svg';
 const BookCoverImage: React.FC<{ src: string | null | undefined; alt: string }> = ({ src, alt }) => {
-  const [imgSrc, setImgSrc] = useState(src || '/default-book-cover.svg');
-
-  useEffect(() => {
-    setImgSrc(src || '/default-book-cover.svg');
-  }, [src]);
+  // Remember which URL failed to load; a new `src` gets a fresh try without needing an effect.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgSrc = src && src !== failedSrc ? src : DEFAULT_COVER;
 
   return (
     <Image
@@ -37,7 +36,7 @@ const BookCoverImage: React.FC<{ src: string | null | undefined; alt: string }> 
       fill
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
       className="object-cover transition-transform duration-500 group-hover:scale-105"
-      onError={() => setImgSrc('/default-book-cover.svg')}
+      onError={() => setFailedSrc(src ?? null)}
       unoptimized
     />
   );
@@ -50,7 +49,7 @@ interface BookCatalogProps {
   onRequestBorrow: (book: BookResponse) => void;
   /** Omit when logged out: hides "Share a Book" buttons. */
   onOpenAddBook?: () => void;
-  onUpdateBookCover?: (bookId: string, coverUrl: string) => void;
+  onUpdateBookCover?: (bookId: string, coverUrl: string) => Promise<void> | void;
   onDeleteBook?: (bookId: string) => Promise<void> | void;
   isLoading?: boolean;
 }
@@ -119,34 +118,21 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
       }
 
       if (data.secure_url) {
-        // Also persist cover to backend DB via PATCH /books/{id}/cover
-        try {
-          await updateBookCover(book.id, data.secure_url);
-        } catch (apiErr) {
-          console.warn('Backend cover update error (local cache used):', apiErr);
-        }
-
-        // Cache cover locally by both book.id and lowercased title
-        try {
-          const cached = JSON.parse(localStorage.getItem('hlad_book_covers') || '{}');
-          cached[book.id] = data.secure_url;
-          if (book.title) {
-            cached[book.title.trim().toLowerCase()] = data.secure_url;
-          }
-          localStorage.setItem('hlad_book_covers', JSON.stringify(cached));
-        } catch {}
-
+        // Save the cover in the library database (PATCH /books/{id}/cover) so everyone sees it.
+        // The page's handler does that and updates the list; without one, save it here.
         if (onUpdateBookCover) {
-          onUpdateBookCover(book.id, data.secure_url);
+          await onUpdateBookCover(book.id, data.secure_url);
+        } else {
+          await updateBookCover(book.id, data.secure_url);
         }
 
         toast.success(`Book cover updated for "${book.title}"!`, { id: toastId });
       } else {
         throw new Error('No secure image URL returned from Cloudinary.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Cover upload error:', err);
-      toast.error(err.message || 'Failed to upload book cover.', { id: toastId });
+      toast.error((err instanceof Error && err.message) || 'Failed to upload book cover.', { id: toastId });
     } finally {
       setUploadingBookId(null);
       activeBookToUploadRef.current = null;
@@ -167,8 +153,8 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
         toast.success(`"${book.title}" was removed from the bookshelf.`);
       }
       setBookToDelete(null);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to remove book.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || 'Failed to remove book.');
     } finally {
       setDeletingId(null);
     }
@@ -482,7 +468,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
               Remove Book from Circulation?
             </AlertDialogTitle>
             <AlertDialogDescription className="font-body text-xs text-muted-foreground leading-relaxed">
-              Are you sure you want to remove <strong className="text-foreground">"{bookToDelete?.title}"</strong> from the community bookshelf?
+              Are you sure you want to remove <strong className="text-foreground">&ldquo;{bookToDelete?.title}&rdquo;</strong> from the community bookshelf?
               <br /><br />
               This will remove the book from active circulation and automatically cancel any pending borrow requests in the queue.
             </AlertDialogDescription>

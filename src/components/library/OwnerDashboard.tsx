@@ -2,15 +2,12 @@
 
 import React, { useState } from 'react';
 import {
-  ShieldCheck,
   CheckCircle2,
   XCircle,
   Clock,
-  RotateCcw,
   User,
   Mail,
   Calendar,
-  AlertTriangle,
   Loader2,
   Inbox,
   BookOpen,
@@ -38,7 +35,6 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
   booksMap = {},
   ownersMap = {},
   onRefresh,
-  isLoading = false,
 }) => {
   const [selectedRequest, setSelectedRequest] = useState<{
     request: BookRequestResponse;
@@ -60,8 +56,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
           : `Request #${requestId} declined.`
       );
       onRefresh();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update request status.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || 'Failed to update request status.');
       throw err;
     }
   };
@@ -72,8 +68,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
       await confirmReturn(requestId);
       toast.success(`Confirmed return of "${bookTitle}". The book is now back on your shelf!`);
       onRefresh();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to confirm return.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || 'Failed to confirm return.');
     } finally {
       setConfirmingId(null);
     }
@@ -192,7 +188,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 Your Books Currently with Members <span className="font-hindi text-base font-normal text-saffron">| साझा की गई पुस्तकें</span>
               </CardTitle>
               <CardDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
-                Books you've shared that are currently with readers. Confirm when you receive the book back.
+                Books you&apos;ve shared that are currently with readers. Confirm when you receive the book back.
               </CardDescription>
             </div>
             <Badge variant="outline">{lentLoans.length} with Readers</Badge>

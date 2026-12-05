@@ -3,7 +3,7 @@
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { CldUploadWidget } from 'next-cloudinary';
-import { BookOpen, Plus, Loader2, ImagePlus, X, CheckCircle, Camera, UploadCloud, FolderOpen } from 'lucide-react';
+import { Plus, Loader2, ImagePlus, X, CheckCircle, Camera, UploadCloud, FolderOpen } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
@@ -65,9 +65,9 @@ export const AddBookForm: React.FC<AddBookFormProps> = ({ onSuccess, onCancel })
       } else {
         throw new Error('No secure URL returned from Cloudinary.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Cloudinary direct upload error:', err);
-      toast.error(err.message || 'Failed to upload cover. Please verify your Cloudinary upload preset is unsigned.');
+      toast.error((err instanceof Error && err.message) || 'Failed to upload cover. Please verify your Cloudinary upload preset is unsigned.');
     } finally {
       setUploadingCover(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -103,7 +103,7 @@ export const AddBookForm: React.FC<AddBookFormProps> = ({ onSuccess, onCancel })
 
     setLoading(true);
     try {
-      const res = await fetch('/api/library/books/', {
+      const res = await fetch('/api/library/books', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -129,30 +129,22 @@ export const AddBookForm: React.FC<AddBookFormProps> = ({ onSuccess, onCancel })
         cover_url: coverUrl || newBook.cover_url || null,
       };
 
-      // Persist cover in localStorage so it persists even if backend microservice has not migrated DB schema
-      if (bookWithCover.cover_url) {
-        try {
-          const cached = JSON.parse(localStorage.getItem('hlad_book_covers') || '{}');
-          if (bookWithCover.id) cached[bookWithCover.id] = bookWithCover.cover_url;
-          if (bookWithCover.title) cached[bookWithCover.title.trim().toLowerCase()] = bookWithCover.cover_url;
-          localStorage.setItem('hlad_book_covers', JSON.stringify(cached));
-        } catch {}
-      }
-
       toast.success(`"${bookWithCover.title}" added to the community bookshelf!`);
       setTitle('');
       setAuthor('');
       setCoverUrl(null);
       if (onSuccess) onSuccess(bookWithCover);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to add book. Please make sure you are logged in.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || 'Failed to add book. Please make sure you are logged in.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleWidgetSuccess = (result: any) => {
-    const url = result?.info?.secure_url || (result?.event === 'success' && result?.info?.secure_url);
+  // The Cloudinary widget's result; `info` is an object with secure_url once an upload succeeds.
+  const handleWidgetSuccess = (result: { info?: unknown }) => {
+    const info = result?.info;
+    const url = info && typeof info === 'object' && 'secure_url' in info ? String(info.secure_url) : '';
     if (url) {
       setCoverUrl(url);
       toast.success('Book cover uploaded successfully!');

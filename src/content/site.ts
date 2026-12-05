@@ -26,14 +26,6 @@ export const contactDetails = {
   phone: "+91 123 456 7890",
 };
 
-/** Footer social buttons. `icon` picks the symbol: "twitter" | "instagram" | "linkedin" | "facebook". */
-export const socialLinks: { label: string; href: string; icon: "twitter" | "instagram" | "linkedin" | "facebook" }[] = [
-  { label: "Twitter", href: "#", icon: "twitter" },
-  { label: "Instagram", href: "#", icon: "instagram" },
-  { label: "LinkedIn", href: "#", icon: "linkedin" },
-  { label: "Facebook", href: "#", icon: "facebook" },
-];
-
 /** Header, mobile menu and account menu. */
 export const headerText = {
   homeLinkLabel: "HLAD — home",
@@ -63,11 +55,6 @@ export const footerText = {
   quickLinksHeading: "Quick Links",
   contactHeading: "Contact Us",
   copyright: "© 2026 HLAD. All rights reserved.",
-  legalLinks: [
-    { label: "Privacy Policy", href: "#" },
-    { label: "Terms of Service", href: "#" },
-    { label: "Cookie Policy", href: "#" },
-  ],
 };
 
 /** The page shown for a URL that doesn't exist. */

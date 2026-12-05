@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import {
   BookOpen,
   Calendar,
@@ -10,7 +9,6 @@ import {
   CheckCircle,
   AlertCircle,
   Mail,
-  HelpCircle,
   Loader2,
 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
@@ -34,7 +32,6 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
   submittedRequests,
   booksMap = {},
   onRefresh,
-  isLoading = false,
 }) => {
   const [returningId, setReturningId] = useState<number | null>(null);
 
@@ -44,8 +41,8 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
       await initiateReturn(requestId);
       toast.success(`Marked "${bookTitle}" as returned. Please hand over the physical copy to the owner.`);
       onRefresh();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update return status.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || 'Failed to update return status.');
     } finally {
       setReturningId(null);
     }
@@ -54,7 +51,7 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
   const renderStatusBadge = (status: RequestStatus) => {
     switch (status) {
       case 'pending':
-        return <Badge className="bg-amber-500 text-white"><Clock className="mr-1 h-3 w-3" /> Awaiting Owner's Reply</Badge>;
+        return <Badge className="bg-amber-500 text-white"><Clock className="mr-1 h-3 w-3" /> Awaiting Owner&apos;s Reply</Badge>;
       case 'approved':
         return <Badge className="bg-emerald-600 text-white"><CheckCircle className="mr-1 h-3 w-3" /> Approved — Reading</Badge>;
       case 'rejected':
@@ -87,7 +84,7 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
                   Books You Are Currently Reading <span className="font-hindi text-base font-normal text-saffron">| पढ़ रहा हूँ</span>
                 </CardTitle>
                 <CardDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
-                  Books you've borrowed from club members. Please coordinate return on or before the due date.
+                  Books you&apos;ve borrowed from club members. Please coordinate return on or before the due date.
                 </CardDescription>
               </div>
             </div>
@@ -183,7 +180,7 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
                 My Borrow Requests <span className="font-hindi text-base font-normal text-saffron">| अनुरोध इतिहास</span>
               </CardTitle>
               <CardDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
-                Track status of books you've requested to borrow from club members.
+                Track status of books you&apos;ve requested to borrow from club members.
               </CardDescription>
             </div>
             <Badge variant="outline">{submittedRequests.length} Total</Badge>

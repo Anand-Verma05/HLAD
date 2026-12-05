@@ -41,11 +41,10 @@ export type Photo = {
 
 export type AlbumFull = AlbumSummary & { coverPhotoId: string | null; photos: Photo[] };
 
-/** A member as returned by GET /api/team and lib/queries getTeam() (no phone). */
+/** A member as returned by GET /api/team and lib/queries getTeam() (no phone, no email). */
 export type PublicMember = {
   id: string;
   name: string;
-  email: string;
   role: "user" | "member" | "admin" | "owner";
   batch: number | null;
   branch: string;

@@ -5,8 +5,11 @@ import fs from "node:fs";
 import dns from "node:dns";
 import mongoose from "mongoose";
 
+// Reads .env.local (what `next dev` uses), falling back to .env.
+const envFile = [new URL("../.env.local", import.meta.url), new URL("../.env", import.meta.url)].find((u) => fs.existsSync(u));
+if (!envFile) throw new Error("No .env.local or .env found — copy .env.example and fill it in.");
 const env = Object.fromEntries(
-  fs.readFileSync(new URL("../.env", import.meta.url), "utf8")
+  fs.readFileSync(envFile, "utf8")
     .split(/\r?\n/)
     .filter((l) => /^[A-Z_]+=/.test(l))
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()])
