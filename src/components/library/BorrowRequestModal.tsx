@@ -10,7 +10,7 @@ import {
   DialogFooter,
 } from '@/src/components/ui/dialog';
 import { Button } from '@/src/components/ui/button';
-import { BookOpen, Send, ShieldCheck, Loader2, User, Mail } from 'lucide-react';
+import { BookOpen, Send, ShieldCheck, Loader2, User } from 'lucide-react';
 import { BookResponse, OwnerInfo } from '@/src/types/library';
 import { requestBookBorrow } from '@/src/lib/libraryApi';
 import { toast } from 'sonner';
@@ -35,7 +35,6 @@ export const BorrowRequestModal: React.FC<BorrowRequestModalProps> = ({
   if (!book) return null;
 
   const ownerName = book.owner_name || ownerInfo?.name || book.owner_id;
-  const ownerEmail = book.owner_email || ownerInfo?.email || '';
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -60,10 +59,10 @@ export const BorrowRequestModal: React.FC<BorrowRequestModalProps> = ({
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className="font-display text-xl font-bold text-charcoal dark:text-white">
-                Borrow This Book <span className="font-hindi text-base font-normal text-saffron">| पुस्तक अनुरोध</span>
+              <DialogTitle className="font-display text-xl font-bold text-foreground">
+                Borrow This Book <span className="font-hindi text-base font-normal text-primary">· किताब माँगें</span>
               </DialogTitle>
-              <DialogDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
+              <DialogDescription className="font-body text-xs text-muted-foreground">
                 Send a borrow request to your fellow club member.
               </DialogDescription>
             </div>
@@ -71,34 +70,31 @@ export const BorrowRequestModal: React.FC<BorrowRequestModalProps> = ({
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          <div className="rounded-xl border border-saffron/20 bg-saffron/5 p-4">
-            <h4 className="font-display text-base font-bold text-charcoal dark:text-white">
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <h4 className="font-display text-base font-bold text-foreground">
               {book.title}
             </h4>
             {book.author && (
-              <p className="text-xs text-saffron-deep dark:text-saffron-light italic font-body mt-0.5">
+              <p className="mt-0.5 font-body text-xs italic text-saffron-deep dark:text-primary">
                 by {book.author}
               </p>
             )}
-            <div className="mt-2 text-xs text-charcoal-muted dark:text-white/70 space-y-1">
+            <div className="mt-2 space-y-1 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-saffron" />
-                <span>Shared by: <strong className="text-charcoal dark:text-white">{ownerName}</strong></span>
+                <User className="h-3.5 w-3.5 text-primary" />
+                <span>Shared by: <strong className="text-foreground">{ownerName}</strong></span>
               </div>
-              {ownerEmail && (
-                <div className="flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 text-saffron" />
-                  <span>Contact: <strong className="font-mono text-charcoal dark:text-white">{ownerEmail}</strong></span>
-                </div>
-              )}
+              <p className="text-[11px] text-muted-foreground/80">
+                Contact details will be shared once your request is accepted.
+              </p>
             </div>
           </div>
 
-          <div className="rounded-xl bg-parchment/60 dark:bg-white/5 border border-charcoal/10 p-3 text-xs text-charcoal dark:text-white/80 space-y-1.5">
-            <div className="font-semibold flex items-center gap-1.5 text-saffron-deep dark:text-saffron-light">
+          <div className="space-y-1.5 rounded-xl border border-border bg-muted/40 p-3 text-xs text-foreground">
+            <div className="flex items-center gap-1.5 font-semibold text-saffron-deep dark:text-primary">
               <ShieldCheck className="h-4 w-4" /> HLAD Book Club Etiquette:
             </div>
-            <ul className="list-disc list-inside text-[11px] text-charcoal-muted dark:text-white/70 space-y-1">
+            <ul className="list-inside list-disc space-y-1 text-[11px] text-muted-foreground">
               <li>Handle physical copies with utmost care and love for books.</li>
               <li>Coordinate a convenient meetup spot on campus to collect the book.</li>
               <li>Return the book promptly on or before the due date so others can read it.</li>
@@ -107,13 +103,13 @@ export const BorrowRequestModal: React.FC<BorrowRequestModalProps> = ({
         </div>
 
         <DialogFooter className="pt-2">
-          <Button type="button" variant="outline" onClick={onClose} disabled={loading} className="rounded-xl">
+          <Button type="button" variant="outline" onClick={onClose} disabled={loading} className="rounded-full">
             Cancel
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={loading}
-            className="rounded-xl bg-primary hover:bg-saffron-dark text-white font-semibold"
+            className="rounded-full bg-primary font-semibold text-primary-foreground hover:bg-saffron-dark"
           >
             {loading ? (
               <>

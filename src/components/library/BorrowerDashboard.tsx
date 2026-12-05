@@ -141,17 +141,17 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Mail className="h-3.5 w-3.5 text-saffron" />
-                          <span>Owner Contact: <strong className="text-charcoal dark:text-white">{loan.contact_email}</strong></span>
+                          <Mail className="h-3.5 w-3.5 text-primary" />
+                          <span>Owner Contact: <strong className="text-foreground">{loan.contact_email}</strong></span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-4 mt-2 border-t border-border">
+                    <div className="mt-3 border-t border-border pt-4">
                       <Button
                         onClick={() => handleInitiateReturn(loan.ledger_id, loan.book_title)}
                         disabled={returningId === loan.ledger_id}
-                        className="w-full rounded-xl bg-primary hover:bg-saffron-dark text-white font-semibold text-xs"
+                        className="w-full rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-saffron-dark"
                       >
                         {returningId === loan.ledger_id ? (
                           <>

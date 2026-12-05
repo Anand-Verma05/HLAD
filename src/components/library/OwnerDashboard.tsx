@@ -147,21 +147,21 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                         </div>
                         {borrowerEmail && (
                           <div className="flex items-center gap-2">
-                            <Mail className="h-3.5 w-3.5 text-saffron" />
-                            <span>Contact: <strong className="font-mono text-charcoal dark:text-white">{borrowerEmail}</strong></span>
+                            <Mail className="h-3.5 w-3.5 text-primary" />
+                            <span>Contact: <strong className="font-mono text-foreground">{borrowerEmail}</strong></span>
                           </div>
                         )}
                         <div className="flex items-center gap-2">
-                          <Calendar className="h-3.5 w-3.5 text-saffron" />
+                          <Calendar className="h-3.5 w-3.5 text-primary" />
                           <span>Requested On: {new Date(req.created_at).toLocaleDateString()}</span>
                         </div>
                       </div>
                     </div>
 
-                  <div className="flex gap-2 pt-4 mt-2 border-t border-border">
+                  <div className="mt-3 flex gap-2 border-t border-border pt-4">
                     <Button
                       onClick={() => setSelectedRequest({ request: req, action: 'approve' })}
-                      className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                      className="flex-1 rounded-full bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700"
                     >
                       <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
                       Accept Request
@@ -169,7 +169,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                     <Button
                       onClick={() => setSelectedRequest({ request: req, action: 'reject' })}
                       variant="outline"
-                      className="flex-1 rounded-xl border-red-500/30 text-red-600 hover:bg-red-500/10 text-xs font-semibold"
+                      className="flex-1 rounded-full border-red-500/30 text-xs font-semibold text-red-600 hover:bg-red-500/10"
                     >
                       <XCircle className="mr-1.5 h-3.5 w-3.5" />
                       Decline
@@ -219,27 +219,27 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                       <Badge className="bg-amber-600 text-white shrink-0">With a Reader</Badge>
                     </div>
 
-                    <div className="space-y-1 text-xs text-charcoal-muted dark:text-white/70">
+                    <div className="space-y-1 text-xs text-muted-foreground">
                       <div className="flex items-center gap-2">
-                        <Mail className="h-3.5 w-3.5 text-saffron" />
-                        <span>Borrower Contact: <strong className="text-charcoal dark:text-white">{loan.contact_email}</strong></span>
+                        <Mail className="h-3.5 w-3.5 text-primary" />
+                        <span>Borrower Contact: <strong className="text-foreground">{loan.contact_email}</strong></span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Calendar className="h-3.5 w-3.5 text-saffron" />
+                        <Calendar className="h-3.5 w-3.5 text-primary" />
                         <span>Borrowed On: {new Date(loan.borrowed_at).toLocaleDateString()}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="h-3.5 w-3.5 text-saffron" />
+                        <Clock className="h-3.5 w-3.5 text-primary" />
                         <span>Return Due: {new Date(loan.due_date).toLocaleDateString()}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-4 mt-2 border-t border-border">
+                  <div className="mt-3 border-t border-border pt-4">
                     <Button
                       onClick={() => handleConfirmReturn(loan.ledger_id, loan.book_title)}
                       disabled={confirmingId === loan.ledger_id}
-                      className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs"
+                      className="w-full rounded-full bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700"
                     >
                       {confirmingId === loan.ledger_id ? (
                         <>

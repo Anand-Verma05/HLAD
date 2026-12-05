@@ -48,7 +48,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
             </div>
             <div>
               <DialogTitle className="font-display text-xl font-bold text-foreground">
-                Share a Book <span className="font-hindi text-base font-normal text-saffron">| पुस्तक साझा करें</span>
+                Share a Book <span className="font-hindi text-base font-normal text-primary">· किताब जोड़ें</span>
               </DialogTitle>
               <DialogDescription className="font-body text-xs text-muted-foreground">
                 Add a book from your collection to share with fellow HLAD club members.

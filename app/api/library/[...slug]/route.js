@@ -51,7 +51,7 @@ async function handleProxy(req, { params }) {
 
     let response;
     let attempts = 0;
-    const maxAttempts = 2;
+    const maxAttempts = 3;
 
     while (attempts < maxAttempts) {
         attempts++;
@@ -62,7 +62,7 @@ async function handleProxy(req, { params }) {
                 body,
                 redirect: "follow",
                 cache: "no-store",
-                signal: AbortSignal.timeout(25000),
+                signal: AbortSignal.timeout(30000),
             });
             break;
         } catch (err) {
@@ -74,7 +74,7 @@ async function handleProxy(req, { params }) {
                 );
             }
             console.warn(`[Proxy] Attempt ${attempts} to ${targetUrl} timed out or failed. Retrying...`);
-            await new Promise((resolve) => setTimeout(resolve, 1000));
+            await new Promise((resolve) => setTimeout(resolve, 1200));
         }
     }
 

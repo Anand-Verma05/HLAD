@@ -7,6 +7,10 @@ import { BorrowerDashboard } from '@/src/components/library/BorrowerDashboard';
 import { OwnerDashboard } from '@/src/components/library/OwnerDashboard';
 import { AddBookModal } from '@/src/components/library/AddBookModal';
 import { BorrowRequestModal } from '@/src/components/library/BorrowRequestModal';
+import {
+  LibraryOnboardingModal,
+  useLibraryOnboarding,
+} from '@/src/components/library/LibraryOnboardingModal';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/src/components/ui/tabs';
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert';
 import { Button } from '@/src/components/ui/button';
@@ -71,6 +75,7 @@ export default function LibraryPage() {
   // Modals state
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const [selectedBorrowBook, setSelectedBorrowBook] = useState<BookResponse | null>(null);
+  const { isOpen: isGuideOpen, setIsOpen: setIsGuideOpen } = useLibraryOnboarding();
 
   // Sync current user from AuthContext/API and auto-register with library microservice
   useEffect(() => {
@@ -121,11 +126,21 @@ export default function LibraryPage() {
 
     try {
       // 1. Fetch complete public book catalog (all books) and user lookup map concurrently
+      const fetchBooksWithRetry = async () => {
+        try {
+          return await fetchAllBooks(0, 100);
+        } catch {
+          await new Promise((r) => setTimeout(r, 600));
+          try {
+            return await fetchAllBooks(0, 100);
+          } catch {
+            return await fetchBooks(0, 100);
+          }
+        }
+      };
+
       const [booksData, lookupData] = await Promise.all([
-        fetchAllBooks(0, 100).catch(async (err) => {
-          console.warn('fetchAllBooks error, falling back to fetchBooks:', err);
-          return fetchBooks(0, 100);
-        }),
+        fetchBooksWithRetry(),
         fetchUserLookup().catch(() => ({})),
       ]);
 
@@ -147,6 +162,7 @@ export default function LibraryPage() {
       });
 
       setOwnersMap(lookupData);
+      setServiceOffline(false);
 
       // 2. Fetch user-specific endpoints if logged in
       if (!loggedIn) {
@@ -256,6 +272,7 @@ export default function LibraryPage() {
           activeLentCount={lentLoans.length}
           userTrustScore={trustScore}
           onOpenAddBook={loggedIn ? () => setIsAddBookOpen(true) : undefined}
+          onOpenGuide={() => setIsGuideOpen(true)}
           showPersonal={loggedIn}
           loginHref={loginUrl("/library")}
           onRefreshAll={loadLibraryData}
@@ -363,6 +380,11 @@ export default function LibraryPage() {
         ownerInfo={selectedBorrowBook ? ownersMap[selectedBorrowBook.owner_id] : undefined}
         onClose={() => setSelectedBorrowBook(null)}
         onRequestSubmitted={loadLibraryData}
+      />
+
+      <LibraryOnboardingModal
+        open={isGuideOpen}
+        onOpenChange={setIsGuideOpen}
       />
 
     </div>

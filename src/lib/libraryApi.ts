@@ -9,6 +9,16 @@ import {
   UserResponse,
   OwnerInfo,
   BookDeleteResponse,
+  AdminStatsResponse,
+  AdminBookResponse,
+  AdminBookUpdate,
+  AdminLoanResponse,
+  AdminForceReturnPayload,
+  AdminUserResponse,
+  AdminTrustScoreUpdate,
+  AdminUserStatusUpdate,
+  AdminBookRequestResponse,
+  AdminCancelRequestPayload,
 } from '@/src/types/library';
 
 async function handleResponse<T>(res: Response): Promise<T> {
@@ -145,4 +155,141 @@ export async function fetchUserLookup(): Promise<Record<string, OwnerInfo>> {
   } catch {
     return {};
   }
+}
+
+// -------------------------------------------------------------
+// Admin API Methods
+// -------------------------------------------------------------
+
+export async function fetchAdminStats(): Promise<AdminStatsResponse> {
+  const res = await fetch('/api/library/admin/stats', { cache: 'no-store' });
+  return handleResponse<AdminStatsResponse>(res);
+}
+
+export async function fetchAdminBooks(params?: {
+  offset?: number;
+  limit?: number;
+  include_deleted?: boolean;
+  is_available?: boolean;
+  search?: string;
+}): Promise<AdminBookResponse[]> {
+  const q = new URLSearchParams();
+  if (params?.offset !== undefined) q.set('offset', String(params.offset));
+  if (params?.limit !== undefined) q.set('limit', String(params.limit));
+  if (params?.include_deleted !== undefined) q.set('include_deleted', String(params.include_deleted));
+  if (params?.is_available !== undefined) q.set('is_available', String(params.is_available));
+  if (params?.search) q.set('search', params.search);
+
+  const res = await fetch(`/api/library/admin/books?${q.toString()}`, { cache: 'no-store' });
+  return handleResponse<AdminBookResponse[]>(res);
+}
+
+export async function updateBookAdmin(bookId: string, payload: AdminBookUpdate): Promise<AdminBookResponse> {
+  const res = await fetch(`/api/library/admin/books/${bookId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AdminBookResponse>(res);
+}
+
+export async function forceDeleteBookAdmin(bookId: string): Promise<BookDeleteResponse> {
+  const res = await fetch(`/api/library/admin/books/${bookId}`, {
+    method: 'DELETE',
+  });
+  return handleResponse<BookDeleteResponse>(res);
+}
+
+export async function fetchAdminLoans(params?: {
+  statusFilter?: 'active' | 'overdue' | 'returned' | 'all';
+  offset?: number;
+  limit?: number;
+}): Promise<AdminLoanResponse[]> {
+  const q = new URLSearchParams();
+  if (params?.statusFilter) q.set('status_filter', params.statusFilter);
+  if (params?.offset !== undefined) q.set('offset', String(params.offset));
+  if (params?.limit !== undefined) q.set('limit', String(params.limit));
+
+  const res = await fetch(`/api/library/admin/loans?${q.toString()}`, { cache: 'no-store' });
+  return handleResponse<AdminLoanResponse[]>(res);
+}
+
+export async function forceReturnLoanAdmin(
+  ledgerId: number,
+  payload: AdminForceReturnPayload
+): Promise<AdminLoanResponse> {
+  const res = await fetch(`/api/library/admin/loans/${ledgerId}/force-return`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AdminLoanResponse>(res);
+}
+
+export async function fetchAdminUsers(params?: {
+  offset?: number;
+  limit?: number;
+  search?: string;
+}): Promise<AdminUserResponse[]> {
+  const q = new URLSearchParams();
+  if (params?.offset !== undefined) q.set('offset', String(params.offset));
+  if (params?.limit !== undefined) q.set('limit', String(params.limit));
+  if (params?.search) q.set('search', params.search);
+
+  const res = await fetch(`/api/library/admin/users?${q.toString()}`, { cache: 'no-store' });
+  return handleResponse<AdminUserResponse[]>(res);
+}
+
+export async function adjustUserTrustScore(
+  userId: string,
+  payload: AdminTrustScoreUpdate
+): Promise<AdminUserResponse> {
+  const res = await fetch(`/api/library/admin/users/${userId}/trust-score`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AdminUserResponse>(res);
+}
+
+export async function updateUserStatus(
+  userId: string,
+  payload: AdminUserStatusUpdate
+): Promise<AdminUserResponse> {
+  const res = await fetch(`/api/library/admin/users/${userId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AdminUserResponse>(res);
+}
+
+export async function fetchAdminRequests(params?: {
+  statusFilter?: 'all' | 'pending' | 'approved' | 'rejected' | 'canceled' | 'expired' | 'return_pending' | 'returned';
+  bookId?: string;
+  search?: string;
+  offset?: number;
+  limit?: number;
+}): Promise<AdminBookRequestResponse[]> {
+  const q = new URLSearchParams();
+  if (params?.statusFilter) q.set('status_filter', params.statusFilter);
+  if (params?.bookId) q.set('book_id', params.bookId);
+  if (params?.search) q.set('search', params.search);
+  if (params?.offset !== undefined) q.set('offset', String(params.offset));
+  if (params?.limit !== undefined) q.set('limit', String(params.limit));
+
+  const res = await fetch(`/api/library/admin/requests?${q.toString()}`, { cache: 'no-store' });
+  return handleResponse<AdminBookRequestResponse[]>(res);
+}
+
+export async function cancelRequestAdmin(
+  requestId: number,
+  payload: AdminCancelRequestPayload
+): Promise<AdminBookRequestResponse> {
+  const res = await fetch(`/api/library/admin/requests/${requestId}/cancel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AdminBookRequestResponse>(res);
 }
