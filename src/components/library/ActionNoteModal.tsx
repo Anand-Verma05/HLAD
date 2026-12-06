@@ -68,10 +68,10 @@ export const ActionNoteModal: React.FC<ActionNoteModalProps> = ({
               {isApprove ? <CheckCircle className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
             </div>
             <div>
-              <DialogTitle className="font-display text-xl font-bold text-charcoal dark:text-white">
+              <DialogTitle className="font-display text-xl font-bold text-foreground">
                 {isApprove ? 'Accept Borrow Request' : 'Decline Borrow Request'}
               </DialogTitle>
-              <DialogDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
+              <DialogDescription className="font-body text-xs text-muted-foreground">
                 Request #{request.id}{bookTitle ? ` for "${bookTitle}"` : ''}
               </DialogDescription>
             </div>
@@ -80,7 +80,7 @@ export const ActionNoteModal: React.FC<ActionNoteModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="owner-notes" className="font-body text-xs font-semibold text-charcoal dark:text-white">
+            <Label htmlFor="owner-notes" className="font-body text-xs font-semibold text-foreground">
               {isApprove ? 'Message to Borrower (e.g. Meetup / Handover details)' : 'Note for the Member (Optional)'}
             </Label>
             <Textarea
@@ -94,19 +94,19 @@ export const ActionNoteModal: React.FC<ActionNoteModalProps> = ({
               onChange={(e) => setNotes(e.target.value)}
               disabled={loading}
               maxLength={255}
-              className="rounded-xl border-charcoal/15 dark:border-white/15 focus:border-saffron focus:ring-saffron text-xs"
+              className="rounded-xl border-border text-xs focus:border-primary focus:ring-primary"
               rows={3}
             />
           </div>
 
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={loading} className="rounded-xl">
+            <Button type="button" variant="outline" onClick={onClose} disabled={loading} className="rounded-full">
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={loading}
-              className={`rounded-xl font-semibold text-white ${
+              className={`rounded-full font-semibold text-white ${
                 isApprove ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'
               }`}
             >

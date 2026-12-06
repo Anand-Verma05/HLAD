@@ -7,6 +7,10 @@ import { BorrowerDashboard } from '@/src/components/library/BorrowerDashboard';
 import { OwnerDashboard } from '@/src/components/library/OwnerDashboard';
 import { AddBookModal } from '@/src/components/library/AddBookModal';
 import { BorrowRequestModal } from '@/src/components/library/BorrowRequestModal';
+import {
+  LibraryOnboardingModal,
+  useLibraryOnboarding,
+} from '@/src/components/library/LibraryOnboardingModal';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/src/components/ui/tabs';
 import { Alert, AlertTitle, AlertDescription } from '@/src/components/ui/alert';
 import { Button } from '@/src/components/ui/button';
@@ -72,6 +76,7 @@ export default function LibraryPage() {
   // Modals state
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const [selectedBorrowBook, setSelectedBorrowBook] = useState<BookResponse | null>(null);
+  const { isOpen: isGuideOpen, setIsOpen: setIsGuideOpen } = useLibraryOnboarding();
 
   // Register the logged-in user with the library microservice (creates their library profile
   // on first visit) and show their trust score.
@@ -106,6 +111,7 @@ export default function LibraryPage() {
       });
 
       setOwnersMap(lookupData);
+      setServiceOffline(false);
 
       // 2. Fetch user-specific endpoints if logged in
       if (!loggedIn) {
@@ -219,6 +225,7 @@ export default function LibraryPage() {
           activeLentCount={lentLoans.length}
           userTrustScore={trustScore}
           onOpenAddBook={loggedIn ? () => setIsAddBookOpen(true) : undefined}
+          onOpenGuide={() => setIsGuideOpen(true)}
           showPersonal={loggedIn}
           loginHref={loginUrl("/library")}
           onRefreshAll={loadLibraryData}
@@ -326,6 +333,11 @@ export default function LibraryPage() {
         ownerInfo={selectedBorrowBook ? ownersMap[selectedBorrowBook.owner_id] : undefined}
         onClose={() => setSelectedBorrowBook(null)}
         onRequestSubmitted={loadLibraryData}
+      />
+
+      <LibraryOnboardingModal
+        open={isGuideOpen}
+        onOpenChange={setIsGuideOpen}
       />
 
     </div>

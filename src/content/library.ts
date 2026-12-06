@@ -5,15 +5,19 @@
 
 export const libraryPage = {
   header: {
-    titleHindi: "पुस्तकालय",
-    title: "HLAD Book Exchange",
+    eyebrow: "HLAD Book Exchange",
+    titleHindi: "किताबें, जो साथ चलें",
+    title: "A shared shelf for every reader",
     description:
-      "Discover, borrow and share Hindi literature, poetry, academic books and rare classics with fellow HLAD members.",
+      "Discover, borrow and share Hindi literature, poetry, stories and classics with fellow HLAD members.",
     /** Badge for logged-in members; gets "Good"/"Active" and the score. */
-    standing: (score: number) => `Member standing: ${score >= 80 ? "Good" : "Active"} (${score})`,
+    standing: (score: number) => `Trust Score: ${score} · ${score >= 80 ? "बढ़िया" : "ठीक"}`,
     shareButton: "Share a book",
+    shareButtonHi: "किताब जोड़ें",
+    guideButton: "How it works",
+    guideButtonHi: "कैसे काम करता है?",
     loginButton: "Log in to borrow & share",
-    refreshButton: "Refresh bookshelf",
+    refreshButton: "Refresh shelf",
   },
 
   /** The numbers row under the heading. The last two only show when logged in. */
@@ -25,16 +29,16 @@ export const libraryPage = {
   },
 
   tabs: {
-    catalog: { label: "Explore Books", hi: "पुस्तक सूची" },
+    catalog: { label: "Explore Books", hi: "सब किताबें" },
     borrowed: { label: "My Reading List", hi: "पढ़ रहा हूँ" },
-    owner: { label: "My Shared Books & Requests", hi: "मेरी साझा शेल्फ़" },
+    owner: { label: "My Shared Books", hi: "मेरी बाँटी किताबें" },
     /** Small note to the right of the tabs. */
-    note: "Community book sharing for HLAD members",
+    note: "किताबें पढ़िए, दोस्तों संग बाँटिए",
   },
 
   offline: {
     title: "Library Service Temporarily Offline",
-    text: "The community bookshelf is currently unreachable. Please check your connection or retry in a moment.",
+    text: "अभी किताबों की शेल्फ़ से जुड़ने में दिक्कत आ रही है। थोड़ी देर में फिर से कोशिश करें।",
     retry: "Retry Connection",
   },
 

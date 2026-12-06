@@ -34,6 +34,7 @@ export const adminPanel = {
     members: "Members",
     gallery: "Gallery",
     events: "Events",
+    library: "Library",
   },
   noAccess: {
     title: "No access",
