@@ -21,21 +21,71 @@ import {
   AdminCancelRequestPayload,
 } from '@/src/types/library';
 
+const FRIENDLY_ERROR_RULES: Array<[RegExp, string]> = [
+  [/not authenticated|missing required|session has expired|signature|malformed credentials|token/i, 'Your session has expired. Please log in again to continue.'],
+  [/account has been deactivated/i, 'Your library account is currently deactivated. Please contact an admin.'],
+  [/cannot request to borrow an? book copy that you already own/i, 'You already own this book — you cannot borrow your own copy.'],
+  [/already have an active pending request/i, 'You already sent a borrow request for this book. Please wait for the owner to reply.'],
+  [/currently unavailable.*lended out|already been lended out/i, 'This book is currently with another reader. Please check back later!'],
+  [/does not exist or has been permanently removed|removed from circulation|book not found/i, 'This book is no longer available in the library.'],
+  [/not the borrower for this request/i, 'Only the borrower who requested this book can mark it as returned.'],
+  [/only the registered owner can confirm the return/i, 'Only the book owner can confirm that the book was returned.'],
+  [/not the registered owner|only update covers for books you own/i, 'You can only manage books that you shared.'],
+  [/cannot return a book with status/i, 'This book cannot be marked as returned right now. Please refresh to see its latest status.'],
+  [/borrower must initiate the return first/i, 'Please ask the borrower to click "Mark as Returned" first, or refresh the page.'],
+  [/already been finalized/i, 'This request has already been processed. Refreshing will show the latest status.'],
+  [/target borrow request record could not be found/i, 'We could not find that borrow request. Please refresh the page.'],
+  [/cannot delete this book while.*lended out|active unreturned loan exists/i, 'You cannot remove this book while a member is still borrowing it.'],
+  [/user already registered/i, 'Your library profile is already set up.'],
+  [/timed out or is temporarily unavailable/i, 'The library service is taking too long to respond. Please try again in a moment.'],
+];
+
+function extractRawDetail(detail: unknown): string {
+  if (typeof detail === 'string') return detail.trim();
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0] as { msg?: string; loc?: unknown[] };
+    if (first?.msg) {
+      const field = Array.isArray(first.loc) ? first.loc[first.loc.length - 1] : null;
+      return field && typeof field === 'string' && field !== 'body'
+        ? `Invalid ${field.replace(/_/g, ' ')}: ${first.msg}`
+        : first.msg;
+    }
+  }
+  return '';
+}
+
+export function toFriendlyLibraryError(status: number, rawDetail?: string): string {
+  const cleaned = (rawDetail || '').trim();
+
+  for (const [pattern, friendly] of FRIENDLY_ERROR_RULES) {
+    if (pattern.test(cleaned)) return friendly;
+  }
+
+  if (status === 401) return 'Please log in to use this library feature.';
+  if (status === 403) return cleaned || 'You do not have permission to perform this action.';
+  if (status === 404) return cleaned || 'The requested book or record could not be found.';
+  if (status === 422) return cleaned || 'Please check the details you entered and try again.';
+  if (status === 502 || status === 503 || status === 504) {
+    return 'The library service is temporarily unavailable. Please try again in a moment.';
+  }
+  if (status >= 500) {
+    return 'Something went wrong on the library server. Please try again in a moment.';
+  }
+
+  return cleaned || 'Something went wrong. Please try again.';
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    let errorMsg = `Request failed with status ${res.status}`;
+    let rawDetail = '';
     try {
       const errorJson = await res.json();
-      if (errorJson.message) errorMsg = errorJson.message;
-      else if (errorJson.detail) {
-        errorMsg = typeof errorJson.detail === 'string'
-          ? errorJson.detail
-          : JSON.stringify(errorJson.detail);
-      }
+      if (typeof errorJson.message === 'string') rawDetail = errorJson.message;
+      else if (errorJson.detail !== undefined) rawDetail = extractRawDetail(errorJson.detail);
     } catch {
-      // ignore json parse error
+      // ignore json parse error (e.g. plain-text 500 Internal Server Error)
     }
-    throw new Error(errorMsg);
+    throw new Error(toFriendlyLibraryError(res.status, rawDetail));
   }
   return res.json();
 }

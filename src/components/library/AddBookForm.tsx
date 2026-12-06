@@ -9,6 +9,7 @@ import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
 import { toast } from 'sonner';
 import { BookResponse } from '@/src/types/library';
+import { createBook } from '@/src/lib/libraryApi';
 
 interface AddBookFormProps {
   onSuccess?: (newBook: BookResponse) => void;
@@ -103,26 +104,11 @@ export const AddBookForm: React.FC<AddBookFormProps> = ({ onSuccess, onCancel })
 
     setLoading(true);
     try {
-      const res = await fetch('/api/library/books', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: cleanTitle,
-          author: cleanAuthor || null,
-          cover_url: coverUrl || null,
-        }),
+      const newBook = await createBook({
+        title: cleanTitle,
+        author: cleanAuthor || null,
+        cover_url: coverUrl || null,
       });
-
-      if (!res.ok) {
-        let errorMsg = `Request failed with status ${res.status}`;
-        try {
-          const errData = await res.json();
-          errorMsg = errData.message || (typeof errData.detail === 'string' ? errData.detail : JSON.stringify(errData.detail)) || errorMsg;
-        } catch {}
-        throw new Error(errorMsg);
-      }
-
-      const newBook: BookResponse = await res.json();
       
       const bookWithCover: BookResponse = {
         ...newBook,

@@ -116,20 +116,27 @@ export default function LibraryPage() {
       // 2. Fetch user-specific endpoints if logged in
       if (!loggedIn) {
         setActiveLoans([]); setLentLoans([]); setSubmittedRequests([]); setOwnerRequests([]);
-      } else try {
-        const [borrowed, lent, borrowerReqs, ownerReqs] = await Promise.all([
-          fetchActiveBorrowedBooks().catch(() => []),
-          fetchActiveLentBooks().catch(() => []),
-          fetchMySubmittedRequests().catch(() => []),
-          fetchMyOwnerRequests().catch(() => []),
+      } else {
+        const results = await Promise.allSettled([
+          fetchActiveBorrowedBooks(),
+          fetchActiveLentBooks(),
+          fetchMySubmittedRequests(),
+          fetchMyOwnerRequests(),
         ]);
 
-        setActiveLoans(borrowed);
-        setLentLoans(lent);
-        setSubmittedRequests(borrowerReqs);
-        setOwnerRequests(ownerReqs);
-      } catch {
-        // User might not have token cookie set
+        const [borrowedRes, lentRes, borrowerReqsRes, ownerReqsRes] = results;
+        setActiveLoans(borrowedRes.status === 'fulfilled' ? borrowedRes.value : []);
+        setLentLoans(lentRes.status === 'fulfilled' ? lentRes.value : []);
+        setSubmittedRequests(borrowerReqsRes.status === 'fulfilled' ? borrowerReqsRes.value : []);
+        setOwnerRequests(ownerReqsRes.status === 'fulfilled' ? ownerReqsRes.value : []);
+
+        const firstFailure = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+        if (firstFailure) {
+          const msg = firstFailure.reason instanceof Error
+            ? firstFailure.reason.message
+            : 'Could not load your personal borrow/lending details.';
+          toast.error(msg);
+        }
       }
     } catch (err: unknown) {
       console.error('Library data load error:', err);
