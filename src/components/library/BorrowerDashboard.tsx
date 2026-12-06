@@ -106,6 +106,9 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
               {activeLoans.map((loan) => {
                 const dueDate = new Date(loan.due_date);
                 const isOverdue = dueDate < new Date();
+                const requestId = loan.request_id ?? null;
+                const isReturnPending = loan.request_status === 'return_pending';
+                const isSubmitting = requestId !== null && returningId === requestId;
 
                 return (
                   <div
@@ -146,14 +149,25 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
 
                     <div className="mt-3 border-t border-border pt-4">
                       <Button
-                        onClick={() => handleInitiateReturn(loan.ledger_id, loan.book_title)}
-                        disabled={returningId === loan.ledger_id}
+                        onClick={() => {
+                          if (requestId === null) {
+                            toast.error('Missing borrow request ID for this loan.');
+                            return;
+                          }
+                          handleInitiateReturn(requestId, loan.book_title);
+                        }}
+                        disabled={requestId === null || isReturnPending || isSubmitting}
                         className="w-full rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-saffron-dark"
                       >
-                        {returningId === loan.ledger_id ? (
+                        {isSubmitting ? (
                           <>
                             <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                             Updating...
+                          </>
+                        ) : isReturnPending ? (
+                          <>
+                            <Clock className="mr-1.5 h-3.5 w-3.5" />
+                            Return Pending Owner Confirmation
                           </>
                         ) : (
                           <>

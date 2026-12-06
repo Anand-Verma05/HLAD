@@ -57,6 +57,8 @@ export interface RequestActionPayload {
 
 export interface ActiveLoanResponse {
   ledger_id: number;
+  request_id?: number | null;
+  request_status?: RequestStatus | null;
   book_id: string;
   book_title: string;
   borrowed_at: string;

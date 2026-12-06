@@ -202,7 +202,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {lentLoans.map((loan) => (
+              {lentLoans.map((loan) => {
+                const requestId = loan.request_id ?? null;
+                const isConfirming = requestId !== null && confirmingId === requestId;
+
+                return (
                 <div
                   key={loan.ledger_id}
                   className="flex flex-col justify-between rounded-xl border border-border bg-muted/40 p-5"
@@ -212,7 +216,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                       <h4 className="font-display text-lg font-bold text-charcoal dark:text-white line-clamp-2">
                         {loan.book_title}
                       </h4>
-                      <Badge className="bg-amber-600 text-white shrink-0">With a Reader</Badge>
+                      {loan.request_status === 'return_pending' ? (
+                        <Badge className="bg-blue-600 text-white shrink-0">Return Pending</Badge>
+                      ) : (
+                        <Badge className="bg-amber-600 text-white shrink-0">With a Reader</Badge>
+                      )}
                     </div>
 
                     <div className="space-y-1 text-xs text-muted-foreground">
@@ -233,11 +241,17 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
 
                   <div className="mt-3 border-t border-border pt-4">
                     <Button
-                      onClick={() => handleConfirmReturn(loan.ledger_id, loan.book_title)}
-                      disabled={confirmingId === loan.ledger_id}
+                      onClick={() => {
+                        if (requestId === null) {
+                          toast.error('Missing borrow request ID for this loan.');
+                          return;
+                        }
+                        handleConfirmReturn(requestId, loan.book_title);
+                      }}
+                      disabled={requestId === null || isConfirming}
                       className="w-full rounded-full bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700"
                     >
-                      {confirmingId === loan.ledger_id ? (
+                      {isConfirming ? (
                         <>
                           <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                           Confirming Return...
@@ -251,7 +265,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                     </Button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>
