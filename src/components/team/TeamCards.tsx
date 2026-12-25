@@ -81,7 +81,9 @@ export function MemberCard({
           className="mt-3 border-l-2 border-primary/50 pl-3 font-hindi-devanagari text-sm leading-relaxed text-foreground/80"
         >
           <p className="whitespace-pre-line">{member.line.text}</p>
-          <cite className="mt-1 block not-italic text-muted-foreground">— {member.line.poet}</cite>
+          {member.line.poet && (
+            <cite className="mt-1 block not-italic text-muted-foreground">— {member.line.poet}</cite>
+          )}
         </blockquote>
       )}
       <SocialIcons member={member} className="mt-4" />

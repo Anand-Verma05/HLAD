@@ -14,7 +14,7 @@ export type TeamMember = {
   image?: string;
   bio?: string;
   /** The member's chosen line of Hindi verse; `text` breaks into two halves with "\n". */
-  line?: { text: string; poet: string };
+  line?: { text: string; poet?: string };
   /** Profile URLs (and a plain email address). Only the ones that are set are shown. */
   social?: {
     instagram?: string;

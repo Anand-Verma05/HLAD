@@ -15,7 +15,7 @@ export const profilePage = {
   onTeamNote: {
     before: "You appear on the",
     link: "Team page",
-    after: ". Your photo, batch, branch, department, email and social links are public; your phone number is not.",
+    after: ". Your photo, batch, branch, club teams, email and social links are public; your phone number is not.",
   },
   /** Note for people who don't appear on the Team page yet. */
   notOnTeamNote: {

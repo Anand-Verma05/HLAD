@@ -8,6 +8,7 @@ import { AuroraGlow } from "@/src/components/background-effects/AuroraGlow";
 import { BreathingOrb } from "@/src/components/background-effects/BreathingOrb";
 import { GhostGlyph } from "@/src/components/background-effects/GhostGlyph";
 import { LetterMarquee } from "@/src/components/background-effects/LetterMarquee";
+import { JoinLink } from "@/src/components/about/JoinLink";
 import { HeroCarousel } from "@/src/components/about/HeroCarousel";
 import { Button } from "@/src/components/ui/button";
 import { instagram, kavyanjali, pillars, socialPosts, teams } from "@/src/data/about";
@@ -63,7 +64,7 @@ export default function AboutPage() {
               style={{ animationDelay: "0.45s" }}
             >
               <Button asChild variant="cta">
-                <Link href="/register">Join HLAD</Link>
+                <JoinLink>Join HLAD</JoinLink>
               </Button>
               <Button asChild variant="ctaOutline">
                 <a href="#what-we-do">What we do</a>
@@ -335,10 +336,10 @@ export default function AboutPage() {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <Button asChild variant="cta" className="group">
-              <Link href="/register">
+              <JoinLink>
                 Join HLAD
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
+              </JoinLink>
             </Button>
             <Button asChild variant="ctaOutline">
               <Link href="/team">Meet the team</Link>

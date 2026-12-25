@@ -70,9 +70,25 @@ const owner = new Client("owner");
 const userA = new Client("testA");
 const userB = new Client("testB");
 const stamp = Date.now();
-const emailA = `claude-apitest-a-${stamp}@example.com`;
-const emailB = `claude-apitest-b-${stamp}@example.com`;
+const emailA = `claude-apitest-a-${stamp}@nitkkr.ac.in`;
+const emailB = `claude-apitest-b-${stamp}@nitkkr.ac.in`;
 const created = { users: [], events: [], albums: [], cloudinary: [] };
+
+// Puts a known sign-up code in the database, so this test never emails a (made-up) college address.
+const CODE = "123456";
+async function plantCode(email) {
+  const mongoose = require("mongoose");
+  const dns = await import("node:dns");
+  if (env.MONGODB_DNS_SERVERS) dns.setServers(env.MONGODB_DNS_SERVERS.split(",").map((s) => s.trim()));
+  if (mongoose.connection.readyState !== 1) await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+  const { createHmac } = await import("node:crypto");
+  const codeHash = createHmac("sha256", env.JWT_SECRET).update(`signup:${email}:${CODE}`).digest("hex"); // as lib/signup.js
+  await mongoose.connection.db.collection("signupotps").updateOne(
+    { email },
+    { $set: { codeHash, attempts: 0, sentAt: new Date(), expiresAt: new Date(Date.now() + 10 * 60 * 1000) } },
+    { upsert: true }
+  );
+}
 
 async function signedUpload(client, folder) {
   const s = await client.req("POST", "/api/upload/sign", { folder });
@@ -103,13 +119,23 @@ try {
   check("Auth", "register: password < 8 -> 400", r, 400);
   r = await anon.req("POST", "/api/auth/register", { name: "X", email: "not-an-email", password: "password123" });
   check("Auth", "register: invalid email -> 400", r, 400);
-  r = await userA.req("POST", "/api/auth/register", { name: "Claude API Test A", email: emailA.toUpperCase(), password: "password123" });
+  r = await anon.req("POST", "/api/auth/register/send-otp", { name: "X", email: "someone@gmail.com", password: "password123" });
+  check("Auth", "send-otp: non-college email -> 400", r, 400);
+  r = await anon.req("POST", "/api/auth/register", { name: "X", email: emailA, password: "password123" });
+  check("Auth", "register: no code -> 400", r, 400);
+  r = await anon.req("POST", "/api/auth/register", { name: "X", email: emailA, password: "password123", otp: CODE });
+  check("Auth", "register: code never requested -> 400", r, 400);
+  await plantCode(emailA);
+  r = await anon.req("POST", "/api/auth/register", { name: "X", email: emailA, password: "password123", otp: "000000" });
+  check("Auth", "register: wrong code -> 400", r, 400);
+  r = await userA.req("POST", "/api/auth/register", { name: "Claude API Test A", email: emailA.toUpperCase(), personalEmail: "claude-apitest@example.com", password: "password123", otp: CODE });
   check("Auth", "register: new user -> 201 + cookie", r, 201, userA.cookie && r.data?.user?.role === "user" && r.data.user.email === emailA && !("password" in r.data.user));
   if (r.data?.user?.id) created.users.push(r.data.user.id);
   const idA = r.data?.user?.id;
-  r = await anon.req("POST", "/api/auth/register", { name: "Dup", email: emailA, password: "password123" });
+  r = await anon.req("POST", "/api/auth/register", { name: "Dup", email: emailA, password: "password123", otp: CODE });
   check("Auth", "register: duplicate email -> 409", r, 409);
-  r = await userB.req("POST", "/api/auth/register", { name: "Claude API Test B", email: emailB, password: "password123" });
+  await plantCode(emailB);
+  r = await userB.req("POST", "/api/auth/register", { name: "Claude API Test B", email: emailB, password: "password123", otp: CODE });
   check("Auth", "register: second test user -> 201", r, 201);
   if (r.data?.user?.id) created.users.push(r.data.user.id);
   const idB = r.data?.user?.id;
@@ -151,8 +177,19 @@ try {
   check("Profile", "PATCH me: bad phone -> 400", r, 400);
   r = await userA.req("PATCH", "/api/auth/me", { position: "Secretary" });
   check("Profile", "PATCH me: non-admin claims Secretary -> 403", r, 403);
-  r = await userA.req("PATCH", "/api/auth/me", { position: "Oratory Head" });
-  check("Profile", "PATCH me: non-admin sets other position", r, 200, r.data?.user?.position === "Oratory Head");
+  r = await userA.req("PATCH", "/api/auth/me", { position: "Coordinator", teams: ["writing", "media"] });
+  check("Profile", "PATCH me: non-admin sets other position + teams", r, 200,
+    r.data?.user?.position === "Coordinator" && r.data?.user?.positionHindi === "समन्वयक" && r.data?.user?.teams?.length === 2);
+  r = await userA.req("PATCH", "/api/auth/me", { position: "Not A Position" });
+  check("Profile", "PATCH me: unknown position -> 400", r, 400);
+  r = await userA.req("PATCH", "/api/auth/me", { teams: ["not-a-team"] });
+  check("Profile", "PATCH me: unknown club team -> 400", r, 400);
+  r = await anon.req("GET", "/api/transliterate?to=hi&text=priya");
+  check("Profile", "transliterate: logged out -> 401", r, 401);
+  r = await userA.req("GET", "/api/transliterate?to=hi&text=priya");
+  check("Profile", "transliterate: English -> Hindi", r, 200, r.data?.text === "प्रिया");
+  r = await userA.req("GET", "/api/transliterate?to=en&text=" + encodeURIComponent("राहुल शर्मा"));
+  check("Profile", "transliterate: Hindi -> English", r, 200, r.data?.text === "Rahul Sharma");
 
   // ================= Upload signing + real Cloudinary upload =================
   r = await anon.req("POST", "/api/upload/sign", { folder: "avatars" });
@@ -203,7 +240,7 @@ try {
 
   // ================= Team =================
   r = await anon.req("GET", "/api/team");
-  const teamOk = r.status === 200 && r.data.members.every((m) => !("phone" in m) && !("email" in m));
+  const teamOk = r.status === 200 && r.data.members.every((m) => !("phone" in m) && !("email" in m) && !("personalEmail" in m));
   check("Team", "GET /api/team: no phone, no email", r, 200, teamOk, `${r.data?.members?.length} members`);
   check("Team", "test member B appears on team", r, 200, r.data?.members?.some((m) => m.id === idB));
 
@@ -290,9 +327,10 @@ try {
     const mongoose = require("mongoose");
     const dns = await import("node:dns");
     if (env.MONGODB_DNS_SERVERS) dns.setServers(env.MONGODB_DNS_SERVERS.split(",").map((s) => s.trim()));
-    await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+    if (mongoose.connection.readyState !== 1) await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
     const db = mongoose.connection.db;
     const oid = (s) => new mongoose.Types.ObjectId(s);
+    await db.collection("signupotps").deleteMany({ email: { $in: [emailA, emailB] } });
     if (created.users.length) {
       const res = await db.collection("users").deleteMany({ _id: { $in: created.users.map(oid) }, email: { $in: [emailA, emailB] } });
       cleanup.push(`users: deleted ${res.deletedCount} test accounts`);

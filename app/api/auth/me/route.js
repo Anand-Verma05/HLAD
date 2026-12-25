@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminRole } from "@/lib/roles";
+import { positionHindi } from "@/lib/profile-options";
 import { getCloudinary, CLOUDINARY_ROOT } from "@/lib/cloudinary";
 import {
   getSession, jsonError, requireUser, setAuthCookie, tokenIsStale, validationErrorResponse,
@@ -50,18 +51,18 @@ export async function PATCH(req) {
 
     if ("name" in body) user.name = String(body.name || "").trim();
     if ("phone" in body) user.phone = String(body.phone || "").replace(/[\s-]/g, "");
+    if ("personalEmail" in body) user.personalEmail = String(body.personalEmail || "").trim().toLowerCase();
     if ("batch" in body) user.batch = body.batch === "" || body.batch == null ? null : Number(body.batch);
     if ("branch" in body) user.branch = String(body.branch || "");
-    if ("department" in body) user.department = String(body.department || "");
+    if ("teams" in body) user.teams = Array.isArray(body.teams) ? [...new Set(body.teams.map(String))] : [];
     if ("bio" in body) user.bio = String(body.bio || "").trim();
     if ("nameHindi" in body) user.nameHindi = String(body.nameHindi || "").trim();
-    if ("position" in body) user.position = String(body.position || "").trim();
-    if ("positionHindi" in body) user.positionHindi = String(body.positionHindi || "").trim();
+    if ("position" in body) {
+      user.position = String(body.position || "").trim();
+      user.positionHindi = positionHindi(user.position); // the Hindi title always follows
+    }
     if (body.verse && typeof body.verse === "object") {
-      user.verse = {
-        text: String(body.verse.text || "").trim(),
-        poet: String(body.verse.poet || "").trim(),
-      };
+      user.verse = { text: String(body.verse.text || "").trim() };
     }
     if (body.social && typeof body.social === "object") {
       if ("linkedin" in body.social) user.social.linkedin = normalizeLinkedin(body.social.linkedin);
@@ -88,10 +89,10 @@ export async function PATCH(req) {
 
     if (!user.name) return jsonError("Name is required", 400);
 
-    // The Secretaries section of /team is filled from positions mentioning Secretary / सचिव
+    // The Secretaries section of /team is filled from the Secretary position
     // (src/lib/team.ts), so only admins and the owner may hold that title.
-    const claimsSecretary = /secretary|सचिव/i.test(`${user.position} ${user.positionHindi}`);
-    if (claimsSecretary && !isAdminRole(user.role) && (user.isModified("position") || user.isModified("positionHindi"))) {
+    const claimsSecretary = /secretary/i.test(user.position);
+    if (claimsSecretary && !isAdminRole(user.role) && user.isModified("position")) {
       return jsonError("Only an admin can hold the Secretary position. Ask an admin to make you one.", 403);
     }
 

@@ -1,6 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// GALLERY TEXT — the /gallery page, single album pages, and the fallback collage shown on
-// the home page before any albums exist. Albums and photos themselves are managed in the
+// GALLERY TEXT — the /gallery page, and single album pages. Albums and photos themselves are managed in the
 // admin panel (/admin/gallery).
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -36,21 +35,3 @@ export const photoViewer = {
   previous: "Previous photo",
   next: "Next photo",
 };
-
-export type GalleryItem = {
-  id: string;
-  /** Tailwind height class controlling the masonry tile size */
-  height: string;
-  label: string;
-  src: string;
-};
-
-/** Home-page collage shown only while no albums have been created (placeholder photos). */
-export const galleryItems: GalleryItem[] = [
-  { id: "ink-wash", height: "h-52", label: "Ink wash studies", src: "/gallery.jpg" },
-  { id: "open-mic", height: "h-72", label: "Open mic, monsoon", src: "/gallery.jpg" },
-  { id: "periodicals", height: "h-64", label: "Rare periodicals", src: "/gallery.jpg" },
-  { id: "calligraphy", height: "h-44", label: "Calligraphy lab", src: "/gallery.jpg" },
-  { id: "archive", height: "h-56", label: "Community archive", src: "/gallery.jpg" },
-  { id: "festival", height: "h-68", label: "Festival of letters", src: "/gallery.jpg" },
-];

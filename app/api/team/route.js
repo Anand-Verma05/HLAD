@@ -1,19 +1,19 @@
 import { connectDB } from "@/lib/db";
 import { jsonError } from "@/lib/auth";
 import { TEAM_ROLES, ROLE_RANK } from "@/lib/roles";
-import { BRANCH_VALUES, DEPARTMENT_VALUES } from "@/lib/profile-options";
+import { BRANCH_VALUES, CLUB_TEAM_VALUES } from "@/lib/profile-options";
 import userModel from "@/models/user";
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// GET /api/team?batch=2027&branch=CSE&department=writing&q=name&limit=4
+// GET /api/team?batch=2027&branch=CSE&team=writing&q=name&limit=4
 // Public: everyone with role member/admin/owner, limited contact info (no phone).
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
     const batch = Number(searchParams.get("batch"));
     const branch = searchParams.get("branch");
-    const department = searchParams.get("department");
+    const team = searchParams.get("team");
     const q = (searchParams.get("q") || "").trim().slice(0, 80);
     const limit = Math.min(Number(searchParams.get("limit")) || 500, 500);
 
@@ -21,7 +21,7 @@ export async function GET(req) {
     const filter = { ...base };
     if (batch) filter.batch = batch;
     if (branch && BRANCH_VALUES.includes(branch)) filter.branch = branch;
-    if (department && DEPARTMENT_VALUES.includes(department)) filter.department = department;
+    if (team && CLUB_TEAM_VALUES.includes(team)) filter.teams = team;
     if (q) filter.name = new RegExp(escapeRegex(q), "i");
 
     await connectDB();

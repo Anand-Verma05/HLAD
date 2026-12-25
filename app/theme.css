@@ -24,7 +24,7 @@
 
   /* ── Section backgrounds – chained so adjacent edges always match ── */
   /*
-     Page flow:  Hero → About → Events → Gallery → Team → FAQ → Footer
+     Page flow:  Hero → About → Events → Gallery → Team → Footer
      Each section's --from matches the previous section's --to.
      Mid colours give each section its distinct identity.
   */
@@ -51,11 +51,6 @@
   --team-from:           #f4f0e8;   /* noticeably lighter/cooler than gallery-to */
   --team-mid:            #f9f6f0;
   --team-to:             #fdfbf7;
-
-  /* FAQ (even / warm parchment descent) */
-  --faq-from:            #f5ede0;   /* warm, distinct from team-to */
-  --faq-mid:             #ede3d2;
-  --faq-to:              #2F2F2F;   /* blend into footer bg */
 
   /* ── shadcn/ui semantic tokens ── */
   --background:              #FFFFFF;
@@ -158,10 +153,6 @@
   --team-mid:            #221e1a;
   --team-to:             #26221e;
 
-  --faq-from:            #1a1511;
-  --faq-mid:             #161210;
-  --faq-to:              oklch(0.145 0 0);  /* = dark background / footer */
-
   /* ── keep chart/sidebar tokens as-is ── */
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17  162.48);
@@ -205,9 +196,6 @@
   --color-team-from:      var(--team-from);
   --color-team-mid:       var(--team-mid);
   --color-team-to:        var(--team-to);
-  --color-faq-from:       var(--faq-from);
-  --color-faq-mid:        var(--faq-mid);
-  --color-faq-to:         var(--faq-to);
 
   /* ── shadcn/ui semantic colors ── */
   --color-background:              var(--background);

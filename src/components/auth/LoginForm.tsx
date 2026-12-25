@@ -7,6 +7,7 @@ import { AuthField } from "@/src/components/auth/AuthField";
 import { AuthDivider, GoogleSignInButton } from "@/src/components/auth/GoogleSignInButton";
 import { Button } from "@/src/components/ui/button";
 import { useAuth } from "@/src/context/AuthContext";
+import { COLLEGE_DOMAIN } from "@/lib/college-email";
 import { safeNext } from "@/src/lib/next-path";
 
 /**
@@ -60,7 +61,7 @@ export function LoginForm() {
       <AuthDivider />
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <AuthField id="email" label="Email" type="email" required autoComplete="email" placeholder="you@example.com" />
+        <AuthField id="email" label="College email" type="email" required autoComplete="email" placeholder={`yourid@${COLLEGE_DOMAIN}`} />
         <AuthField id="password" label="Password" type="password" required autoComplete="current-password" />
 
         {error && (

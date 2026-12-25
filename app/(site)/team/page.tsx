@@ -160,7 +160,9 @@ export default async function TeamPage() {
                         className={`mt-5 border-l-2 border-secondary/40 pl-4 font-hindi-devanagari leading-relaxed ${second ? "lg:border-l-0 lg:border-r-2 lg:pl-0 lg:pr-4" : ""}`}
                       >
                         <p className="whitespace-pre-line">{member.line.text}</p>
-                        <cite className="mt-1 block text-sm not-italic opacity-70">— {member.line.poet}</cite>
+                        {member.line.poet && (
+                          <cite className="mt-1 block text-sm not-italic opacity-70">— {member.line.poet}</cite>
+                        )}
                       </blockquote>
                     )}
                     <SocialIcons

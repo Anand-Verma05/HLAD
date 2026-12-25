@@ -48,9 +48,6 @@ Every file below is in `src/data/`. Open the file, change it, save.
 | Address, email, phone                                    | `navigation.ts` → `contactDetails`                                |
 | Footer social icons                                      | `navigation.ts` → `socialLinks` (add or delete an entry)          |
 | Menu items and footer "Quick Links"                      | `navigation.ts`                                                   |
-| Events (cards on the home page)                          | `events.ts`                                                       |
-| Gallery pictures and captions                            | `gallery.ts`                                                      |
-| Questions and answers                                    | `faqs.ts`                                                         |
 | Quotes that rotate in the home hero                      | `quotes.ts`                                                       |
 | Home "What We Offer" and numbers                         | `about.ts` → `whatWeProvide`, `clubStats`                         |
 | About page lists (what we do, teams, Instagram, guests)  | `about.ts` → `pillars`, `teams`, `instagram`, `socialPosts`, `kavyanjali` |
@@ -62,7 +59,8 @@ Every file below is in `src/data/`. Open the file, change it, save.
 Notes:
 
 - **All names, numbers, photos and links in the data files are placeholders right now.** Replace them before
-  launch. In particular, check `about.ts` (`instagram`, `kavyanjali.guests`), `events.ts` and `team.ts`.
+  launch. In particular, check `about.ts` (`instagram`, `kavyanjali.guests`) and `team.ts`.
+- Events and gallery albums (home page included) come from the database: edit them in `/admin`.
 - Wherever a person or poet has no `image`, a letter or silhouette is shown instead. That is fine.
 - For a heading, button label or other short wording, search the code for the text you see on screen.
 
@@ -168,7 +166,8 @@ FastAPI service reached through `app/api/library/[...slug]`.
 **Environment** — copy `.env.example` to `.env.local`: `MONGODB_URI`, `JWT_SECRET` (shared with the library
 service), the Cloudinary keys, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (the library's book-cover account),
 `FASTAPI_URL` (required in production), `NEXT_PUBLIC_SITE_URL`, and optionally `MONGODB_DNS_SERVERS` and
-`NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+`NEXT_PUBLIC_GOOGLE_CLIENT_ID`. `SMTP_USER` and `SMTP_PASS` (a Gmail app password) send the sign-up codes; without
+them `npm run dev` prints the code in the terminal and production email sign-up is off.
 
 **Roles** — user < member < admin < owner. The owner is set by hand in the database. Rules are in
 `lib/roles.js`; only admins/owner may hold a Secretary position (it puts them in the Secretaries section of
@@ -178,10 +177,12 @@ service), the Cloudinary keys, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (the library'
 
 | Method | Route | Who |
 | --- | --- | --- |
-| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | anyone (register/login rate-limited) |
+| POST | `/api/auth/register/send-otp` | anyone (step 1 of sign-up: emails a code to the college address) |
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | anyone (register needs the emailed code; register/login rate-limited) |
 | POST | `/api/auth/google` | anyone (needs `NEXT_PUBLIC_GOOGLE_CLIENT_ID`) |
 | GET / PATCH | `/api/auth/me` | GET anyone (`user: null` when logged out); PATCH logged in |
 | GET | `/api/users`, PATCH `/api/users/promote`, `/api/users/demote` | admin, owner |
+| GET | `/api/transliterate?to=hi\|en&text=…` | logged in (fills the other name field on `/profile`) |
 | GET | `/api/users/lookup` | logged in (names + emails for the library's "shared by") |
 | GET | `/api/team` | public (members/admins/owner, no phone or email) |
 | GET | `/api/events` · POST `/api/events` · PATCH/DELETE `/api/events/:id` | GET public (`?all=1` admins); writes admin, owner |

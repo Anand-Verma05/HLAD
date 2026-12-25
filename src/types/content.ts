@@ -25,6 +25,8 @@ export type AlbumSummary = {
   date: string | null;
   event: { id: string; name?: string; slug?: string } | null;
   cover: string;
+  /** Up to three photo URLs, the cover first — drawn as a stack of prints. */
+  previews: string[];
   photoCount: number;
   published?: boolean;
 };
@@ -48,12 +50,12 @@ export type PublicMember = {
   role: "user" | "member" | "admin" | "owner";
   batch: number | null;
   branch: string;
-  department: string;
+  teams: string[];
   bio: string;
   nameHindi: string;
   position: string;
   positionHindi: string;
-  verse: { text: string; poet: string };
+  verse: { text: string };
   photo: string;
   social: { linkedin: string; instagram: string };
 };

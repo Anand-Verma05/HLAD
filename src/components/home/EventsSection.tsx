@@ -1,16 +1,19 @@
 "use client";
 
-import { Calendar, MapPin, Clock, ArrowRight } from "lucide-react";
+import { Calendar, Tag, ArrowRight } from "lucide-react";
 import { useRef } from "react";
 import Link from "next/link";
 import { PlusPattern } from "@/src/components/background-effects/PlusPattern";
-import { ImageWithFallback } from "@/src/components/shared/ImageWithFallback";
+import { EventCover } from "@/src/components/shared/EventCover";
 import { Reveal } from "@/src/components/shared/Reveal";
 import { SectionHeader } from "@/src/components/shared/SectionHeader";
-import { events } from "@/src/data/events";
+import { categoryInfo } from "@/lib/event-options";
+import { homeEvents } from "@/src/content/home";
+import type { EventItem } from "@/src/types/content";
 
 
-export function EventsSection() {
+/** `events`: passed by the home page from the database. */
+export function EventsSection({ events }: { events: EventItem[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -40,6 +43,9 @@ export function EventsSection() {
         />
 
         {/* Horizontal Scrolling Cards */}
+        {events.length === 0 ? (
+          <p className="text-center font-body text-muted-foreground">{homeEvents.empty}</p>
+        ) : (
         <div className="relative">
           {/* Scroll buttons */}
           <button
@@ -72,50 +78,45 @@ export function EventsSection() {
                   <div className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full">
                     {/* Image */}
                     <div className="relative h-64 overflow-hidden">
-                      <ImageWithFallback
-                        src={event.image}
-                        alt={event.title}
-                        sizes="(min-width: 768px) 400px, 85vw"
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
+                      <EventCover event={event} className="group-hover:scale-110 transition-transform duration-500" />
                       <div className="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-body">
-                        {event.category}
+                        {categoryInfo(event.category)?.label}
                       </div>
-                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
-                        <h3 lang="hi" className="text-white text-2xl font-hindi-devanagari mb-1">
-                          {event.titleHindi}
-                        </h3>
-                      </div>
+                      {/* Without a photo the cover itself is the Hindi name. */}
+                      {event.cover && event.nameHindi && (
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+                          <h3 lang="hi" className="text-white text-2xl font-hindi-devanagari mb-1">
+                            {event.nameHindi}
+                          </h3>
+                        </div>
+                      )}
                     </div>
 
                     {/* Content */}
                     <div className="p-6">
                       <h3 className="text-xl font-display text-foreground mb-4">
-                        {event.title}
+                        {event.name}
                       </h3>
 
                       <div className="space-y-2 mb-4">
+                        {event.when && (
+                          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                            <Calendar className="w-4 h-4 text-primary" />
+                            <span className="font-body">{event.when}</span>
+                          </div>
+                        )}
                         <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                          <Calendar className="w-4 h-4 text-primary" />
-                          <span className="font-body">{event.date}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                          <Clock className="w-4 h-4 text-primary" />
-                          <span className="font-body">{event.time}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                          <MapPin className="w-4 h-4 text-primary" />
-                          <span className="font-body">{event.location}</span>
+                          <Tag className="w-4 h-4 text-primary" />
+                          <span lang="hi" className="font-hindi-devanagari">{categoryInfo(event.category)?.hi}</span>
                         </div>
                       </div>
 
                       <p className="text-muted-foreground font-body text-sm mb-4 line-clamp-3">
-                        {event.description}
+                        {event.tagline || event.description}
                       </p>
 
-                      {/* These home cards are static samples with no slug, so they open the events page. */}
                       <Link
-                        href="/events"
+                        href={`/events/${event.slug}`}
                         className="w-full bg-muted hover:bg-primary hover:text-white text-foreground py-3 rounded-lg font-display transition-all duration-300 flex items-center justify-center gap-2 group/btn"
                       >
                         <span>Learn More</span>
@@ -128,6 +129,7 @@ export function EventsSection() {
             </div>
           </Reveal>
         </div>
+        )}
       </div>
 
       <style>{`

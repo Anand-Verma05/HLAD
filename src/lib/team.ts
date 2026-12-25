@@ -5,10 +5,10 @@
 // How people are placed:
 //   - "Secretaries": anyone whose position mentions Secretary / सचिव.
 //   - "Committee Heads": one row per position (e.g. everyone titled "Oratory Head" together).
-//     People who haven't set a position yet are grouped by their department (Oratory, Writing…),
+//     People who haven't set a position yet are grouped by the first club team they chose (Oratory, Writing…),
 //     and anyone with neither is listed under "Members", so nobody on the team is left out.
 import { getTeam } from "@/lib/queries";
-import { DEPARTMENTS } from "@/lib/profile-options";
+import { CLUB_TEAMS } from "@/lib/profile-options";
 import { ROLE_RANK } from "@/lib/roles";
 import type { HeadTeam, TeamMember } from "@/src/data/team";
 import type { PublicMember } from "@/src/types/content";
@@ -26,7 +26,7 @@ function toCard(m: PublicMember, role: string, roleHindi: string): TeamMember {
     roleHindi,
     image: m.photo || undefined,
     bio: m.bio || undefined,
-    line: m.verse?.text ? { text: m.verse.text, poet: m.verse.poet } : undefined,
+    line: m.verse?.text ? { text: m.verse.text } : undefined,
     // Only the links people chose to show; email stays private.
     social: { instagram: instagram || undefined, linkedin: linkedin || undefined },
   };
@@ -34,8 +34,9 @@ function toCard(m: PublicMember, role: string, roleHindi: string): TeamMember {
 
 /** The title a person is grouped under when they have no position yet. */
 function fallbackTitle(m: PublicMember) {
-  const dept = DEPARTMENTS.find((d) => d.value === m.department);
-  return dept ? { role: dept.label, roleHindi: dept.hi } : MEMBERS;
+  // Only the first of their teams, so nobody appears on the page twice.
+  const team = CLUB_TEAMS.find((t) => t.value === m.teams[0]);
+  return team ? { role: team.label, roleHindi: team.hi } : MEMBERS;
 }
 
 /** Secretaries and committee-head teams for the Team page, fresh from the database. */
@@ -46,7 +47,7 @@ export async function getTeamSections(): Promise<{ secretaries: TeamMember[]; he
 
   const secretaries: TeamMember[] = [];
   // One row per title (case-insensitive), whether the title is a real position or a fallback
-  // department name, so "Oratory" never appears as two rows.
+  // club team name, so "Oratory" never appears as two rows.
   const teams = new Map<string, HeadTeam & { hasPosition: boolean }>();
 
   for (const m of people) {
@@ -69,15 +70,15 @@ export async function getTeamSections(): Promise<{ secretaries: TeamMember[]; he
     team.members.push(toCard(m, role, roleHindi));
   }
 
-  // Rows with real positions first (alphabetically), then department groups in the profile's
+  // Rows with real positions first (alphabetically), then club team groups in the profile's
   // order, then "Members".
-  const deptOrder = [...DEPARTMENTS.map((d) => d.label.toLowerCase()), MEMBERS.role.toLowerCase()];
+  const clubTeamOrder = [...CLUB_TEAMS.map((t) => t.label.toLowerCase()), MEMBERS.role.toLowerCase()];
   const all = [...teams.values()];
   const headTeams: HeadTeam[] = [
     ...all.filter((t) => t.hasPosition).sort((a, b) => a.role.localeCompare(b.role)),
     ...all
       .filter((t) => !t.hasPosition)
-      .sort((a, b) => deptOrder.indexOf(a.role.toLowerCase()) - deptOrder.indexOf(b.role.toLowerCase())),
+      .sort((a, b) => clubTeamOrder.indexOf(a.role.toLowerCase()) - clubTeamOrder.indexOf(b.role.toLowerCase())),
   ].map(({ id, role, roleHindi, members }) => ({ id, role, roleHindi, members }));
 
   return { secretaries, headTeams };

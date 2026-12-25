@@ -23,7 +23,7 @@ export const navItems: NavItem[] = [
   { id: "gallery", label: "Gallery", labelHindi: "स्मृतियाँ", sectionId: "gallery", route: "/gallery" },
   { id: "library", label: "Library", labelHindi: "पुस्तकालय", sectionId: "library", route: "/library" },
   { id: "team", label: "Team", labelHindi: "टीम", sectionId: "team", route: "/team" },
-  { id: "faq", label: "FAQ", labelHindi: "प्रश्न", sectionId: "faq" },
+  { id: "kavyanjali", label: "Kavyanjali", labelHindi: "काव्यांजलि", sectionId: "kavyanjali", route: "/kavyanjali" },
 ];
 
 /** Where a nav item should link to from anywhere in the site. */
@@ -37,7 +37,6 @@ export const footerLinks: { label: string; href: string }[] = [
   ...navItems
     .filter((item) => item.sectionId !== "hero")
     .map((item) => ({ label: item.label, href: hrefFor(item) })),
-  { label: "Kavyanjali", href: "/kavyanjali" },
   { label: "Alumni", href: "/alumni" },
   { label: "Membership", href: "/register" },
 ];

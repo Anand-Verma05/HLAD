@@ -2,7 +2,7 @@ import { BookOpen, Users, Sparkles, Heart, type LucideIcon } from "lucide-react"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HOME PAGE TEXT (/) — the hero, and every section below it, top to bottom.
-// The FAQ questions themselves are in faqs.ts; the rotating hero quotes are in quotes.ts.
+// The rotating hero quotes are in src/data/quotes.ts.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** First screen: club name, full name, the button and the scroll hint. */
@@ -96,7 +96,7 @@ export const homeEvents = {
   scrollRight: "Scroll right",
 };
 
-/** Gallery collage (albums come from the admin panel; the fallback collage is in gallery.ts). */
+/** Gallery collage (albums come from the admin panel). */
 export const homeGallery = {
   eyebrow: "Visual archive",
   title: "Gallery",
@@ -111,14 +111,4 @@ export const homeTeam = {
   description: "Dedicated individuals preserving and promoting Hindi literature",
   empty: "Our team is being assembled — check back soon.",
   button: "Meet the full team",
-};
-
-/** FAQ section heading and the "still have questions" box under it. */
-export const homeFaq = {
-  eyebrow: "FAQ",
-  title: "Frequently Asked Questions",
-  description: "Everything you need to know about HLAD",
-  contactTitle: "Still Have Questions?",
-  contactText: "We're here to help! Reach out to us and we'll get back to you promptly.",
-  contactButton: "Contact Us",
 };

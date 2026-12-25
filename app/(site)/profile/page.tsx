@@ -8,23 +8,25 @@ import { toast } from "sonner";
 import { UserAvatar as Avatar } from "@/src/components/layout/AccountMenu";
 import { useAuth } from "@/src/context/AuthContext";
 import { api, uploadImage, type User } from "@/src/lib/api";
-import { BRANCHES, DEPARTMENTS } from "@/lib/profile-options";
-import { ROLE_LABELS, TEAM_ROLES } from "@/lib/roles";
+import { BRANCHES, CLUB_TEAMS, POSITIONS } from "@/lib/profile-options";
+import { isAdminRole, ROLE_LABELS, TEAM_ROLES } from "@/lib/roles";
 import { btnGhost, btnPrimary, card, eyebrow, input, label, pageShell, roleBadge, select } from "@/src/components/shared/styles";
 import { profilePage as t } from "@/src/content/account";
 
 type Form = {
-  name: string; phone: string; batch: string; branch: string; department: string;
+  name: string; phone: string; personalEmail: string; batch: string; branch: string; teams: string[];
   bio: string; linkedin: string; instagram: string;
-  nameHindi: string; position: string; positionHindi: string; verseText: string; versePoet: string;
+  nameHindi: string; position: string; verseText: string;
 };
 
 const toForm = (u: User): Form => ({
-  name: u.name, phone: u.phone || "", batch: u.batch ? String(u.batch) : "", branch: u.branch,
-  department: u.department, bio: u.bio, linkedin: u.social.linkedin, instagram: u.social.instagram,
-  nameHindi: u.nameHindi || "", position: u.position || "", positionHindi: u.positionHindi || "",
-  verseText: u.verse?.text || "", versePoet: u.verse?.poet || "",
+  name: u.name, phone: u.phone || "", personalEmail: u.personalEmail || "", batch: u.batch ? String(u.batch) : "", branch: u.branch,
+  teams: u.teams, bio: u.bio, linkedin: u.social.linkedin, instagram: u.social.instagram,
+  nameHindi: u.nameHindi || "", position: u.position || "",
+  verseText: u.verse?.text || "",
 });
+
+type NameField = "name" | "nameHindi";
 
 const thisYear = new Date().getFullYear();
 const BATCH_OPTIONS = Array.from({ length: 12 }, (_, i) => thisYear + 5 - i); // e.g. 2031 … 2020
@@ -36,6 +38,12 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Name <-> Hindi name: typing in one fills the other (see onName).
+  const [filling, setFilling] = useState<NameField | null>(null);
+  const [fillFailed, setFillFailed] = useState<NameField | null>(null);
+  const typedNames = useRef(new Set<NameField>());
+  const fillTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const fillId = useRef(0);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login?next=/profile");
@@ -55,8 +63,48 @@ export default function ProfilePage() {
     );
   }
 
-  const set = (k: keyof Form, v: string) => setForm((f) => (f ? { ...f, [k]: v } : f));
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const dirty = JSON.stringify(form) !== JSON.stringify(toForm(user));
+
+  // Fills the other name field shortly after typing stops, unless the member typed that one
+  // themselves (so correcting a suggested spelling never changes what they wrote).
+  // Clearing a field links it again.
+  const onName = (field: NameField, value: string) => {
+    set(field, value);
+    const other: NameField = field === "name" ? "nameHindi" : "name";
+    if (value.trim()) typedNames.current.add(field);
+    else typedNames.current.delete(field);
+
+    clearTimeout(fillTimer.current);
+    const id = ++fillId.current; // outdates any answer still on its way
+    setFillFailed(null);
+    if (!value.trim() || typedNames.current.has(other)) return setFilling(null);
+
+    setFilling(other);
+    fillTimer.current = setTimeout(async () => {
+      const query = new URLSearchParams({ to: other === "name" ? "en" : "hi", text: value.trim() });
+      const text = await api<{ text: string }>(`/api/transliterate?${query}`).then((r) => r.text, () => null);
+      if (id !== fillId.current) return;
+      if (text) set(other, text);
+      else setFillFailed(other);
+      setFilling(null);
+    }, 450);
+  };
+
+  const nameHint = (field: NameField, hint?: string) =>
+    filling === field ? "Filling in…" : fillFailed === field ? "Couldn't fill this in — please type it" : hint;
+
+  const discard = () => {
+    clearTimeout(fillTimer.current);
+    fillId.current++;
+    typedNames.current.clear();
+    setFilling(null);
+    setFillFailed(null);
+    setForm(toForm(user));
+  };
+
+  const toggleTeam = (value: string) =>
+    set("teams", form.teams.includes(value) ? form.teams.filter((v) => v !== value) : [...form.teams, value]);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,11 +113,11 @@ export default function ProfilePage() {
       const { user: updated } = await api<{ user: User }>("/api/auth/me", {
         method: "PATCH",
         body: {
-          name: form.name, phone: form.phone, batch: form.batch, branch: form.branch,
-          department: form.department, bio: form.bio,
+          name: form.name, phone: form.phone, personalEmail: form.personalEmail, batch: form.batch, branch: form.branch,
+          teams: form.teams, bio: form.bio,
           social: { linkedin: form.linkedin, instagram: form.instagram },
-          nameHindi: form.nameHindi, position: form.position, positionHindi: form.positionHindi,
-          verse: { text: form.verseText, poet: form.versePoet },
+          nameHindi: form.nameHindi, position: form.position,
+          verse: { text: form.verseText },
         },
       });
       setUser(updated);
@@ -111,6 +159,7 @@ export default function ProfilePage() {
     }
   };
 
+  const canBeSecretary = isAdminRole(user.role); // the API enforces this too
   const onTeam = TEAM_ROLES.includes(user.role);
 
   return (
@@ -171,20 +220,32 @@ export default function ProfilePage() {
             <h3 className="font-display text-lg font-semibold text-charcoal">{t.detailsHeading}</h3>
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <Field id="name" label="Full name">
-                <input id="name" required maxLength={80} value={form.name} onChange={(e) => set("name", e.target.value)} className={input} />
+              <Field id="name" label="Full name" hint={nameHint("name")}>
+                <input id="name" required maxLength={80} value={form.name} onChange={(e) => onName("name", e.target.value)} className={input} />
               </Field>
-              <Field id="nameHindi" label="Name in Hindi" hint="Shown on the Team page">
+              <Field id="nameHindi" label="Name in Hindi" hint={nameHint("nameHindi", "Shown on the Team page")}>
                 <input id="nameHindi" lang="hi" maxLength={80} placeholder="प्रिया शर्मा" value={form.nameHindi}
-                  onChange={(e) => set("nameHindi", e.target.value)} className={`${input} font-hindi-devanagari`} />
+                  onChange={(e) => onName("nameHindi", e.target.value)} className={`${input} font-hindi-devanagari`} />
               </Field>
-              <Field id="position" label="Club position" hint="e.g. Oratory Head">
-                <input id="position" maxLength={60} placeholder="Coordinator" value={form.position}
-                  onChange={(e) => set("position", e.target.value)} className={input} />
+              {/* Two views of one value: choosing in either language sets both. */}
+              <Field id="position" label="Club position">
+                <select id="position" value={form.position} onChange={(e) => set("position", e.target.value)} className={select}>
+                  <option value="">Select position</option>
+                  {POSITIONS.map((p) => (
+                    <option key={p.value} value={p.value} disabled={p.adminOnly && !canBeSecretary}>
+                      {p.value}{p.adminOnly && !canBeSecretary ? " (admins only)" : ""}
+                    </option>
+                  ))}
+                </select>
               </Field>
               <Field id="positionHindi" label="Position in Hindi">
-                <input id="positionHindi" lang="hi" maxLength={60} placeholder="समन्वयक" value={form.positionHindi}
-                  onChange={(e) => set("positionHindi", e.target.value)} className={`${input} font-hindi-devanagari`} />
+                <select id="positionHindi" lang="hi" value={form.position} onChange={(e) => set("position", e.target.value)}
+                  className={`${select} font-hindi-devanagari`}>
+                  <option value="">पद चुनें</option>
+                  {POSITIONS.map((p) => (
+                    <option key={p.value} value={p.value} disabled={p.adminOnly && !canBeSecretary}>{p.hi}</option>
+                  ))}
+                </select>
               </Field>
               <Field id="phone" label="Contact number" hint="Only you and admins can see this">
                 <input id="phone" type="tel" inputMode="tel" placeholder="98765 43210" value={form.phone}
@@ -202,17 +263,21 @@ export default function ProfilePage() {
                   {BRANCHES.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
                 </select>
               </Field>
-              <Field id="department" label="Club department" className="sm:col-span-2">
-                <div className="flex flex-wrap gap-2">
-                  {[{ value: "", label: "None", hi: "" }, ...DEPARTMENTS].map((d) => (
-                    <button key={d.value || "none"} type="button" onClick={() => set("department", d.value)}
+              <Field id="personalEmail" label="Personal email" hint="Optional, not for login">
+                <input id="personalEmail" type="email" autoComplete="email" placeholder="you@gmail.com" value={form.personalEmail}
+                  onChange={(e) => set("personalEmail", e.target.value)} className={input} />
+              </Field>
+              <Field id="teams" label="Club Team" hint="Choose one or more" className="sm:col-span-2">
+                <div id="teams" role="group" aria-label="Club Team" className="flex flex-wrap gap-2">
+                  {CLUB_TEAMS.map((d) => (
+                    <button key={d.value} type="button" aria-pressed={form.teams.includes(d.value)} onClick={() => toggleTeam(d.value)}
                       className={`rounded-xl border px-3.5 py-2 text-left transition-all ${
-                        form.department === d.value
+                        form.teams.includes(d.value)
                           ? "border-saffron bg-saffron/10 text-saffron"
                           : "border-charcoal/12 bg-parchment/40 text-charcoal-muted hover:border-charcoal/25"
                       }`}>
                       <span className="font-body block text-sm font-semibold">{d.label}</span>
-                      {d.hi && <span className="font-hindi block text-[11px] opacity-80">{d.hi}</span>}
+                      <span className="font-hindi block text-[11px] opacity-80">{d.hi}</span>
                     </button>
                   ))}
                 </div>
@@ -227,10 +292,6 @@ export default function ProfilePage() {
                   placeholder={"निज भाषा उन्नति अहै, सब उन्नति को मूल।\nबिनु निज भाषा-ज्ञान के, मिटत न हिय को सूल॥"}
                   className={`${input} resize-none font-hindi-devanagari leading-relaxed`} />
               </Field>
-              <Field id="versePoet" label="Poet" className="sm:col-span-2">
-                <input id="versePoet" lang="hi" maxLength={60} placeholder="भारतेंदु हरिश्चंद्र" value={form.versePoet}
-                  onChange={(e) => set("versePoet", e.target.value)} className={`${input} font-hindi-devanagari`} />
-              </Field>
               <Field id="linkedin" label="LinkedIn">
                 <input id="linkedin" placeholder="linkedin.com/in/yourname" value={form.linkedin}
                   onChange={(e) => set("linkedin", e.target.value)} className={input} />
@@ -243,9 +304,9 @@ export default function ProfilePage() {
 
             <div className="mt-8 flex items-center justify-end gap-3">
               {dirty && (
-                <button type="button" onClick={() => setForm(toForm(user))} className={btnGhost}>Discard</button>
+                <button type="button" onClick={discard} className={btnGhost}>Discard</button>
               )}
-              <button type="submit" disabled={!dirty || saving} className={btnPrimary}>
+              <button type="submit" disabled={!dirty || saving || filling !== null} className={btnPrimary}>
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {saving ? "Saving…" : "Save changes"}
               </button>

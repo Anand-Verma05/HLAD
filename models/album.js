@@ -32,6 +32,12 @@ albumSchema.methods.coverUrl = function () {
   return cover?.url || "";
 };
 
+// Up to three photo URLs, the cover first (the gallery thumbnails are drawn as a stack of prints).
+albumSchema.methods.previewUrls = function () {
+  const cover = this.coverUrl();
+  return [cover, ...this.photos.map((p) => p.url).filter((url) => url !== cover)].filter(Boolean).slice(0, 3);
+};
+
 const photoJSON = (p) => ({
   id: String(p._id), url: p.url, width: p.width || null, height: p.height || null, caption: p.caption || "",
 });
@@ -48,6 +54,7 @@ albumSchema.methods.toSummaryJSON = function () {
       ? { id: String(this.event._id), name: this.event.name, slug: this.event.slug }
       : this.event ? { id: String(this.event) } : null,
     cover: this.coverUrl(),
+    previews: this.previewUrls(),
     coverPhotoId: this.coverPhotoId ? String(this.coverPhotoId) : null,
     photoCount: this.photos.length,
     published: this.published,

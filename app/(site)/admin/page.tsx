@@ -9,7 +9,7 @@ import { UserAvatar as Avatar } from "@/src/components/layout/AccountMenu";
 import { useAuth } from "@/src/context/AuthContext";
 import { api, type User } from "@/src/lib/api";
 import { ROLES, ROLE_LABELS, ROLE_RANK, assignableRoles, isAdminRole } from "@/lib/roles";
-import { branchLabel, departmentLabel } from "@/lib/profile-options";
+import { branchLabel, clubTeamLabel } from "@/lib/profile-options";
 import { card, eyebrow, input, pageShell, roleBadge } from "@/src/components/shared/styles";
 import { adminPanel } from "@/src/content/account";
 
@@ -155,10 +155,10 @@ export default function AdminPage() {
                           </span>
                         </div>
                         <div className="font-body truncate text-xs text-charcoal-muted">
-                          {u.email}{u.phone ? ` · ${u.phone}` : ""}
+                          {u.email}{u.personalEmail ? ` · ${u.personalEmail}` : ""}{u.phone ? ` · ${u.phone}` : ""}
                         </div>
                         <div className="font-body text-xs text-charcoal-muted">
-                          {[u.batch && `Batch ${u.batch}`, u.branch && branchLabel(u.branch), u.department && departmentLabel(u.department)]
+                          {[u.batch && `Batch ${u.batch}`, u.branch && branchLabel(u.branch), ...u.teams.map(clubTeamLabel)]
                             .filter(Boolean).join(" · ") || "Profile incomplete"}
                         </div>
                       </div>

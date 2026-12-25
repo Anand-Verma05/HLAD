@@ -113,7 +113,7 @@ PART 2 - NOT FIXED (needs you, needs access I don't have, or a decision)
   [ ] C2  Same as S1: main's .env.example still has the real values. Bring this branch's
           blank .env.example into main (merge or PR).
   [ ] B8  Nobody on the team has a club position yet, so /team groups people as Oratory,
-          Editing, Members. Each member fills "Club position" + "Position in Hindi" on /profile
+          Editing, Members. Each member picks a "Club position" on /profile
           (admins/owner for Secretary).
 
   Needs access to other systems
