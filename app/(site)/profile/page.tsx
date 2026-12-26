@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2, Trash2, Users } from "lucide-react";
+import { Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { UserAvatar as Avatar } from "@/src/components/layout/AccountMenu";
 import { useAuth } from "@/src/context/AuthContext";
+import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
 import { api, uploadImage, type User } from "@/src/lib/api";
-import { BRANCHES, CLUB_TEAMS, POSITIONS } from "@/lib/profile-options";
+import { BRANCHES, branchLabel, CLUB_TEAMS, clubTeamLabel, POSITIONS, positionHindi } from "@/lib/profile-options";
 import { isAdminRole, ROLE_LABELS, TEAM_ROLES } from "@/lib/roles";
-import { btnGhost, btnPrimary, card, eyebrow, input, label, pageShell, roleBadge, select } from "@/src/components/shared/styles";
+import { btnGhost, btnPrimary, card, input, label, pageShell, select } from "@/src/components/shared/styles";
 import { profilePage as t } from "@/src/content/account";
+import { ProfileBento, type ProfileView } from "./ProfileBento";
 
 type Form = {
   name: string; phone: string; personalEmail: string; batch: string; branch: string; teams: string[];
@@ -34,7 +35,9 @@ const BATCH_OPTIONS = Array.from({ length: 12 }, (_, i) => thisYear + 5 - i); //
 export default function ProfilePage() {
   const router = useRouter();
   const { user, loading, setUser } = useAuth();
+  const reducedMotion = usePrefersReducedMotion();
   const [form, setForm] = useState<Form | null>(null);
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -162,60 +165,55 @@ export default function ProfilePage() {
   const canBeSecretary = isAdminRole(user.role); // the API enforces this too
   const onTeam = TEAM_ROLES.includes(user.role);
 
+  // What the bento shows — read from the form, so edits preview live.
+  const view: ProfileView = {
+    name: form.name, nameHindi: form.nameHindi,
+    position: form.position, positionHindi: positionHindi(form.position),
+    verseText: form.verseText, photo: user.photo, email: user.email, roleLabel: ROLE_LABELS[user.role],
+    batch: form.batch, branch: form.branch ? branchLabel(form.branch) : "",
+    teams: form.teams.map(clubTeamLabel).join(", "),
+    linkedin: form.linkedin, instagram: form.instagram,
+  };
+
+  const openEditor = () => {
+    setEditing(true);
+    requestAnimationFrame(() =>
+      document.getElementById("edit")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" }));
+  };
+
   return (
-    <main className="min-h-screen">
-    <div className={pageShell}>
-      <div className="relative mx-auto max-w-5xl">
-        <header className="mb-8">
-          <p className={eyebrow}>{t.eyebrow}</p>
-          <h1 className="font-display mt-2 text-4xl text-foreground md:text-5xl">{t.title}</h1>
-          <p lang="hi" className="font-hindi mt-1 text-charcoal-muted">{t.titleHindi}</p>
-        </header>
+    <main className="min-h-screen bg-background">
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
 
-        <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-          {/* ── Identity card ── */}
-          <aside className={`${card} flex flex-col items-center p-6 text-center h-fit`}>
-            <div className="relative">
-              <Avatar name={user.name} photo={user.photo} size={128} />
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                disabled={uploading}
-                className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full bg-saffron text-white transition-transform hover:scale-105 disabled:opacity-70"
-                aria-label={t.changePhoto}
-              >
-                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-              </button>
-              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
+      <ProfileBento p={view} uploading={uploading} onPhoto={() => fileRef.current?.click()} onEdit={openEditor} />
+
+      {/* The form stays out of the way until asked for. */}
+      {editing && (
+        <section id="edit" className="mx-auto box-content max-w-3xl scroll-mt-24 px-4 py-16 md:px-6 md:py-20">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-hindi-serif text-4xl text-foreground md:text-5xl">{t.editTitle}</h2>
+              <p lang="hi" className="mt-1 font-hindi-devanagari text-xl text-primary">{t.editTitleHindi}</p>
             </div>
-            {user.photo && (
-              <button type="button" onClick={removePhoto} disabled={uploading}
-                className="font-body mt-3 inline-flex items-center gap-1 text-xs text-charcoal-muted hover:text-destructive">
-                <Trash2 className="h-3 w-3" /> {t.removePhoto}
-              </button>
-            )}
-
-            <h2 className="font-display mt-4 text-xl font-semibold text-charcoal">{user.name}</h2>
-            <p className="font-body text-sm text-charcoal-muted break-all">{user.email}</p>
-            <span className={`font-body mt-3 rounded-full border px-3 py-1 text-xs font-semibold ${roleBadge[user.role]}`}>
-              {ROLE_LABELS[user.role].en} · <span className="font-hindi">{ROLE_LABELS[user.role].hi}</span>
-            </span>
-
-            <div className="font-body mt-6 w-full rounded-lg border-l-2 border-primary bg-muted p-4 text-left text-xs leading-relaxed text-charcoal-muted">
-              {onTeam ? (
-                <>
-                  <Users className="mb-1 h-4 w-4 text-saffron" />
-                  {t.onTeamNote.before}{" "}
-                  <Link href="/team" className="font-semibold text-saffron hover:underline">{t.onTeamNote.link}</Link>
-                  {t.onTeamNote.after}
-                </>
-              ) : (
-                <>{t.notOnTeamNote.before} <b>{t.notOnTeamNote.role}</b>{t.notOnTeamNote.after}</>
+            <div className="flex items-center gap-4">
+              {user.photo && (
+                <button type="button" onClick={removePhoto} disabled={uploading}
+                  className="font-body inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive">
+                  <Trash2 className="h-3 w-3" /> {t.removePhoto}
+                </button>
               )}
+              <button type="button" disabled={saving} onClick={() => { discard(); setEditing(false); }}
+                className="inline-flex items-center gap-1 font-body text-sm text-muted-foreground hover:text-foreground">
+                <X className="h-4 w-4" /> Close
+              </button>
             </div>
-          </aside>
-
-          {/* ── Edit form ── */}
+          </div>
+          <p className="font-body mb-6 rounded-lg border-l-2 border-primary bg-muted px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+            {onTeam
+              ? <>{t.onTeamNote.before} <Link href="/team" className="font-semibold text-primary hover:underline">{t.onTeamNote.link}</Link>{t.onTeamNote.after}</>
+              : <>{t.notOnTeamNote.before} <b>{t.notOnTeamNote.role}</b>{t.notOnTeamNote.after}</>}
+            {" "}{t.previewNote}
+          </p>
           <form onSubmit={save} className={`${card} p-6 md:p-8`}>
             <h3 className="font-display text-lg font-semibold text-charcoal">{t.detailsHeading}</h3>
 
@@ -312,9 +310,8 @@ export default function ProfilePage() {
               </button>
             </div>
           </form>
-        </div>
-      </div>
-    </div>
+        </section>
+      )}
     </main>
   );
 }

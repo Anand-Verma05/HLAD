@@ -5,9 +5,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const profilePage = {
-  eyebrow: "Your account",
-  title: "My Profile",
-  titleHindi: "मेरी प्रोफ़ाइल",
+  editTitle: "Edit your details",
+  editTitleHindi: "विवरण बदलें",
+  previewNote: "Changes preview above as you type.",
   changePhoto: "Change photo",
   removePhoto: "Remove photo",
   detailsHeading: "Details",
