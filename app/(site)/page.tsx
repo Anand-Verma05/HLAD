@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { AboutSection } from "@/src/components/home/AboutSection";
 import { EventsSection } from "@/src/components/home/EventsSection";
+import { FAQSection } from "@/src/components/home/FAQSection";
 import { GallerySection } from "@/src/components/home/GallerySection";
 import { HeroSection } from "@/src/components/home/HeroSection";
 import { TeamSection } from "@/src/components/home/TeamSection";
@@ -28,8 +29,7 @@ export default async function Home() {
     orEmpty("events", homeEvents()),
     orEmpty("albums", getAlbums({ limit: 6 }) as Promise<AlbumSummary[]>),
     // "Meet Our Team": the secretaries, then the first committee heads — four people in all.
-    orEmpty("team members", getTeamSections().then(({ secretaries, headTeams }) =>
-      [...secretaries, ...headTeams.flatMap((t) => t.members)].slice(0, 4))),
+    orEmpty("team members", getTeamSections().then(({ everyone }) => everyone.slice(0, 4))),
   ]);
 
   return (
@@ -39,6 +39,7 @@ export default async function Home() {
       <EventsSection events={events} />
       <GallerySection albums={albums} />
       <TeamSection members={coreTeam} />
+      <FAQSection />
     </main>
   );
 }

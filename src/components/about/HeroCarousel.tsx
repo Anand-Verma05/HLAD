@@ -94,7 +94,7 @@ export function HeroCarousel() {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2">
+      <div className="mt-4 flex items-center justify-center">
         {heroHighlights.map((item, index) => (
           <button
             key={item.title}
@@ -102,10 +102,15 @@ export function HeroCarousel() {
             aria-label={`Show highlight ${index + 1}: ${item.title}`}
             aria-current={index === selected}
             onClick={() => emblaApi?.scrollTo(index)}
-            className={`h-1.5 rounded-full transition-all ${
-              index === selected ? "w-6 bg-primary" : "w-1.5 bg-border hover:bg-primary/50"
-            }`}
-          />
+            // 24px to tap, though the dot itself is small
+            className="group flex h-6 min-w-6 items-center justify-center"
+          >
+            <span
+              className={`h-1.5 rounded-full transition-all ${
+                index === selected ? "w-6 bg-primary" : "w-1.5 bg-border group-hover:bg-primary/50"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

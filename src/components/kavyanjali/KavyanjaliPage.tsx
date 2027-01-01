@@ -210,7 +210,8 @@ export function KavyanjaliPage() {
           </div>
           {years.map((y, yi) => (
               <div key={y} className="lineup" hidden>
-                <div className="row">
+                {/* Both rows scroll sideways on phones: focusable, so the arrow keys can scroll them too. */}
+                <div className="row" tabIndex={0} role="group" aria-label={`Poets of ${y}`}>
                   {lineups[y].map((p, k) => (
                     <div key={k} className={p.lead ? "niche lead" : "niche"}>
                       <div className="fr">
@@ -226,7 +227,7 @@ export function KavyanjaliPage() {
           <div className="stars">
             <div className="head label"><span className="hi">इसी मंच से</span><span>Voices this stage has hosted</span></div>
             <h3 className="title" data-rise>कुछ नाम, जो यहाँ पढ़ चुके हैं।</h3>
-            <div className="starrow">
+            <div className="starrow" tabIndex={0} role="group" aria-label="Voices this stage has hosted">
               {highlights.map((h, i) => (
                 <article key={i} className="niche star" data-rise>
                   <span className="yr">{hindiDigits(h.year)}</span>

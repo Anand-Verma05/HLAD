@@ -3,6 +3,7 @@ import { Lora, Rozha_One, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/src/components/shared/theme-provider";
 import { AuthProvider } from "@/src/context/AuthContext";
+import { SITE_URL } from "@/src/lib/site-url";
 import { Toaster } from "@/src/components/ui/sonner";
 
 // Rozha One: h1/h2 headlines. Tiro: smaller titles, names, verses, Hindi labels
@@ -33,10 +34,13 @@ const fontVariables = [lora, rozha, tiro]
 export const metadata: Metadata = {
   // Base for absolute social-share (Open Graph / Twitter) image URLs. Set NEXT_PUBLIC_SITE_URL to
   // the live domain in production, e.g. https://hlad.example.com
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: "HLAD — Hindi Literary and Debating Club",
   description:
     "A scholarly community celebrating Hindi language, literature, and culture.",
+  // Pages fill in their own title and description; the picture is app/opengraph-image.png.
+  openGraph: { siteName: "HLAD", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

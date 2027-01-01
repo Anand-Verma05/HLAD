@@ -10,16 +10,18 @@ const csp = [
   "default-src 'self'",
   // Next.js injects inline bootstrap scripts; dev mode also needs eval for hot reload.
   // accounts.google.com: the "Sign in with Google" button (script, popup frame, styles).
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://accounts.google.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://accounts.google.com https://upload-widget.cloudinary.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
   // Remote photos must be listed here. Unsplash/pravatar serve the placeholder photos;
-  // res.cloudinary.com serves uploaded avatars, event/gallery photos and book covers.
-  "img-src 'self' data: blob: https://images.unsplash.com https://i.pravatar.cc https://res.cloudinary.com",
+  // res.cloudinary.com serves uploaded avatars, event/gallery photos and book covers;
+  // lh3.googleusercontent.com is the account picture on the "Continue with Google" button.
+  "img-src 'self' data: blob: https://images.unsplash.com https://i.pravatar.cc https://res.cloudinary.com https://lh3.googleusercontent.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "media-src 'self'",
   // api.cloudinary.com: signed uploads go straight from the browser to Cloudinary.
   "connect-src 'self' https://api.cloudinary.com https://accounts.google.com",
-  "frame-src https://accounts.google.com",
+  // upload-widget.cloudinary.com: the book-cover upload window in the library.
+  "frame-src https://accounts.google.com https://upload-widget.cloudinary.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -35,10 +37,17 @@ const securityHeaders = [
   { key: "Content-Security-Policy-Report-Only", value: csp },
 ];
 
+// Our own Cloudinary accounts: site uploads, and library book covers.
+const clouds = [process.env.CLOUDINARY_CLOUD_NAME, process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME].filter(Boolean);
+
 const nextConfig: NextConfig = {
   images: {
-    // Allow next/image to serve photos uploaded to Cloudinary.
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    // next/image may only fetch photos from those accounts, not from anybody's Cloudinary.
+    remotePatterns: [...new Set(clouds)].map((cloud) => ({
+      protocol: "https" as const,
+      hostname: "res.cloudinary.com",
+      pathname: `/${cloud}/**`,
+    })),
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

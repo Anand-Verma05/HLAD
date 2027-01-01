@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // ACCOUNT TEXT — the member's own profile page (/profile) and the admin panel (/admin,
-// /admin/events, /admin/gallery): headings, explanations and the pop-up messages.
+// /admin/events, /admin/gallery, /admin/alumni): headings, explanations and the pop-up messages.
 // Form field labels inside these tools stay next to their inputs in the page files.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -15,7 +15,7 @@ export const profilePage = {
   onTeamNote: {
     before: "You appear on the",
     link: "Team page",
-    after: ". Your photo, batch, branch, club teams, email and social links are public; your phone number is not.",
+    after: ". Your photo, batch, branch, club teams and social links are public; your email and phone number are not.",
   },
   /** Note for people who don't appear on the Team page yet. */
   notOnTeamNote: {
@@ -34,6 +34,7 @@ export const adminPanel = {
     members: "Members",
     gallery: "Gallery",
     events: "Events",
+    alumni: "Alumni",
     library: "Library",
   },
   noAccess: {
@@ -54,6 +55,11 @@ export const adminPanel = {
   events: {
     title: "Events",
     subtitle: "Add, edit, reorder or hide the club's events. Featured events appear on the home page.",
+  },
+
+  alumni: {
+    title: "Alumni",
+    subtitle: "Add former members. Emails and phone numbers are only ever shown here, never on the website.",
   },
 
   gallery: {

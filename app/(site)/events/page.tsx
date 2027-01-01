@@ -22,12 +22,14 @@ export default async function EventsPage() {
 
       <div className="container relative z-10 mx-auto max-w-7xl">
         <SectionHeader
+          as="h1"
           icon={Calendar}
           eyebrow={eventsPage.eyebrow}
           title={eventsPage.title}
           description={eventsPage.description}
           spacing="md"
         />
+        <h2 className="sr-only">All events</h2>
         <EventsExplorer events={events} />
       </div>
     </main>

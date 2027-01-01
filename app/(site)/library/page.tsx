@@ -93,15 +93,12 @@ export default function LibraryPage() {
   // Starts with an await so no state is set synchronously when it runs from the effect below.
   const fetchLibraryData = useCallback(async () => {
     try {
-      // 1. Fetch the whole public book catalog (every page) and the user lookup map concurrently.
+      // 1. Fetch the whole public book catalog (every page).
       // Covers come from the library database (cover_url), so every visitor sees them.
-      const [booksData, lookupData] = await Promise.all([
-        fetchEveryBook(fetchAllBooks).catch((err) => {
-          console.warn('fetchAllBooks error, falling back to fetchBooks:', err);
-          return fetchEveryBook(fetchBooks);
-        }),
-        fetchUserLookup().catch(() => ({})),
-      ]);
+      const booksData = await fetchEveryBook(fetchAllBooks).catch((err) => {
+        console.warn('fetchAllBooks error, falling back to fetchBooks:', err);
+        return fetchEveryBook(fetchBooks);
+      });
       setServiceOffline(false);
 
       setBooks((prev) => {
@@ -110,12 +107,10 @@ export default function LibraryPage() {
         return [...pendingLocal, ...booksData];
       });
 
-      setOwnersMap(lookupData);
-      setServiceOffline(false);
-
       // 2. Fetch user-specific endpoints if logged in
       if (!loggedIn) {
         setActiveLoans([]); setLentLoans([]); setSubmittedRequests([]); setOwnerRequests([]);
+        setOwnersMap({});
       } else {
         const results = await Promise.allSettled([
           fetchActiveBorrowedBooks(),
@@ -129,6 +124,11 @@ export default function LibraryPage() {
         setLentLoans(lentRes.status === 'fulfilled' ? lentRes.value : []);
         setSubmittedRequests(borrowerReqsRes.status === 'fulfilled' ? borrowerReqsRes.value : []);
         setOwnerRequests(ownerReqsRes.status === 'fulfilled' ? ownerReqsRes.value : []);
+
+        // Names of the people involved. Not awaited: the catalog doesn't have to wait for them.
+        const incoming = ownerReqsRes.status === 'fulfilled' ? ownerReqsRes.value : [];
+        void fetchUserLookup([...booksData.map((b) => b.owner_id), ...incoming.map((r) => r.receiver_id)])
+          .then(setOwnersMap);
 
         const firstFailure = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
         if (firstFailure) {

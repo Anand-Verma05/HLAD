@@ -1,5 +1,5 @@
 HLAD WEBSITE - FIX LIST
-Branch: integrate-backend          Updated: 2026-12-05
+Branch: integrate-backend          Updated: 2026-12-26
 Scope: whole app except Google sign-in (to be set up separately).
 
 CURRENT STATUS
@@ -97,6 +97,22 @@ Fixed on 2026-12-05 (not committed yet)
           (you allowed them). Fix steps are now in the README in case it returns.
 
 
+Fixed on 2026-12-26 (pre-launch audit; not committed yet). A5 and the CSP hosts below are done too.
+  - Packages: next 16.5.3, mongoose 9.13.6 and safe updates. Run `npm install` once.
+  - Profile photos: each user has their own Cloudinary folder; another user's photo can't be claimed
+    (and so can't be deleted). Uploads are limited to image formats by the signature.
+  - Login limits count only failures: 8 per email+IP, 50 per email, 100 per IP, per 15 minutes.
+  - ?next= after login only accepts paths on this site (src/lib/next-path.ts).
+  - /api/users/lookup gives names for the ids asked, and an email only for people who asked to
+    borrow the caller's book.
+  - Losing admin rights also removes the Secretary title; an account with an outdated position gives
+    a clear error instead of "Something went wrong".
+  - "Add cover" on an existing library book works (its upload folder was refused before).
+  - Skip link, heading order, focus not hidden by the header, bigger footer tap targets.
+  - Smaller photos on phones, page titles visible before JavaScript, sitemap, robots, share image,
+    page titles for Library / Profile / Admin, CI and Dependabot (.github/).
+
+
 =====================================================================
 PART 2 - NOT FIXED (needs you, needs access I don't have, or a decision)
 =====================================================================
@@ -116,6 +132,13 @@ PART 2 - NOT FIXED (needs you, needs access I don't have, or a decision)
           Editing, Members. Each member picks a "Club position" on /profile
           (admins/owner for Secretary).
 
+  Bigger changes, waiting for a decision (audit 2026-12-26)
+  [ ] -   Forgot password, together with "log out everywhere" / cancelling old logins (S8).
+  [ ] -   White text on saffron buttons is hard to read (contrast); fixing it changes the site's look.
+  [ ] -   Enforce the CSP; cache public pages; next-cloudinary 7 (breaking; clears the last npm
+          audit warnings); error tracking; admin action log; privacy page and account deletion.
+  [ ] -   Decide: who may choose Committee Head, and who may borrow books.
+
   Needs access to other systems
   [ ] S6  The library service trusts the role inside the login token for up to 7 days, so a
           demoted admin keeps library admin rights until their token refreshes. Needs a change
@@ -130,8 +153,7 @@ PART 2 - NOT FIXED (needs you, needs access I don't have, or a decision)
           src/data/events.ts and src/data/gallery.ts. The database events have no date / time /
           location fields, so these cards need a small redesign (or new fields) before they can
           use real data. Decide which.
-  [ ] F3  Placeholder content still live: alumni (112 generated people in src/data/alumni.ts),
-          the Developers on /team (src/data/team.ts), stock images and posts on /about
+  [ ] F3  Placeholder content still live: the Developers on /team (src/data/team.ts), stock images and posts on /about
           (src/data/about.ts) and /kavyanjali (src/data/kavyanjali.ts), contact phone number in
           src/data/navigation.ts. Needs the real content.
   [ ] -   Instagram link https://instagram.com/hlad_official (src/data/about.ts) - check it is the
@@ -144,14 +166,10 @@ PART 2 - NOT FIXED (needs you, needs access I don't have, or a decision)
   [ ] -   Rate limiting is in memory: it resets when the server restarts and isn't shared between
           server instances. Fine for one server; use Redis/Mongo if you scale out.
   [ ] A4  /api/users returns at most 500 users, no paging (there are 9 today).
-  [ ] A5  /api/users/lookup sends all users' names + emails to any logged-in user (the library
-          uses them for "Shared by / Contact"). Could return only the book owners on screen.
   [ ] A6  If a Cloudinary delete fails it is only logged; check the Cloudinary media library
           now and then for unused hlad/ images.
   [ ] F5  Admin pages briefly show their layout to non-admins before hiding it. No data leaks
           (the APIs check roles).
-  [ ] -   The Content-Security-Policy in next.config.ts is report-only. Before enforcing it, add
-          the Cloudinary upload widget hosts used by the library (it is not blocked today).
-  [ ] -   Google sign-in (excluded from this list). When you set it up, also add
-          lh3.googleusercontent.com to images.remotePatterns and img-src in next.config.ts,
-          or Google profile photos won't show.
+  [ ] -   The Content-Security-Policy in next.config.ts is report-only. Before enforcing it, check
+          the live site's console, including Google login and the library's cover upload.
+  [ ] -   Google sign-in: test it with a real college account on the live domain.

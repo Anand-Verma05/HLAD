@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/components/ui/card';
+import { Card, CardContent, CardHeader, CardDescription } from '@/src/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/ui/table';
 import { ActiveLoanResponse, BookRequestResponse, RequestStatus } from '@/src/types/library';
 import { initiateReturn } from '@/src/lib/libraryApi';
@@ -80,9 +80,9 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
                 <BookOpen className="h-5 w-5" />
               </div>
               <div>
-                <CardTitle className="font-display text-xl font-bold text-charcoal dark:text-white">
+                <h2 className="leading-none font-display text-xl font-bold text-charcoal dark:text-white">
                   Books You Are Currently Reading <span className="font-hindi text-base font-normal text-saffron">| पढ़ रहा हूँ</span>
-                </CardTitle>
+                </h2>
                 <CardDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
                   Books you&apos;ve borrowed from club members. Please coordinate return on or before the due date.
                 </CardDescription>
@@ -117,9 +117,9 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-display text-lg font-bold text-charcoal dark:text-white line-clamp-2">
+                        <h3 className="font-display text-lg font-bold text-charcoal dark:text-white line-clamp-2">
                           {loan.book_title}
-                        </h4>
+                        </h3>
                         {isOverdue ? (
                           <Badge className="bg-red-600 text-white shrink-0">Past Due Date</Badge>
                         ) : (
@@ -190,9 +190,9 @@ export const BorrowerDashboard: React.FC<BorrowerDashboardProps> = ({
         <CardHeader className="p-6 border-b border-border">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="font-display text-xl font-bold text-charcoal dark:text-white">
+              <h2 className="leading-none font-display text-xl font-bold text-charcoal dark:text-white">
                 My Borrow Requests <span className="font-hindi text-base font-normal text-saffron">| अनुरोध इतिहास</span>
-              </CardTitle>
+              </h2>
               <CardDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
                 Track status of books you&apos;ve requested to borrow from club members.
               </CardDescription>

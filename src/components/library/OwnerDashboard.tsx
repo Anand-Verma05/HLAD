@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/components/ui/card';
+import { Card, CardContent, CardHeader, CardDescription } from '@/src/components/ui/card';
 import { BookRequestResponse, ActiveLoanResponse, HandshakeAction, OwnerInfo } from '@/src/types/library';
 import { confirmReturn, actOnRequest } from '@/src/lib/libraryApi';
 import { ActionNoteModal } from './ActionNoteModal';
@@ -88,9 +88,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 <Inbox className="h-5 w-5" />
               </div>
               <div>
-                <CardTitle className="font-display text-xl font-bold text-charcoal dark:text-white">
+                <h2 className="leading-none font-display text-xl font-bold text-charcoal dark:text-white">
                   Borrow Requests for Your Books <span className="font-hindi text-base font-normal text-saffron">| प्राप्त अनुरोध</span>
-                </CardTitle>
+                </h2>
                 <CardDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
                   Fellow members requesting to read books from your collection. Review and coordinate handovers.
                 </CardDescription>
@@ -184,9 +184,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
         <CardHeader className="p-6 border-b border-border">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="font-display text-xl font-bold text-charcoal dark:text-white">
+              <h2 className="leading-none font-display text-xl font-bold text-charcoal dark:text-white">
                 Your Books Currently with Members <span className="font-hindi text-base font-normal text-saffron">| साझा की गई पुस्तकें</span>
-              </CardTitle>
+              </h2>
               <CardDescription className="font-body text-xs text-charcoal-muted dark:text-white/60">
                 Books you&apos;ve shared that are currently with readers. Confirm when you receive the book back.
               </CardDescription>
@@ -213,9 +213,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-display text-lg font-bold text-charcoal dark:text-white line-clamp-2">
+                      <h3 className="font-display text-lg font-bold text-charcoal dark:text-white line-clamp-2">
                         {loan.book_title}
-                      </h4>
+                      </h3>
                       {loan.request_status === 'return_pending' ? (
                         <Badge className="bg-blue-600 text-white shrink-0">Return Pending</Badge>
                       ) : (

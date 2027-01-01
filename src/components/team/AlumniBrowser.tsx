@@ -7,7 +7,7 @@ import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { Skeleton } from "@/src/components/ui/skeleton";
 import { cn } from "@/src/components/ui/utils";
-import type { Alumnus } from "@/src/data/alumni";
+import type { AlumniBatch, Alumnus } from "@/src/lib/alumni";
 
 type Result = { members: Alumnus[]; total: number };
 
@@ -20,9 +20,9 @@ const grid = "mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 lg:grid-col
  * fetched when picked and kept, and typing in the search box looks across every batch on the
  * server (debounced, stale requests cancelled, results capped) instead of loading them all.
  * Cards are drawn 12 at a time.
- * Usage: `<AlumniBrowser batches={alumniBatchSummary} initial={{ members, total }} />`
+ * Usage: `<AlumniBrowser batches={batches} initial={{ members, total }} />` (at least one batch)
  */
-export function AlumniBrowser({ batches, initial }: { batches: { year: string; count: number }[]; initial: Result }) {
+export function AlumniBrowser({ batches, initial }: { batches: AlumniBatch[]; initial: Result }) {
   const [batch, setBatch] = useState(batches[0].year);
   const [query, setQuery] = useState("");
   const [q, setQ] = useState(""); // `query` after a pause in typing
@@ -74,7 +74,7 @@ export function AlumniBrowser({ batches, initial }: { batches: { year: string; c
   if (result) {
     status = searching
       ? `${result.total} ${result.total === 1 ? "result" : "results"} for “${q}” across all batches${result.total > result.members.length ? `, showing the first ${result.members.length}` : ""}`
-      : `${result.total} alumni from the batch of ${batch}`;
+      : `${result.total} ${result.total === 1 ? "person" : "alumni"} from the batch of ${batch}`;
   }
 
   return (
@@ -156,6 +156,7 @@ export function AlumniBrowser({ batches, initial }: { batches: { year: string; c
               note={
                 <>
                   {alumnus.role}
+                  {alumnus.work && <span className="block">{alumnus.work}</span>}
                   {searching && <span className="block">Batch of {alumnus.batch}</span>}
                 </>
               }

@@ -57,12 +57,13 @@ export const kavyanjali: { audience: number; guests: { name: string; role: strin
   ],
 };
 
-/** The teams members join (sponsorship and EP aren't listed). `id` is the anchor on /team. */
+/** The teams members join (sponsorship and EP aren't listed). `id` matches CLUB_TEAMS in lib/profile-options.js; /team has the anchor `team-<id>`. */
 export const teams: { id: string; name: string; nameHindi: string; line: string }[] = [
   { id: "oratory", name: "Oratory", nameHindi: "वाकपटुता", line: "Anchoring and recitation — the stage, every time the college needs a voice." },
   { id: "debating", name: "Debating", nameHindi: "वाद-विवाद", line: "Debates and quizzes — for people who like an argument." },
   { id: "writing", name: "Writing", nameHindi: "लेखन", line: "Poetry, stories and essays, and the competitions they go to." },
-  { id: "social-media", name: "Social Media", nameHindi: "सोशल मीडिया", line: "Reels, posts and coverage — HLAD on your feed." },
+  { id: "editing", name: "Video Editing", nameHindi: "वीडियो संपादन", line: "Reels and event films, cut and finished." },
+  { id: "media", name: "Media", nameHindi: "मीडिया", line: "Posts, photos and coverage — HLAD on your feed." },
 ];
 
 // Hero carousel: event and club highlights.

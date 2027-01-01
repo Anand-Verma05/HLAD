@@ -79,7 +79,7 @@ function AlbumList({ creating, onCloseCreate }: { creating: boolean; onCloseCrea
                 )}
               </div>
               <div className="p-4">
-                <h3 className="font-display font-semibold text-charcoal group-hover:text-saffron">{a.title}</h3>
+                <h2 className="font-display font-semibold text-charcoal group-hover:text-saffron">{a.title}</h2>
                 <p className="font-body mt-0.5 text-xs text-charcoal-muted">
                   {[`${a.photoCount} photos`, a.event?.name, formatAlbumDate(a.date)].filter(Boolean).join(" · ")}
                 </p>

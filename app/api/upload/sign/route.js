@@ -1,16 +1,18 @@
-import { getCloudinary, CLOUDINARY_ROOT } from "@/lib/cloudinary";
+import { ALLOWED_FORMATS, avatarFolder, getCloudinary, CLOUDINARY_ROOT } from "@/lib/cloudinary";
 import { requireEnv } from "@/lib/env";
 import { jsonError, requireUser } from "@/lib/auth";
-import { canManageEvents, canManageGallery } from "@/lib/roles";
+import { canManageAlumni, canManageEvents, canManageGallery } from "@/lib/roles";
 
 // Who may upload into which folder.
 const FOLDERS = {
   avatars: () => true, // any logged-in user (their own profile photo)
   events: canManageEvents, // event cover images
   gallery: canManageGallery, // album photos
+  alumni: canManageAlumni, // alumni photos
+  library: () => true, // a new cover for a book the user shared (the library service checks the owner)
 };
 
-// POST { folder: "avatars" | "events" | "gallery" }
+// POST { folder: "avatars" | "events" | "gallery" | "alumni" | "library" }
 // Returns a short-lived signature so the browser can upload straight to Cloudinary;
 // the API secret never leaves the server.
 export async function POST(req) {
@@ -29,7 +31,9 @@ export async function POST(req) {
     // Every signed param must also be sent by the client in the upload form.
     const params = {
       timestamp: Math.round(Date.now() / 1000),
-      folder: `${CLOUDINARY_ROOT}/${folder}`,
+      // Profile photos go into the user's own folder, so PATCH /api/auth/me can tell whose they are.
+      folder: `${CLOUDINARY_ROOT}/${folder === "avatars" ? avatarFolder(user._id) : folder}`,
+      allowed_formats: ALLOWED_FORMATS,
     };
     const signature = getCloudinary().utils.api_sign_request(params, requireEnv("CLOUDINARY_API_SECRET"));
     const cloudName = requireEnv("CLOUDINARY_CLOUD_NAME");

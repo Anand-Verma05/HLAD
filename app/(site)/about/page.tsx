@@ -17,7 +17,7 @@ import { instagram, kavyanjali, pillars, socialPosts, teams } from "@/src/data/a
 export const metadata: Metadata = {
   title: "About — HLAD",
   description:
-    "HLAD is the official cultural club of NIT Kurukshetra — the Hindi voice on the college's stages, the home of Kavyanjali, and four teams for oratory, debating, writing and social media.",
+    "HLAD is the official cultural club of NIT Kurukshetra — the Hindi voice on the college's stages, the home of Kavyanjali, and five teams for oratory, debating, writing, video editing and media.",
 };
 
 const DEVANAGARI_BAND = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म";
@@ -206,13 +206,13 @@ export default function AboutPage() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <p className={`${eyebrow} text-primary`}>Our teams</p>
             <h2 className="mt-4 font-hindi-serif text-5xl leading-tight text-foreground md:text-6xl">
-              Four teams, one voice
+              Five teams, one voice
             </h2>
             <p lang="hi" className="mt-2 font-hindi text-xl text-primary">
-              चार दल, एक आवाज़
+              पाँच दल, एक आवाज़
             </p>
             <p className="mt-5 max-w-sm font-body text-lg leading-relaxed text-muted-foreground">
-              Every member joins one of four teams — no hierarchy between them. The sponsorship and EP
+              Every member joins one or more of five teams — no hierarchy between them. The sponsorship and EP
               teams work behind the scenes.
             </p>
             <Link
@@ -228,7 +228,7 @@ export default function AboutPage() {
             {teams.map(({ id, name, nameHindi, line }, i) => (
               <li key={id}>
                 <Link
-                  href={`/team#${id}`}
+                  href={`/team#team-${id}`}
                   className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-2 border-b border-border py-6 md:grid-cols-[3rem_14rem_1fr_auto] md:gap-x-6 md:py-8"
                 >
                   <span className="font-display text-lg text-muted-foreground">

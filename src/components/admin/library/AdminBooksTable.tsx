@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Search,
   BookOpen,
@@ -10,26 +10,26 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
-  Eye,
   X,
-  ExternalLink,
   Loader2,
   Filter,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminBookResponse, AdminBookUpdate } from "@/src/types/library";
 import { fetchAdminBooks, updateBookAdmin, forceDeleteBookAdmin } from "@/src/lib/libraryApi";
-import { card, input, btnPrimary, btnGhost, label, select } from "@/src/components/shared/styles";
+import { card, input, btnPrimary, btnGhost, label } from "@/src/components/shared/styles";
 
 interface AdminBooksTableProps {
   onRefreshStats: () => void;
 }
 
+type AvailabilityFilter = "all" | "available" | "borrowed";
+
 export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
   const [books, setBooks] = useState<AdminBookResponse[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [availabilityFilter, setAvailabilityFilter] = useState<"all" | "available" | "borrowed">("all");
+  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>("all");
   const [includeDeleted, setIncludeDeleted] = useState(true);
 
   // Edit Modal State
@@ -52,8 +52,8 @@ export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
         limit: 100,
       });
       setBooks(data);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to load books catalog");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to load books catalog");
       setBooks([]);
     } finally {
       setLoading(false);
@@ -94,8 +94,8 @@ export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
       setEditingBook(null);
       loadBooks();
       onRefreshStats();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update book");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to update book");
     } finally {
       setSavingEdit(false);
     }
@@ -110,8 +110,8 @@ export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
       setDeletingBook(null);
       loadBooks();
       onRefreshStats();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to remove book");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to remove book");
     } finally {
       setConfirmDeleteBusy(false);
     }
@@ -137,7 +137,7 @@ export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
             <Filter className="h-4 w-4 text-charcoal-muted" />
             <select
               value={availabilityFilter}
-              onChange={(e) => setAvailabilityFilter(e.target.value as any)}
+              onChange={(e) => setAvailabilityFilter(e.target.value as AvailabilityFilter)}
               className="rounded-xl border border-charcoal/15 bg-parchment/60 px-3 py-2 font-body text-xs font-semibold text-charcoal outline-none focus:border-saffron"
             >
               <option value="all">सभी स्थितियाँ (All Status)</option>
@@ -199,7 +199,6 @@ export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
                 {books.map((b) => {
                   const isDeleted = b.is_deleted;
                   const isAvailable = b.is_available && !isDeleted;
-                  const isOnLoan = !b.is_available && !isDeleted;
 
                   return (
                     <tr
@@ -313,7 +312,7 @@ export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
           <div className={`${card} w-full max-w-lg p-6 animate-in fade-in zoom-in-95 duration-150`}>
             <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
               <div>
-                <h3 className="font-display text-lg font-bold text-charcoal">ग्रंथ विवरण संपादित करें</h3>
+                <h2 className="font-display text-lg font-bold text-charcoal">ग्रंथ विवरण संपादित करें</h2>
                 <p className="font-body text-xs text-charcoal-muted">Admin Catalog Moderation</p>
               </div>
               <button
@@ -430,7 +429,7 @@ export function AdminBooksTable({ onRefreshStats }: AdminBooksTableProps) {
           <div className={`${card} w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-150`}>
             <div className="flex items-center gap-3 text-rose-600">
               <AlertCircle className="h-6 w-6 shrink-0" />
-              <h3 className="font-display text-lg font-bold">ग्रंथ को संचलन से हटाएं?</h3>
+              <h2 className="font-display text-lg font-bold">ग्रंथ को संचलन से हटाएं?</h2>
             </div>
 
             <p className="font-body mt-3 text-sm text-charcoal-muted">

@@ -8,7 +8,7 @@ Pages: **Home** `/`, **About** `/about`, **Team** `/team`, **Alumni** `/alumni`,
 and the admin pages `/admin`, `/admin/events`, `/admin/gallery`.
 
 Club members, events and gallery albums live in **MongoDB** and are edited on the site (profile page and admin
-pages). Other content — about-page text, alumni, Kavyanjali, home-page samples, links and contact details —
+pages). Other content — about-page text, Kavyanjali, home-page samples, links and contact details —
 lives in `src/data/`.
 Paragraphs, headings, buttons and short labels are part of each page and are edited in its component.
 
@@ -52,7 +52,6 @@ Every file below is in `src/data/`. Open the file, change it, save.
 | Home "What We Offer" and numbers                         | `about.ts` → `whatWeProvide`, `clubStats`                         |
 | About page lists (what we do, teams, Instagram, guests)  | `about.ts` → `pillars`, `teams`, `instagram`, `socialPosts`, `kavyanjali` |
 | Secretaries, committee heads, developers                 | `team.ts`                                                         |
-| Alumni, by batch                                         | `alumni.ts`                                                       |
 | Kavyanjali line-up each year, past guests, numbers       | `kavyanjali.ts` (`lineups`, `highlights`, `partnerStats`, …)      |
 | Page titles and search-engine descriptions               | the `metadata` block at the top of each `page.tsx` in `app/`      |
 
@@ -147,9 +146,9 @@ Cloudflare.
 
 - [ ] Replace every placeholder in `src/data/` with real content (section 2) and real photos (section 3).
 - [ ] Set the real `contactDetails` and `socialLinks` in `navigation.ts`.
-- [ ] Set `NEXT_PUBLIC_SITE_URL` to the real domain (used as `metadataBase` in `app/layout.tsx`) and add a 1200×630 share image
-      (`app/opengraph-image.png`), so links look right on WhatsApp, LinkedIn and Discord. Test at opengraph.xyz.
-- [ ] Add `app/sitemap.ts`, `app/robots.ts` and an `app/icon.png` / `apple-icon.png`.
+- [ ] Set `NEXT_PUBLIC_SITE_URL` to the real domain (used by the sitemap, robots.txt and the share image `app/opengraph-image.png`),
+      so links look right on WhatsApp, LinkedIn and Discord. Test at opengraph.xyz.
+- [ ] Add an `app/icon.png` / `apple-icon.png`.
 - [ ] Turn the Content-Security-Policy from report-only to enforced (section 5).
 - [ ] Look at every page on a real phone, and in Safari and Firefox, in both light and dark mode.
 - [ ] Run Lighthouse / PageSpeed Insights on the live URL (aim for mobile LCP under 2.5 s).
@@ -171,7 +170,7 @@ them `npm run dev` prints the code in the terminal and production email sign-up 
 
 **Roles** — user < member < admin < owner. The owner is set by hand in the database. Rules are in
 `lib/roles.js`; only admins/owner may hold a Secretary position (it puts them in the Secretaries section of
-`/team`). Login and register are rate-limited per IP and per email (`lib/rate-limit.js`, in memory).
+`/team`). Login (failed attempts only) and register are rate-limited per IP and per email (`lib/rate-limit.js`, in memory).
 
 **API routes**
 
@@ -183,12 +182,12 @@ them `npm run dev` prints the code in the terminal and production email sign-up 
 | GET / PATCH | `/api/auth/me` | GET anyone (`user: null` when logged out); PATCH logged in |
 | GET | `/api/users`, PATCH `/api/users/promote`, `/api/users/demote` | admin, owner |
 | GET | `/api/transliterate?to=hi\|en&text=…` | logged in (fills the other name field on `/profile`) |
-| GET | `/api/users/lookup` | logged in (names + emails for the library's "shared by") |
+| POST | `/api/users/lookup` | logged in (names for the library's "shared by"; an email only for people who asked to borrow your book) |
 | GET | `/api/team` | public (members/admins/owner, no phone or email) |
 | GET | `/api/events` · POST `/api/events` · PATCH/DELETE `/api/events/:id` | GET public (`?all=1` admins); writes admin, owner |
 | GET | `/api/albums`, `/api/albums/:id` · POST/PATCH/DELETE, `/api/albums/:id/photos` | GET public (`?all=1` admins); writes admin, owner |
-| POST | `/api/upload/sign` `{ folder: "avatars" \| "events" \| "gallery" }` | logged in; events/gallery admins only |
-| GET | `/api/alumni?batch=` / `?q=` | public (data from `src/data/alumni.ts`) |
+| POST | `/api/upload/sign` `{ folder: "avatars" \| "events" \| "gallery" \| "alumni" \| "library" }` | logged in; events/gallery admins only, alumni owner only, library = book covers |
+| GET | `/api/alumni?batch=` / `?q=` · POST `/api/alumni` · PATCH/DELETE `/api/alumni/:id` | GET public, no email or phone (`?all=1` owner); writes owner |
 | any | `/api/library/{books,user,request,ledger,health}/…` | proxied to the library service with the login token |
 | GET | `/api/health` | dev only: checks MongoDB + Cloudinary |
 

@@ -39,8 +39,10 @@ export function LoginForm() {
         return;
       }
       // The API answers 401 for both "no such user" and "wrong password", on purpose.
+      // 429 = too many tries: the server's message says how long to wait.
+      const tooMany = res.status === 429 && (await res.json().catch(() => null))?.message;
       setError(
-        res.status === 401
+        tooMany ? tooMany : res.status === 401
           ? "That email and password don't match. If you signed up with Google, use the Google button."
           : "Something went wrong. Please try again.",
       );

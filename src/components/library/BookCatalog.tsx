@@ -163,7 +163,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
         throw new Error(signErr.message || 'कवर अपलोड शुरू नहीं हो सका।');
       }
 
-      const { signature, timestamp, cloudName, apiKey, folder } = await signRes.json();
+      const { signature, timestamp, cloudName, apiKey, folder, allowed_formats } = await signRes.json();
 
       const formData = new FormData();
       formData.append('file', file);
@@ -171,6 +171,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
       formData.append('timestamp', String(timestamp));
       formData.append('api_key', apiKey);
       formData.append('folder', folder);
+      formData.append('allowed_formats', allowed_formats);
 
       const uploadRes = await fetch(
         `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,

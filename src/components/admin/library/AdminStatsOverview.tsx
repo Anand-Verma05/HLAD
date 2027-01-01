@@ -10,7 +10,6 @@ import {
   UserCheck,
   BookMarked,
   Trash2,
-  HelpCircle,
 } from "lucide-react";
 import { AdminStatsResponse } from "@/src/types/library";
 import { card } from "@/src/components/shared/styles";

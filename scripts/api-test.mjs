@@ -72,7 +72,7 @@ const userB = new Client("testB");
 const stamp = Date.now();
 const emailA = `claude-apitest-a-${stamp}@nitkkr.ac.in`;
 const emailB = `claude-apitest-b-${stamp}@nitkkr.ac.in`;
-const created = { users: [], events: [], albums: [], cloudinary: [] };
+const created = { users: [], events: [], albums: [], alumni: [], cloudinary: [] };
 
 // Puts a known sign-up code in the database, so this test never emails a (made-up) college address.
 const CODE = "123456";
@@ -100,6 +100,7 @@ async function signedUpload(client, folder) {
   fd.append("timestamp", String(s.data.timestamp));
   fd.append("signature", s.data.signature);
   fd.append("folder", s.data.folder);
+  fd.append("allowed_formats", s.data.allowed_formats);
   const t0 = Date.now();
   const up = await fetch(s.data.uploadUrl, { method: "POST", body: fd });
   const data = await up.json();
@@ -180,6 +181,10 @@ try {
   r = await userA.req("PATCH", "/api/auth/me", { position: "Coordinator", teams: ["writing", "media"] });
   check("Profile", "PATCH me: non-admin sets other position + teams", r, 200,
     r.data?.user?.position === "Coordinator" && r.data?.user?.positionHindi === "समन्वयक" && r.data?.user?.teams?.length === 2);
+  r = await userA.req("PATCH", "/api/auth/me", { position: "Committee Head" });
+  check("Profile", "PATCH me: head of two teams -> 400", r, 400);
+  r = await userA.req("PATCH", "/api/auth/me", { position: "Committee Head", teams: ["writing"] });
+  check("Profile", "PATCH me: head of one team", r, 200, r.data?.user?.teams?.length === 1);
   r = await userA.req("PATCH", "/api/auth/me", { position: "Not A Position" });
   check("Profile", "PATCH me: unknown position -> 400", r, 400);
   r = await userA.req("PATCH", "/api/auth/me", { teams: ["not-a-team"] });
@@ -217,10 +222,10 @@ try {
   check("Users", "GET /api/users as user -> 403", r, 403);
   r = await owner.req("GET", "/api/users");
   check("Users", "GET /api/users as owner", r, 200, Array.isArray(r.data?.users), `${r.data?.users?.length} users`);
-  r = await anon.req("GET", "/api/users/lookup");
-  check("Users", "GET /api/users/lookup logged out -> 401", r, 401);
-  r = await userA.req("GET", "/api/users/lookup");
-  check("Users", "GET /api/users/lookup logged in", r, 200, typeof r.data?.users === "object");
+  r = await anon.req("POST", "/api/users/lookup", { ids: [idB] });
+  check("Users", "POST /api/users/lookup logged out -> 401", r, 401);
+  r = await userA.req("POST", "/api/users/lookup", { ids: [idB] });
+  check("Users", "POST /api/users/lookup gives the name, not the email", r, 200, r.data?.users?.[idB]?.name && r.data.users[idB].email === "");
 
   // ================= Promote / demote =================
   r = await userA.req("PATCH", "/api/users/promote", { userId: idB, newRole: "member" });
@@ -249,6 +254,23 @@ try {
   check("Alumni", "q too short -> 400", r, 400);
   r = await anon.req("GET", "/api/alumni?q=ra");
   check("Alumni", "search q=ra", r, 200, typeof r.data?.total === "number");
+  r = await anon.req("GET", "/api/alumni?all=1");
+  check("Alumni", "GET ?all=1 logged out -> 401", r, 401);
+  r = await userA.req("POST", "/api/alumni", { name: "Nope" });
+  check("Alumni", "POST as admin -> 403", r, 403);
+  const alumnus = { name: "Claude API Test Alumnus " + stamp, batch: 2020, email: `claude-apitest-${stamp}@example.com`, published: false };
+  r = await owner.req("POST", "/api/alumni", { ...alumnus, email: emailA });
+  check("Alumni", "POST with a college email -> 400", r, 400);
+  r = await owner.req("POST", "/api/alumni", alumnus);
+  check("Alumni", "POST hidden alumnus -> 201", r, 201);
+  const alumnusId = r.data?.alumnus?.id; if (alumnusId) created.alumni.push(alumnusId);
+  r = await owner.req("POST", "/api/alumni", alumnus);
+  check("Alumni", "POST same email again -> 409", r, 409);
+  r = await anon.req("GET", `/api/alumni?q=${stamp}`);
+  check("Alumni", "hidden alumnus is not public", r, 200, r.data?.total === 0);
+  r = await owner.req("DELETE", `/api/alumni/${alumnusId}`);
+  check("Alumni", "DELETE alumnus", r, 200);
+  if (r.status === 200) created.alumni = [];
 
   // ================= Events =================
   r = await anon.req("GET", "/api/events");
@@ -338,6 +360,10 @@ try {
     if (created.events.length) {
       const res = await db.collection("events").deleteMany({ _id: { $in: created.events.map(oid) }, name: /^Claude API Test Event/ });
       cleanup.push(`events: deleted ${res.deletedCount} leftover test events`);
+    }
+    if (created.alumni.length) {
+      const res = await db.collection("alumni").deleteMany({ _id: { $in: created.alumni.map(oid) }, name: /^Claude API Test Alumnus/ });
+      cleanup.push(`alumni: deleted ${res.deletedCount} leftover test alumni`);
     }
     if (created.albums.length) {
       const res = await db.collection("albums").deleteMany({ _id: { $in: created.albums.map(oid) }, title: /^Claude API Test Album/ });

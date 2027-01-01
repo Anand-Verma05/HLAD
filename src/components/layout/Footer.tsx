@@ -17,9 +17,9 @@ export function Footer() {
                 <BookOpen className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h3 className="text-2xl font-display text-secondary-foreground">
+                <h2 className="text-2xl font-display text-secondary-foreground">
                   HLAD
-                </h3>
+                </h2>
                 <p lang="hi" className="text-sm font-hindi-devanagari text-secondary-foreground/70">
                   हिंदी साहित्य और वाद-विवाद क्लब
                 </p>
@@ -46,9 +46,9 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className="text-lg font-display mb-6 text-secondary-foreground">
+            <h3 className="text-lg font-display mb-6 text-secondary-foreground">
               Quick Links
-            </h4>
+            </h3>
             <ul className="space-y-3">
               {footerLinks.map((link) => (
                 <li key={link.label}>
@@ -65,9 +65,9 @@ export function Footer() {
 
           {/* Contact Info */}
           <div>
-            <h4 className="text-lg font-display mb-6 text-secondary-foreground">
+            <h3 className="text-lg font-display mb-6 text-secondary-foreground">
               Contact Us
-            </h4>
+            </h3>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
@@ -79,7 +79,7 @@ export function Footer() {
                 <Mail className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
                 <a
                   href={`mailto:${contactDetails.email}`}
-                  className="font-body text-secondary-foreground/70 hover:text-primary transition-colors duration-300 text-sm"
+                  className="inline-block py-0.5 font-body text-secondary-foreground/70 hover:text-primary transition-colors duration-300 text-sm"
                 >
                   {contactDetails.email}
                 </a>
@@ -88,7 +88,7 @@ export function Footer() {
                 <Phone className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
                 <a
                   href={`tel:${contactDetails.phone.replace(/\s/g, "")}`}
-                  className="font-body text-secondary-foreground/70 hover:text-primary transition-colors duration-300 text-sm"
+                  className="inline-block py-0.5 font-body text-secondary-foreground/70 hover:text-primary transition-colors duration-300 text-sm"
                 >
                   {contactDetails.phone}
                 </a>

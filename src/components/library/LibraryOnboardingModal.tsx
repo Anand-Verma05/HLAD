@@ -230,19 +230,23 @@ export const LibraryOnboardingModal: React.FC<LibraryOnboardingModalProps> = ({
         <div className="py-2">{current.body}</div>
 
         <div className="flex items-center justify-between border-t border-border pt-4">
-          <div className="flex gap-1.5">
+          <div className="flex">
             {steps.map((_, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => setStep(idx)}
                 aria-label={`Step ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === step
-                    ? "w-6 bg-primary"
-                    : "w-1.5 bg-border hover:bg-muted-foreground/50"
-                }`}
-              />
+                className="group flex h-6 min-w-6 items-center justify-center"
+              >
+                <span
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === step
+                      ? "w-6 bg-primary"
+                      : "w-1.5 bg-border group-hover:bg-muted-foreground/50"
+                  }`}
+                />
+              </button>
             ))}
           </div>
 

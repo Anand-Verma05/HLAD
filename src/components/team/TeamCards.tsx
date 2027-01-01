@@ -92,14 +92,15 @@ export function MemberCard({
 }
 
 /**
- * The committee heads: one row per team, stacked. On desktop the team's title (Hindi large,
- * English small beneath) sits on the left, stuck under the header while its heads scroll past,
+ * The club teams: one row per team, stacked, its committee heads first. On desktop the team's title (Hindi large,
+ * English small beneath) sits on the left, stuck under the header while its people scroll past,
  * until the next team's title replaces it; on phones the title sits above and the row swipes
- * sideways if it overflows. Every head shows photo, names, couplet and handles.
- * Usage: `<Colonnade teams={headTeams} />`
+ * sideways if it overflows. Every card shows photo, names, position, couplet and handles.
+ * Someone in several teams has a card in each.
+ * Usage: `<Colonnade teams={teams} />`
  */
 export function Colonnade({ teams }: { teams: HeadTeam[] }) {
-  const [lit, setLit] = useState<TeamMember["id"] | null>(null);
+  const [lit, setLit] = useState<string | null>(null); // "team/person": one person can have several cards
 
   return (
     <div className="divide-y divide-foreground/25">
@@ -122,15 +123,19 @@ export function Colonnade({ teams }: { teams: HeadTeam[] }) {
             className="-mx-6 snap-x scroll-px-6 overflow-x-auto px-6 pb-4 outline-none focus-visible:ring-2 focus-visible:ring-primary md:-mx-12 md:scroll-px-12 md:px-12 lg:mx-0 lg:px-0 lg:pr-4"
           >
             <ul className="flex w-max gap-8">
-              {team.members.map((member, i) => (
-                <MemberCard
-                  key={member.id}
-                  member={member}
-                  lit={lit === member.id}
-                  onToggle={() => setLit(lit === member.id ? null : member.id)}
-                  className={`w-52 shrink-0 snap-start sm:w-56 ${i % 2 ? "sm:pt-10" : ""}`}
-                />
-              ))}
+              {team.members.map((member, i) => {
+                const key = `${team.id}/${member.id}`;
+                return (
+                  <MemberCard
+                    key={key}
+                    member={member}
+                    lit={lit === key}
+                    onToggle={() => setLit(lit === key ? null : key)}
+                    note={member.role}
+                    className={`w-52 shrink-0 snap-start sm:w-56 ${i % 2 ? "sm:pt-10" : ""}`}
+                  />
+                );
+              })}
             </ul>
           </div>
         </section>

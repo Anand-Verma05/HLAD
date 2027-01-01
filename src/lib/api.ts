@@ -38,7 +38,7 @@ export type User = {
   createdAt?: string;
 };
 
-type UploadSignature = { timestamp: number; folder: string; signature: string; apiKey: string; uploadUrl: string };
+type UploadSignature = { timestamp: number; folder: string; allowed_formats: string; signature: string; apiKey: string; uploadUrl: string };
 export type UploadedImage = { url: string; publicId: string; width?: number; height?: number };
 
 /**
@@ -47,7 +47,7 @@ export type UploadedImage = { url: string; publicId: string; width?: number; hei
  */
 export async function uploadImage(
   file: File,
-  folder: "avatars" | "events" | "gallery",
+  folder: "avatars" | "events" | "gallery" | "alumni",
   sig?: UploadSignature
 ): Promise<UploadedImage> {
   if (!file.type.startsWith("image/")) throw new Error(`${file.name}: not an image`);
@@ -60,6 +60,7 @@ export async function uploadImage(
   form.append("api_key", sig.apiKey);
   form.append("timestamp", String(sig.timestamp));
   form.append("folder", sig.folder);
+  form.append("allowed_formats", sig.allowed_formats);
   form.append("signature", sig.signature);
 
   const res = await fetch(sig.uploadUrl, { method: "POST", body: form });
@@ -68,7 +69,7 @@ export async function uploadImage(
   return { url: data.secure_url, publicId: data.public_id, width: data.width, height: data.height };
 }
 
-export const getUploadSignature = (folder: "avatars" | "events" | "gallery") =>
+export const getUploadSignature = (folder: "avatars" | "events" | "gallery" | "alumni") =>
   api<UploadSignature>("/api/upload/sign", { method: "POST", body: { folder } });
 
 /** Cloudinary on-the-fly resize (width-bound, keeps aspect). Non-Cloudinary URLs pass through. */

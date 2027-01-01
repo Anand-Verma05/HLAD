@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/src/context/AuthContext";
 import { usePrefersReducedMotion } from "@/src/hooks/usePrefersReducedMotion";
 import { api, uploadImage, type User } from "@/src/lib/api";
-import { BRANCHES, branchLabel, CLUB_TEAMS, clubTeamLabel, POSITIONS, positionHindi } from "@/lib/profile-options";
+import { BRANCHES, branchLabel, CLUB_TEAMS, clubTeamLabel, COMMITTEE_HEAD, POSITIONS, positionHindi, teamsProblem } from "@/lib/profile-options";
 import { isAdminRole, ROLE_LABELS, TEAM_ROLES } from "@/lib/roles";
 import { btnGhost, btnPrimary, card, input, label, pageShell, select } from "@/src/components/shared/styles";
 import { profilePage as t } from "@/src/content/account";
@@ -106,11 +106,15 @@ export default function ProfilePage() {
     setForm(toForm(user));
   };
 
+  // A Committee Head leads one team, so choosing a team replaces the others; anyone else can be in several.
+  const isHead = form.position === COMMITTEE_HEAD;
   const toggleTeam = (value: string) =>
-    set("teams", form.teams.includes(value) ? form.teams.filter((v) => v !== value) : [...form.teams, value]);
+    set("teams", isHead ? [value] : form.teams.includes(value) ? form.teams.filter((v) => v !== value) : [...form.teams, value]);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    const problem = teamsProblem(form.position, form.teams);
+    if (problem) return void toast.error(problem);
     setSaving(true);
     try {
       const { user: updated } = await api<{ user: User }>("/api/auth/me", {
@@ -265,7 +269,7 @@ export default function ProfilePage() {
                 <input id="personalEmail" type="email" autoComplete="email" placeholder="you@gmail.com" value={form.personalEmail}
                   onChange={(e) => set("personalEmail", e.target.value)} className={input} />
               </Field>
-              <Field id="teams" label="Club Team" hint="Choose one or more" className="sm:col-span-2">
+              <Field id="teams" label="Club Team" hint={isHead ? "Choose the one team you head" : "Choose one or more"} className="sm:col-span-2">
                 <div id="teams" role="group" aria-label="Club Team" className="flex flex-wrap gap-2">
                   {CLUB_TEAMS.map((d) => (
                     <button key={d.value} type="button" aria-pressed={form.teams.includes(d.value)} onClick={() => toggleTeam(d.value)}

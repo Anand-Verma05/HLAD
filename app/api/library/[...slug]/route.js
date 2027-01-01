@@ -1,14 +1,9 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { FASTAPI_URL } from "@/lib/library-service";
 
 export const dynamic = "force-dynamic";
-
-// The library FastAPI microservice. Required in production; local dev falls back to a service
-// running on this machine.
-const FASTAPI_URL = (
-  process.env.FASTAPI_URL || (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:8000")
-).replace(/\/+$/, "");
 
 // Only these top-level FastAPI routes are reachable through the website, so new
 // routes on the microservice are not exposed automatically.

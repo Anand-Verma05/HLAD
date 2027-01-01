@@ -14,6 +14,8 @@ type SectionHeaderProps = {
   icon?: LucideIcon;
   /** Gap below the header before the section content. */
   spacing?: "sm" | "md" | "lg";
+  /** "h1" when this is the page's own title (e.g. /events): it then appears without waiting for JavaScript. */
+  as?: "h1" | "h2";
 };
 
 const SPACING = { sm: "mb-8", md: "mb-12", lg: "mb-16" };
@@ -30,11 +32,13 @@ export function SectionHeader({
   eyebrow,
   icon: Icon,
   spacing = "lg",
+  as: Heading = "h2",
 }: SectionHeaderProps) {
+  const wrapperClass = `text-center ${SPACING[spacing]}`;
   const at = accent ? title.indexOf(accent) : -1;
 
-  return (
-    <Reveal className={`text-center ${SPACING[spacing]}`}>
+  const content = (
+    <>
       {Icon && (
         <div className="inline-block mb-4">
           <div className="flex items-center gap-2 text-primary">
@@ -49,7 +53,7 @@ export function SectionHeader({
           {eyebrow}
         </p>
       )}
-      <h2 className="text-4xl md:text-5xl font-hindi-serif text-foreground mb-4">
+      <Heading className="text-4xl md:text-5xl font-hindi-serif text-foreground mb-4">
         {accent && at !== -1 ? (
           <>
             {title.slice(0, at)}
@@ -59,7 +63,7 @@ export function SectionHeader({
         ) : (
           title
         )}
-      </h2>
+      </Heading>
       <p
         lang={descriptionLang}
         className={`text-lg text-muted-foreground max-w-2xl mx-auto ${
@@ -68,6 +72,12 @@ export function SectionHeader({
       >
         {description}
       </p>
-    </Reveal>
+    </>
+  );
+
+  return Heading === "h1" ? (
+    <div className={`animate-fade-up ${wrapperClass}`}>{content}</div>
+  ) : (
+    <Reveal className={wrapperClass}>{content}</Reveal>
   );
 }

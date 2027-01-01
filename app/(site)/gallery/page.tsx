@@ -21,12 +21,14 @@ export default async function GalleryPage() {
       <BrushStrokes />
       <div className="container relative z-10 mx-auto max-w-6xl">
         <SectionHeader
+          as="h1"
           icon={Images}
           eyebrow={galleryPage.eyebrow}
           title={galleryPage.title}
           description={galleryPage.description}
           spacing="md"
         />
+        <h2 className="sr-only">Albums</h2>
         {albums.length ? (
           <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {albums.map((album, i) => (

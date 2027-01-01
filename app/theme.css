@@ -24,7 +24,7 @@
 
   /* ── Section backgrounds – chained so adjacent edges always match ── */
   /*
-     Page flow:  Hero → About → Events → Gallery → Team → Footer
+     Page flow:  Hero → About → Events → Gallery → Team → FAQ → Footer
      Each section's --from matches the previous section's --to.
      Mid colours give each section its distinct identity.
   */
@@ -266,6 +266,11 @@
   /* Keep anchored sections clear of the fixed header (~85px). */
   section[id] {
     scroll-margin-top: 6rem;
+  }
+
+  /* When the Tab key moves focus to something off screen, stop it short of the fixed header. */
+  :focus-visible {
+    scroll-margin-block: 7rem 2rem;
   }
 
   body {

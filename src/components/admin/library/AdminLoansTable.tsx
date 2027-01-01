@@ -8,25 +8,39 @@ import {
   Undo2,
   RefreshCw,
   Loader2,
-  User,
   BookOpen,
-  Calendar,
   X,
   ShieldAlert,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminLoanResponse, AdminForceReturnPayload } from "@/src/types/library";
+import { AdminLoanResponse } from "@/src/types/library";
 import { fetchAdminLoans, forceReturnLoanAdmin } from "@/src/lib/libraryApi";
-import { card, input, btnPrimary, btnGhost, label } from "@/src/components/shared/styles";
+import { card, input, btnGhost, label } from "@/src/components/shared/styles";
 
 interface AdminLoansTableProps {
   onRefreshStats: () => void;
 }
 
+type LoanFilter = "active" | "overdue" | "returned" | "all";
+
+const TABS: { id: LoanFilter; label: string; icon: LucideIcon }[] = [
+  { id: "active", label: "सक्रिय लेन-देन (Active)", icon: Clock },
+  { id: "overdue", label: "समय सीमा समाप्त (Overdue)", icon: AlertTriangle },
+  { id: "returned", label: "लौटाए गए (Returned)", icon: CheckCircle2 },
+  { id: "all", label: "समस्त इतिहास (All Records)", icon: BookOpen },
+];
+
+/** Days left until the due date (negative = overdue), or null once the book is back. */
+function calculateDays(dueDateStr: string, returnedAtStr?: string | null) {
+  if (returnedAtStr) return null;
+  return Math.ceil((new Date(dueDateStr).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+}
+
 export function AdminLoansTable({ onRefreshStats }: AdminLoansTableProps) {
   const [loans, setLoans] = useState<AdminLoanResponse[] | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"active" | "overdue" | "returned" | "all">("active");
+  const [filter, setFilter] = useState<LoanFilter>("active");
 
   // Force Return Modal State
   const [forceReturnTarget, setForceReturnTarget] = useState<AdminLoanResponse | null>(null);
@@ -41,8 +55,8 @@ export function AdminLoansTable({ onRefreshStats }: AdminLoansTableProps) {
         limit: 100,
       });
       setLoans(data);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to load loans");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to load loans");
       setLoans([]);
     } finally {
       setLoading(false);
@@ -50,7 +64,7 @@ export function AdminLoansTable({ onRefreshStats }: AdminLoansTableProps) {
   }, [filter]);
 
   useEffect(() => {
-    loadLoans();
+    void Promise.resolve().then(loadLoans);
   }, [loadLoans]);
 
   const handleOpenForceReturn = (loan: AdminLoanResponse) => {
@@ -76,19 +90,11 @@ export function AdminLoansTable({ onRefreshStats }: AdminLoansTableProps) {
       setForceReturnTarget(null);
       loadLoans();
       onRefreshStats();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to force-return loan");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to force-return loan");
     } finally {
       setSubmittingReturn(false);
     }
-  };
-
-  const calculateDays = (dueDateStr: string, returnedAtStr?: string | null) => {
-    if (returnedAtStr) return null;
-    const due = new Date(dueDateStr).getTime();
-    const now = Date.now();
-    const diffDays = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
-    return diffDays;
   };
 
   return (
@@ -96,19 +102,14 @@ export function AdminLoansTable({ onRefreshStats }: AdminLoansTableProps) {
       {/* Filter Tabs & Toolbar */}
       <div className={`${card} p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4`}>
         <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-charcoal/5 p-1">
-          {[
-            { id: "active", label: "सक्रिय लेन-देन (Active)", icon: Clock },
-            { id: "overdue", label: "समय सीमा समाप्त (Overdue)", icon: AlertTriangle },
-            { id: "returned", label: "लौटाए गए (Returned)", icon: CheckCircle2 },
-            { id: "all", label: "समस्त इतिहास (All Records)", icon: BookOpen },
-          ].map((tab) => {
+          {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = filter === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setFilter(tab.id as any)}
+                onClick={() => setFilter(tab.id)}
                 className={`font-body inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                   active
                     ? "bg-saffron text-white shadow-sm"
@@ -281,7 +282,7 @@ export function AdminLoansTable({ onRefreshStats }: AdminLoansTableProps) {
             <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
               <div className="flex items-center gap-2.5 text-amber-600">
                 <ShieldAlert className="h-5 w-5" />
-                <h3 className="font-display text-lg font-bold text-charcoal">प्रशासनिक किताब वापसी (Force Return)</h3>
+                <h2 className="font-display text-lg font-bold text-charcoal">प्रशासनिक किताब वापसी (Force Return)</h2>
               </div>
               <button
                 type="button"

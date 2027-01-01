@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, CalendarDays, Images, ShieldAlert, Users } from "lucide-react";
+import { BookOpen, CalendarDays, GraduationCap, Images, ShieldAlert, Users } from "lucide-react";
 import { useAuth } from "@/src/context/AuthContext";
-import { canManageEvents, canManageGallery, isAdminRole } from "@/lib/roles";
+import { canManageAlumni, canManageEvents, canManageGallery, isAdminRole } from "@/lib/roles";
 import { card, eyebrow, pageShell } from "@/src/components/shared/styles";
 import type { User } from "@/src/lib/api";
 import { adminPanel } from "@/src/content/account";
@@ -14,6 +14,7 @@ const TABS = [
   { href: "/admin", label: adminPanel.tabs.members, icon: Users, allowed: isAdminRole },
   { href: "/admin/gallery", label: adminPanel.tabs.gallery, icon: Images, allowed: canManageGallery },
   { href: "/admin/events", label: adminPanel.tabs.events, icon: CalendarDays, allowed: canManageEvents },
+  { href: "/admin/alumni", label: adminPanel.tabs.alumni, icon: GraduationCap, allowed: canManageAlumni },
   { href: "/admin/library", label: adminPanel.tabs.library, icon: BookOpen, allowed: isAdminRole },
 ];
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { BreathingOrb } from "@/src/components/background-effects/BreathingOrb";
 import { PlusPattern } from "@/src/components/background-effects/PlusPattern";
 import { AlumniBrowser } from "@/src/components/team/AlumniBrowser";
-import { alumniBatchSummary, getAlumniBatch } from "@/src/data/alumni";
+import { getAlumniBatch, getAlumniBatches } from "@/src/lib/alumni";
 
 export const metadata: Metadata = {
   title: "Alumni — HLAD",
@@ -10,9 +11,19 @@ export const metadata: Metadata = {
 };
 
 // The newest batch is sent with the page; every other batch loads when it is picked.
-const initialMembers = getAlumniBatch(alumniBatchSummary[0].year)!;
+async function loadAlumni() {
+  const batches = await getAlumniBatches();
+  const members = batches.length ? await getAlumniBatch(batches[0].year) : [];
+  return { batches, members };
+}
 
-export default function AlumniPage() {
+export default async function AlumniPage() {
+  await connection(); // always fresh from the database
+  const { batches, members } = await loadAlumni().catch((err) => {
+    console.error("Alumni page: could not load alumni", err);
+    return { batches: [], members: [] };
+  });
+
   return (
     <main>
       <section className="relative overflow-hidden bg-gradient-to-b from-parchment via-parchment to-[var(--hero-to)] px-6 pb-14 pt-32 md:px-12 md:pb-20 md:pt-40">
@@ -33,10 +44,14 @@ export default function AlumniPage() {
       <section className="section-about relative overflow-clip px-6 pb-24 pt-4 md:px-12">
         <PlusPattern />
         <div className="relative mx-auto max-w-7xl">
-          <AlumniBrowser
-            batches={alumniBatchSummary}
-            initial={{ members: initialMembers, total: initialMembers.length }}
-          />
+          <h2 className="sr-only">Alumni by batch</h2>
+          {batches.length > 0 ? (
+            <AlumniBrowser batches={batches} initial={{ members, total: members.length }} />
+          ) : (
+            <p className="py-16 text-center font-body text-lg text-muted-foreground">
+              Our alumni list is being put together — check back soon.
+            </p>
+          )}
         </div>
       </section>
     </main>

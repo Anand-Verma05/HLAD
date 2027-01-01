@@ -9,15 +9,12 @@ import {
   RefreshCw,
   Loader2,
   X,
-  Plus,
-  Minus,
-  CheckCircle,
   AlertOctagon,
   UserCheck,
   UserX,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminUserResponse, AdminTrustScoreUpdate, AdminUserStatusUpdate } from "@/src/types/library";
+import { AdminUserResponse, AdminTrustScoreUpdate } from "@/src/types/library";
 import { fetchAdminUsers, adjustUserTrustScore, updateUserStatus } from "@/src/lib/libraryApi";
 import { card, input, btnPrimary, btnGhost, label } from "@/src/components/shared/styles";
 
@@ -51,8 +48,8 @@ export function AdminUsersTable({ onRefreshStats }: AdminUsersTableProps) {
         limit: 100,
       });
       setUsers(data);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to load library users");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to load library users");
       setUsers([]);
     } finally {
       setLoading(false);
@@ -96,8 +93,8 @@ export function AdminUsersTable({ onRefreshStats }: AdminUsersTableProps) {
       toast.success(`Trust score for ${updated.email} updated to ${updated.trust_score}`);
       setTrustModalUser(null);
       loadUsers();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update trust score");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to update trust score");
     } finally {
       setSubmittingTrust(false);
     }
@@ -128,8 +125,8 @@ export function AdminUsersTable({ onRefreshStats }: AdminUsersTableProps) {
       setStatusModalUser(null);
       loadUsers();
       onRefreshStats();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update user status");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to update user status");
     } finally {
       setSubmittingStatus(false);
     }
@@ -315,7 +312,7 @@ export function AdminUsersTable({ onRefreshStats }: AdminUsersTableProps) {
             <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
               <div className="flex items-center gap-2.5 text-saffron">
                 <Award className="h-5 w-5" />
-                <h3 className="font-display text-lg font-bold text-charcoal">साख अंक संशोधित करें (Trust Score)</h3>
+                <h2 className="font-display text-lg font-bold text-charcoal">साख अंक संशोधित करें (Trust Score)</h2>
               </div>
               <button
                 type="button"
@@ -452,9 +449,9 @@ export function AdminUsersTable({ onRefreshStats }: AdminUsersTableProps) {
           <div className={`${card} w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-150`}>
             <div className="flex items-center gap-2.5 text-charcoal">
               <AlertOctagon className="h-5 w-5 text-saffron" />
-              <h3 className="font-display text-lg font-bold">
+              <h2 className="font-display text-lg font-bold">
                 {statusModalUser.is_active ? "खाता निलंबित करें" : "खाता पुनः सक्रिय करें"}
-              </h3>
+              </h2>
             </div>
 
             <form onSubmit={handleSaveStatus} className="mt-4 space-y-4">

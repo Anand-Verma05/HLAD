@@ -215,9 +215,14 @@ export async function fetchActiveLentBooks(): Promise<ActiveLoanResponse[]> {
   return handleResponse<ActiveLoanResponse[]>(res);
 }
 
-export async function fetchUserLookup(): Promise<Record<string, OwnerInfo>> {
+/** Names of the people with these ids; an email only for those who asked to borrow the caller's books. */
+export async function fetchUserLookup(ids: string[]): Promise<Record<string, OwnerInfo>> {
   try {
-    const res = await fetch('/api/users/lookup', { cache: 'no-store' });
+    const res = await fetch('/api/users/lookup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: [...new Set(ids)] }),
+    });
     if (!res.ok) return {};
     const data = await res.json();
     return data.users || {};

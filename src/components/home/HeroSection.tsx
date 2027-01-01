@@ -518,39 +518,33 @@ export function HeroSection() {
         </motion.div>
 
         {/* Left: text content */}
-        <motion.div
+        <div
           className="order-2 flex w-full max-w-xl flex-col items-center justify-center text-center md:order-1 md:max-w-none md:items-start md:text-left"
-          initial="hidden"
-          animate="show"
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.09, delayChildren: 0.12 } },
-          }}
         >
-          <motion.h1
-            variants={{ hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } } }}
-            className="font-hindi-serif text-[clamp(2.8rem,8vw,4.5rem)] leading-none text-saffron"
+          <h1
+            className="animate-fade-up font-hindi-serif text-[clamp(2.8rem,8vw,4.5rem)] leading-none text-saffron"
+            style={{ animationDelay: "0.12s" }}
           >
             HLAD
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } } }}
-            className="font-display mx-auto mt-4 max-w-md text-lg leading-snug text-charcoal md:mx-0 md:text-xl"
+          <p
+            className="animate-fade-up font-display mx-auto mt-4 max-w-md text-lg leading-snug text-charcoal md:mx-0 md:text-xl"
+            style={{ animationDelay: "0.21s" }}
           >
             Hindi Literary and Debating Club
-          </motion.p>
+          </p>
 
-          <motion.div
-            variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } } }}
-            className="relative mx-auto mt-6 w-full max-w-lg md:mx-0 md:mt-8"
+          <div
+            className="animate-fade-up relative mx-auto mt-6 w-full max-w-lg md:mx-0 md:mt-8"
+            style={{ animationDelay: "0.30s" }}
           >
             <RotatingQuote quotes={heroQuotes} />
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } } }}
-            className="mt-6 flex flex-wrap justify-center gap-4 md:mt-8 md:justify-start"
+          <div
+            className="animate-fade-up mt-6 flex flex-wrap justify-center gap-4 md:mt-8 md:justify-start"
+            style={{ animationDelay: "0.39s" }}
           >
             <motion.div whileHover={reduced ? undefined : { y: -1 }} whileTap={reduced ? undefined : { scale: 0.99 }}>
               <a
@@ -560,8 +554,8 @@ export function HeroSection() {
                 Explore Events
               </a>
             </motion.div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

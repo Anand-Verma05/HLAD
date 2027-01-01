@@ -10,50 +10,60 @@ import { SocialIcons } from "@/src/components/shared/SocialIcons";
 import { Colonnade, DeveloperCards } from "@/src/components/team/TeamCards";
 import { SplitText } from "@/src/components/text-effects/SplitText";
 import { Button } from "@/src/components/ui/button";
-import { alumniBatchSummary, alumniCount, getAlumniBatch } from "@/src/data/alumni";
 import { developers, type HeadTeam, type TeamMember } from "@/src/data/team";
+import { getAlumniBatch, getAlumniBatches, type AlumniBatch, type Alumnus } from "@/src/lib/alumni";
 import { getTeamSections } from "@/src/lib/team";
 
 export const metadata: Metadata = {
   title: "Team — HLAD",
   description:
-    "Meet the people behind HLAD — our two secretaries, the committee heads of each team, and the developers who built this site.",
+    "Meet the people behind HLAD — our secretaries, the committee heads and members of each team, and the developers who built this site.",
 };
 
 // The contents list in the hero: the secretaries, each team, and the rest, with how many people are in each.
 // Sections with nobody in them yet are left out.
-const contentsFor = (secretaries: TeamMember[], headTeams: HeadTeam[]) => [
+const contentsFor = (secretaries: TeamMember[], teams: HeadTeam[], alumniCount: number) => [
   ...(secretaries.length
     ? [{ id: "secretaries", name: "Secretaries", nameHindi: "सचिव", count: secretaries.length }]
     : []),
-  ...headTeams.map(({ id, role, roleHindi, members }) => ({
+  ...teams.map(({ id, role, roleHindi, members }) => ({
     id,
     name: role,
     nameHindi: roleHindi,
     count: members.length,
   })),
-  { id: "alumni", name: "Alumni", nameHindi: "पूर्व सदस्य", count: alumniCount },
+  ...(alumniCount ? [{ id: "alumni", name: "Alumni", nameHindi: "पूर्व सदस्य", count: alumniCount }] : []),
   { id: "developers", name: "Developers", nameHindi: "रचनाकार", count: developers.length },
 ];
 
 // A few faces from the newest batch for the Alumni strip; the full list lives on /alumni.
-const alumniFaces = getAlumniBatch(alumniBatchSummary[0].year)!.slice(0, 6);
+async function getAlumniStrip() {
+  const batches = await getAlumniBatches();
+  return { batches, faces: batches.length ? (await getAlumniBatch(batches[0].year)).slice(0, 6) : [] };
+}
 
 const sectionTitle = "font-hindi-serif text-6xl leading-[1.25] md:text-7xl";
 // The Hindi name that follows an English title, as on the home page.
 const hindiSub = "mt-1 font-hindi-devanagari text-2xl text-primary";
 
 // The page reads like an anthology: a roll call up front, the secretaries on a saffron page of
-// their own, one row per committee-head team, a pointer to the alumni page, and the developers
+// their own, one row per club team, a pointer to the alumni page, and the developers
 // at the back.
 export default async function TeamPage() {
   await connection(); // always fresh from the database
-  // Secretaries and committee heads are the real members in the database (see src/lib/team.ts).
-  const { secretaries, headTeams } = await getTeamSections().catch((err) => {
-    console.error("Team page: could not load members", err);
-    return { secretaries: [] as TeamMember[], headTeams: [] as HeadTeam[] };
-  });
-  const contents = contentsFor(secretaries, headTeams);
+  // Secretaries and teams are the real members in the database (see src/lib/team.ts).
+  const [{ secretaries, teams }, alumni] = await Promise.all([
+    getTeamSections().catch((err) => {
+      console.error("Team page: could not load members", err);
+      return { secretaries: [] as TeamMember[], teams: [] as HeadTeam[] };
+    }),
+    getAlumniStrip().catch((err) => {
+      console.error("Team page: could not load alumni", err);
+      return { batches: [] as AlumniBatch[], faces: [] as Alumnus[] };
+    }),
+  ]);
+  const alumniCount = alumni.batches.reduce((sum, { count }) => sum + count, 0);
+  const contents = contentsFor(secretaries, teams, alumniCount);
 
   return (
     <main>
@@ -179,18 +189,18 @@ export default async function TeamPage() {
       </section>
       )}
 
-      {/* 3 ── COMMITTEE HEADS: one row per team */}
-      {headTeams.length > 0 && (
-      <section id="heads" className="section-about relative overflow-clip scroll-mt-20 px-6 py-20 md:px-12 md:py-28">
+      {/* 3 ── TEAMS: one row per club team, its committee heads first */}
+      {teams.length > 0 && (
+      <section id="teams" className="section-about relative overflow-clip scroll-mt-20 px-6 py-20 md:px-12 md:py-28">
         <PlusPattern />
         <div className="relative mx-auto max-w-7xl">
           <div className="mb-10 text-center">
-            <h2 className={`${sectionTitle} text-foreground`}>Committee Heads</h2>
+            <h2 className={`${sectionTitle} text-foreground`}>Our Teams</h2>
             <p lang="hi" className={hindiSub}>
-              समिति प्रमुख
+              हमारी टीमें
             </p>
           </div>
-          <Colonnade teams={headTeams} />
+          <Colonnade teams={teams} />
         </div>
       </section>
       )}
@@ -213,7 +223,8 @@ export default async function TeamPage() {
         </div>
       </section>
 
-      {/* 5 ── ALUMNI: only a pointer here; the full list (100+ people) is its own page */}
+      {/* 5 ── ALUMNI: only a pointer here; the full list is its own page */}
+      {alumniCount > 0 && (
       <section id="alumni" className="scroll-mt-20 bg-muted px-6 py-20 md:px-12 md:py-24">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
           <h2 className={`${sectionTitle} text-foreground`}>Alumni</h2>
@@ -221,15 +232,18 @@ export default async function TeamPage() {
             पूर्व सदस्य
           </p>
           <ul aria-hidden className="mt-10 flex -space-x-3">
-            {alumniFaces.map((alumnus) => (
+            {alumni.faces.map((alumnus) => (
               <li key={alumnus.id} className="h-14 w-14 overflow-hidden rounded-full ring-2 ring-muted">
                 <Portrait member={alumnus} />
               </li>
             ))}
           </ul>
           <p className="mt-6 max-w-md font-body text-lg leading-relaxed text-muted-foreground">
-            {alumniCount} people from {alumniBatchSummary.length} batches, {alumniBatchSummary.at(-1)!.year} to{" "}
-            {alumniBatchSummary[0].year}. Open a batch or search by name.
+            {alumniCount} {alumniCount === 1 ? "person" : "people"} from{" "}
+            {alumni.batches.length === 1
+              ? `the batch of ${alumni.batches[0].year}`
+              : `${alumni.batches.length} batches, ${alumni.batches.at(-1)!.year} to ${alumni.batches[0].year}`}
+            . Open a batch or search by name.
           </p>
           <Button asChild variant="cta" className="group mt-8">
             <Link href="/alumni">
@@ -239,6 +253,7 @@ export default async function TeamPage() {
           </Button>
         </div>
       </section>
+      )}
 
     </main>
   );

@@ -71,9 +71,9 @@ export const BorrowRequestModal: React.FC<BorrowRequestModalProps> = ({
 
         <div className="space-y-4 py-2">
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <h4 className="font-display text-base font-bold text-foreground">
+            <h3 className="font-display text-base font-bold text-foreground">
               {book.title}
-            </h4>
+            </h3>
             {book.author && (
               <p className="mt-0.5 font-body text-xs italic text-saffron-deep dark:text-primary">
                 by {book.author}

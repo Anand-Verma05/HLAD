@@ -16,12 +16,11 @@ import {
   Calendar,
   X,
   ShieldAlert,
-  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminBookRequestResponse, RequestStatus } from "@/src/types/library";
 import { fetchAdminRequests, cancelRequestAdmin } from "@/src/lib/libraryApi";
-import { card, input, btnPrimary, btnGhost, label } from "@/src/components/shared/styles";
+import { card, input, btnGhost, label } from "@/src/components/shared/styles";
 
 interface AdminRequestsTableProps {
   onRefreshStats: () => void;
@@ -50,8 +49,8 @@ export function AdminRequestsTable({ onRefreshStats }: AdminRequestsTableProps) 
         limit: 100,
       });
       setRequests(data);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to load requests");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to load requests");
       setRequests([]);
     } finally {
       setLoading(false);
@@ -59,7 +58,7 @@ export function AdminRequestsTable({ onRefreshStats }: AdminRequestsTableProps) 
   }, [filter, activeSearch]);
 
   useEffect(() => {
-    loadRequests();
+    void Promise.resolve().then(loadRequests);
   }, [loadRequests]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -95,8 +94,8 @@ export function AdminRequestsTable({ onRefreshStats }: AdminRequestsTableProps) 
       setCancelTarget(null);
       loadRequests();
       onRefreshStats();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to cancel request");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error && err.message) || "Failed to cancel request");
     } finally {
       setSubmittingCancel(false);
     }
@@ -249,9 +248,9 @@ export function AdminRequestsTable({ onRefreshStats }: AdminRequestsTableProps) 
         <div className="border-b border-charcoal/10 bg-charcoal/5 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Inbox className="h-4 w-4 text-saffron" />
-            <h3 className="font-hindi-serif text-lg font-semibold text-charcoal">
+            <h2 className="font-hindi-serif text-lg font-semibold text-charcoal">
               समस्त अनुरोध इतिहास <span className="font-display text-sm font-normal text-charcoal-muted">| Borrow Requests History</span>
-            </h3>
+            </h2>
           </div>
           {requests && (
             <span className="text-xs font-semibold text-charcoal-muted">
@@ -381,9 +380,9 @@ export function AdminRequestsTable({ onRefreshStats }: AdminRequestsTableProps) 
                   <ShieldAlert className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="font-hindi-serif text-lg font-semibold text-charcoal">
+                  <h2 className="font-hindi-serif text-lg font-semibold text-charcoal">
                     अनुरोध रद्द करें (Cancel Request)
-                  </h4>
+                  </h2>
                   <p className="font-body text-xs text-charcoal-muted">
                     अनुरोध #{cancelTarget.id} • {cancelTarget.book_title}
                   </p>

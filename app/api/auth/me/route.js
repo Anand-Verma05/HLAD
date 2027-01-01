@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { isAdminRole } from "@/lib/roles";
-import { positionHindi } from "@/lib/profile-options";
-import { getCloudinary, CLOUDINARY_ROOT } from "@/lib/cloudinary";
+import { positionHindi, teamsProblem } from "@/lib/profile-options";
+import { avatarFolder, cleanUpload, destroyImages } from "@/lib/cloudinary";
+import userModel from "@/models/user";
+import { normalizeInstagram, normalizeLinkedin } from "@/lib/social-links";
 import {
   getSession, jsonError, requireUser, setAuthCookie, tokenIsStale, validationErrorResponse,
 } from "@/lib/auth";
-
-const AVATAR_FOLDER = `${CLOUDINARY_ROOT}/avatars/`;
 
 // GET → the logged-in user's own profile (fresh from the DB), or { user: null } for visitors.
 // The site calls this on every page load. Being logged out is normal, not an error, so it
@@ -29,18 +29,6 @@ export async function GET() {
   }
 }
 
-function normalizeInstagram(v) {
-  const s = String(v || "").trim();
-  if (!s || /^https?:\/\//i.test(s)) return s;
-  return `https://instagram.com/${s.replace(/^@/, "")}`;
-}
-
-function normalizeLinkedin(v) {
-  const s = String(v || "").trim();
-  if (!s || /^https?:\/\//i.test(s)) return s;
-  return `https://${s.replace(/^\/+/, "")}`;
-}
-
 // PATCH → update own profile. Only these fields can be changed here; role/email/password cannot.
 export async function PATCH(req) {
   try {
@@ -61,6 +49,10 @@ export async function PATCH(req) {
       user.position = String(body.position || "").trim();
       user.positionHindi = positionHindi(user.position); // the Hindi title always follows
     }
+    if ("position" in body || "teams" in body) {
+      const problem = teamsProblem(user.position, user.teams);
+      if (problem) return jsonError(problem, 400);
+    }
     if (body.verse && typeof body.verse === "object") {
       user.verse = { text: String(body.verse.text || "").trim() };
     }
@@ -76,13 +68,11 @@ export async function PATCH(req) {
       if (body.photo === null) {
         user.photo = { url: "", publicId: "" };
       } else {
-        const url = String(body.photo?.url || "");
-        const publicId = String(body.photo?.publicId || "");
-        const cloud = process.env.CLOUDINARY_CLOUD_NAME;
-        if (!url.startsWith(`https://res.cloudinary.com/${cloud}/`) || !publicId.startsWith(AVATAR_FOLDER)) {
-          return jsonError("Invalid photo", 400);
-        }
-        user.photo = { url, publicId };
+        // Only a file in this user's own folder: otherwise someone could "adopt" another member's
+        // photo and have it deleted from Cloudinary by replacing it.
+        const img = cleanUpload(body.photo, avatarFolder(user._id));
+        if (!img) return jsonError("Invalid photo", 400);
+        user.photo = { url: img.url, publicId: img.publicId };
       }
       if (prev && prev !== user.photo.publicId) oldPublicId = prev;
     }
@@ -98,9 +88,10 @@ export async function PATCH(req) {
 
     await user.save();
 
-    // Best effort: remove the replaced photo from Cloudinary.
-    if (oldPublicId?.startsWith(AVATAR_FOLDER)) {
-      getCloudinary().uploader.destroy(oldPublicId).catch((e) => console.error("Cloudinary destroy failed", e));
+    // Best effort: remove the replaced photo from Cloudinary, unless another account still shows it
+    // (possible for photos saved before each user had their own folder).
+    if (oldPublicId?.startsWith("hlad/avatars/") && !(await userModel.exists({ "photo.publicId": oldPublicId }))) {
+      destroyImages([oldPublicId]);
     }
 
     return Response.json({ message: "Profile updated", user: user.toPrivateJSON() });

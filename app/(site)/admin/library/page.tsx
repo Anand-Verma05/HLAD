@@ -44,7 +44,7 @@ export default function AdminLibraryPage() {
   }, []);
 
   useEffect(() => {
-    loadStats();
+    void Promise.resolve().then(loadStats);
   }, [loadStats]);
 
   const SUB_TABS = [
